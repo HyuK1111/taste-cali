@@ -307,3 +307,17 @@ h1 {
 .filter-bar button[aria-pressed="true"] { background:#ad245e; color:#fff; border-color:#ff9ac4; }
 .calendar-unavailable { background:#302930; color:#bfb0b8; border-color:#71616a; }
 :focus-visible { outline-color:#ffa7cd; }
+
+/* Colores por tipo de actividad */
+.event { --activity-ink: #ffdc4e; }
+.event:is([data-kind="social"], [data-kind="party"]) { --activity-ink: #ff3d93; }
+.event[data-kind="music"] { --activity-ink: #45dbed; }
+.event[data-kind="class"] { --activity-ink: #b7ef38; }
+.event[data-kind="feria"] { --activity-ink: #ff5819; }
+
+.event[data-kind] .event-date {
+  background: var(--activity-ink);
+  color: #191018;
+}
+
+.event[data-kind] .event-kind { color: var(--activity-ink); }
