@@ -124,8 +124,950 @@
     if(!isApproved(event,2026) || event.locationVerified!==true || !validDate(event.locationCheckedAt) || !event.venue || !event.address || ['cancelled','completed','rescheduled'].includes(event.status))return null;
     if(/confirm|\btbc\b|\btbd\b|por definir|other locations|various/i.test(event.venue+' '+event.address))return null;
     const url=new URL('https://www.google.com/maps/dir/');
-    url.search=new URLSearchParams({api:'1',destination:event.venue+', '+event.address+', Cali, Colombia'}).toString();
+    url.search=new URLSearchParams({api:'1',destination:event.venue+', '+event.address+(/(?:Cali|Yumbo)\b/i.test(event.address)?', Colombia':', Cali, Colombia')}).toString();
     if(event.placeId && /^ChI[A-Za-z0-9_-]+$/.test(event.placeId))url.searchParams.set('destination_place_id',event.placeId);
+    return url.href.length<=2048?url.href:null;
+  }
+  // Current source aliases matched to the destination evidence in TC-C26, 2026-12-02.
+  // Exact ID, venue and address are required; unresolved Uber arrivals are excluded.
+  const UBER_DESTINATIONS=[
+  {
+    "key": "La Topa Tolondra",
+    "venue": "La Topa Tolondra",
+    "address": "Calle 5 #13-27, San Juan Bosco, Cali",
+    "latitude": 3.4442853,
+    "longitude": -76.5365133,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.waze.com/live-map/directions?to=place.ChIJDywxkqmmMI4RZK_O6wuppT8",
+    "mapsVerified": true,
+    "drop": {
+      "latitude": 3.4442752999999997,
+      "longitude": -76.5365369,
+      "addressLine1": "Cl 5 entre Kr 14 y 13",
+      "addressLine2": "COMUNA 3, Cali, Valle del Cauca",
+      "id": "ChIJHRmqumKmMI4RUO9pX0qGwKw",
+      "provider": "google_places",
+      "source": "SEARCH"
+    },
+    "ids": [
+      "tc-3e82179c-aa90-4c11-8460-b3624b0fdfc4",
+      "tc-4e77d63d-8b82-4081-a93c-5240d1e1a7e1",
+      "tc-d6a127d2-74db-4286-98b2-e28449a2c63d",
+      "tc-37ca4d99-77b3-4a5d-a83d-a7d93b3c2914",
+      "tc-3e0b8964-4720-419c-ae07-d8afd605c443"
+    ]
+  },
+  {
+    "key": "El Mulato Cabaret",
+    "venue": "El Mulato Cabaret",
+    "address": "Carrera 32 #7-43, El Cedro, Cali",
+    "latitude": 3.428413,
+    "longitude": -76.538077,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.waze.com/live-map/directions?to=place.ChIJP4LM75mmMI4RaE2epq1840Q",
+    "mapsVerified": true,
+    "drop": {
+      "latitude": 3.4284036,
+      "longitude": -76.53808719999999,
+      "addressLine1": "Cra 32 #7-45",
+      "addressLine2": "La Alameda, Cali, Valle del Cauca",
+      "id": "ChIJ5QIj8JmmMI4Rr6ZT6nnYus0",
+      "provider": "google_places",
+      "source": "SEARCH"
+    },
+    "ids": [
+      "tc-e6591fd0-8b8b-45f8-9c0c-12db17f46007"
+    ]
+  },
+  {
+    "key": "Flores y Lechugas",
+    "venue": "Flores y Lechugas",
+    "address": "Calle 18 #1N-39, El Piloto, Cali",
+    "latitude": 3.4574478,
+    "longitude": -76.5287591,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.google.com/maps?cid=3402249887850344446",
+    "mapsVerified": true,
+    "drop": {
+      "latitude": 3.4574477999999997,
+      "longitude": -76.5287591,
+      "addressLine1": "Bar Flores y Lechugas",
+      "addressLine2": "Cl. 18 Nte. #1N-39, El Piloto, Cali, Valle del Cauca",
+      "id": "ChIJQzxSAM6nMI4R_q9uQj84Ny8",
+      "provider": "google_places",
+      "source": "SEARCH"
+    },
+    "ids": [
+      "tc-bcf46bc0-58c7-43c3-9953-fd32c27947cf"
+    ]
+  },
+  {
+    "key": "Rincón de Heberth",
+    "venue": "El Rincón de Heberth",
+    "address": "Carrera 24 #5-32, El Cedro, Cali",
+    "latitude": 3.4372058,
+    "longitude": -76.5383016,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.google.com/maps?cid=5525581981235468284",
+    "mapsVerified": true,
+    "drop": {
+      "latitude": 3.4372057999999996,
+      "longitude": -76.5383016,
+      "addressLine1": "El Rincón De Heberth",
+      "addressLine2": "Cra. 24 #5-32, 3 de Julio, Cali, Valle del Cauca",
+      "id": "ChIJ0yDmk4WmMI4R_NfWQInPrkw",
+      "provider": "google_places",
+      "source": "SEARCH"
+    },
+    "ids": [
+      "tc-1c0879d7-b77c-4b36-b72b-66a0f393b216",
+      "tc-10bb79f8-6383-45eb-8890-bc460668165a",
+      "tc-6fada94f-be8f-4e71-84a4-ef467f52904e"
+    ]
+  },
+  {
+    "key": "MalaMaña",
+    "venue": "MalaMaña",
+    "address": "Carrera 4 #9-59, San Pedro, Cali",
+    "latitude": 3.4515585,
+    "longitude": -76.5340322,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.waze.com/live-map/directions?to=place.ChIJm605r2WmMI4R2M6Z8TtnuEs",
+    "mapsVerified": true,
+    "drop": {
+      "latitude": 3.4515585,
+      "longitude": -76.5340322,
+      "addressLine1": "MalaMaña Salsa Bar",
+      "addressLine2": "Cra. 4 #9-59, San Pedro, Cali, Valle del Cauca",
+      "id": "ChIJm605r2WmMI4R2M6Z8TtnuEs",
+      "provider": "google_places",
+      "source": "SEARCH"
+    },
+    "ids": [
+      "tc-478cbce3-9df8-4a7a-85e4-2f27a51666e4",
+      "tc-68adabe7-b1be-4aca-92c0-19de2fb3b2f5",
+      "tc-0c5b29fb-3b9c-4dbc-adbd-b59670a31603"
+    ]
+  },
+  {
+    "key": "Espacio 10-60",
+    "venue": "Espacio 10-60",
+    "address": "Carrera 10 #10-60, Centro Histórico, Cali",
+    "latitude": 3.4469734,
+    "longitude": -76.5319747,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.google.com/maps?cid=15092739339190580094",
+    "mapsVerified": true,
+    "drop": {
+      "latitude": 3.4469733999999996,
+      "longitude": -76.53197469999999,
+      "addressLine1": "Espacio 10-60",
+      "addressLine2": "Cra. 10 #10-60, COMUNA 3, Cali, Valle del Cauca",
+      "id": "ChIJl08I3GOmMI4RfrME2HYudNE",
+      "provider": "google_places",
+      "source": "SEARCH"
+    },
+    "ids": [
+      "tc-617b8386-67fb-4c1b-9e21-3942deed49bf"
+    ]
+  },
+  {
+    "key": "Donde Fabio",
+    "venue": "Donde Fabio",
+    "address": "Calle 20 #3-14, San Nicolás, Cali",
+    "latitude": 3.4559936,
+    "longitude": -76.5259617,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.waze.com/live-map/directions?to=place.ChIJSxKP02mmMI4RVXtLx6LEUj4",
+    "mapsVerified": true,
+    "drop": {
+      "latitude": 3.4560131999999997,
+      "longitude": -76.5259683,
+      "addressLine1": "Cl. 20 #3-14",
+      "addressLine2": "San Nicolas, Cali, Valle del Cauca",
+      "id": "ChIJW8dh1GmmMI4RHUomNRrjL5c",
+      "provider": "google_places",
+      "source": "SEARCH"
+    },
+    "ids": [
+      "tc-3fd78c23-0cf6-4f08-905f-df4d723cd502",
+      "tc-a8bf2045-1917-4b6d-b963-c147d316c9a5",
+      "tc-37580eb9-0f55-48a4-ac3b-9cf16e4f8d6c"
+    ]
+  },
+  {
+    "key": "La Caldera del Diablo",
+    "venue": "La Caldera del Diablo",
+    "address": "Calle 5 #14-35, San Juan Bosco, Cali",
+    "latitude": 3.4432592,
+    "longitude": -76.5364879,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.google.com/maps?cid=17607595557745525566",
+    "mapsVerified": true,
+    "drop": {
+      "latitude": 3.4432099999999997,
+      "longitude": -76.53646599999999,
+      "addressLine1": "Cl. 5 # 14-35",
+      "addressLine2": "COMUNA 3, Cali, Valle del Cauca",
+      "id": "ChIJxaLDGoimMI4R8EbIQKGCTS4",
+      "provider": "google_places",
+      "source": "SEARCH"
+    },
+    "ids": [
+      "tc-c05cd4aa-ae11-4701-a948-dac9d492d091",
+      "tc-b5acf6e5-5054-4f64-94a4-ba61195bfa31",
+      "tc-bdf4bb21-5498-4c4c-b4ed-e1271fe8addd"
+    ]
+  },
+  {
+    "key": "El Mulato Cabaret",
+    "venue": "El Mulato Cabaret",
+    "address": "Cra. 32 #7-43, El Cedro, Cali",
+    "latitude": 3.428413,
+    "longitude": -76.538077,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.waze.com/live-map/directions?to=place.ChIJP4LM75mmMI4RaE2epq1840Q",
+    "mapsVerified": true,
+    "drop": {
+      "latitude": 3.4284036,
+      "longitude": -76.53808719999999,
+      "addressLine1": "Cra 32 #7-45",
+      "addressLine2": "La Alameda, Cali, Valle del Cauca",
+      "id": "ChIJ5QIj8JmmMI4Rr6ZT6nnYus0",
+      "provider": "google_places",
+      "source": "SEARCH"
+    },
+    "ids": [
+      "tc-1b89d9ce-a4d8-4291-88d2-8b374bf5256f",
+      "tc-03a55e0b-e8e7-4a23-98f6-64d11834138a",
+      "tc-ecfabb88-7a53-42ca-b73a-e413ce708600"
+    ]
+  },
+  {
+    "key": "Viejoteca",
+    "venue": "Acuaparque de la Caña",
+    "address": "Carrera 8 #39-01, El Troncal, Cali",
+    "latitude": 3.4554204,
+    "longitude": -76.5079572,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.waze.com/live-map/directions?to=place.ChIJDdRrVNCnMI4RAKKdm1Hfu6E",
+    "mapsVerified": true,
+    "drop": {
+      "latitude": 3.4554204,
+      "longitude": -76.50795719999999,
+      "addressLine1": "Viejoteca Del Acuaparque De La Caña",
+      "addressLine2": "Cra. 8 #39-01, Cali, Valle del Cauca",
+      "id": "ChIJDdRrVNCnMI4RAKKdm1Hfu6E",
+      "provider": "google_places",
+      "source": "SEARCH"
+    },
+    "ids": [
+      "tc-e525a1e4-63ef-4f8d-b995-2ec145259793",
+      "tc-92d912a9-79bd-4686-b18c-47e481190007",
+      "tc-1d4ce32d-92c2-44d0-9539-cba2c2d88cc8",
+      "tc-dc5c3aa7-9198-4b18-9282-55ce37b9a06e",
+      "tc-c97ece7f-181b-47e1-9d80-74b026612f98"
+    ]
+  },
+  {
+    "key": "Bulevar del Río",
+    "venue": "Bulevar del Río and other locations",
+    "address": "Bulevar del Río, Cali · exact event location to confirm",
+    "latitude": 3.4526660999999996,
+    "longitude": -76.5347844,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.cali.gov.co/boletines/publicaciones/193104/cali-la-ciudad-de-los-grandes-eventos-se-prepara-para-vivir-un-segundo-semestre-historico/",
+    "mapsVerified": false,
+    "drop": {
+      "latitude": 3.4526660999999996,
+      "longitude": -76.5347844,
+      "addressLine1": "Bulevar del Río Cali",
+      "addressLine2": "Av. Colombia #9-10, San Pedro, Cali, Valle del Cauca",
+      "id": "ChIJw0uqVQCnMI4Rb_UE-5ykBEw",
+      "provider": "google_places",
+      "source": "SEARCH"
+    },
+    "ids": [
+      "tc-fd8d5401-6f87-4710-8558-63392d095e79"
+    ]
+  },
+  {
+    "key": "Casa Sotavento",
+    "venue": "Casa Sotavento",
+    "address": "Carrera 22 #4-39, barrio Libertadores, Cali",
+    "latitude": 3.4405704,
+    "longitude": -76.5378029,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.google.com/maps?cid=1774614197308712375",
+    "mapsVerified": true,
+    "drop": {
+      "latitude": 3.4405704,
+      "longitude": -76.5378029,
+      "addressLine1": "Cra. 22 # 4 - 39",
+      "addressLine2": "COMUNA 3, Cali, Valle del Cauca",
+      "id": "ChIJc8KmJYamMI4R8EXBfeC6gQg",
+      "provider": "google_places",
+      "source": "SEARCH"
+    },
+    "ids": [
+      "tc-aab414c3-5431-4846-84de-ae61c53fa942"
+    ]
+  },
+  {
+    "key": "Plazoleta Jairo Varela",
+    "venue": "Plazoleta Jairo Varela",
+    "address": "Avenida 2 Norte #10N-1, Centenario, Cali · entre calles 10N y 12N, frente al CAM",
+    "latitude": 3.4550312,
+    "longitude": -76.534835,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.google.com/maps?cid=2085352087163870092",
+    "mapsVerified": true,
+    "drop": {
+      "latitude": 3.4550311999999996,
+      "longitude": -76.534835,
+      "addressLine1": "Plazoleta Jairo Varela o de La Caleñidad",
+      "addressLine2": "Av. 2 Nte. #10 Norte-1 a 10 Norte-75, Granada, Cali, Valle del Cauca",
+      "id": "ChIJ9aEVoW-mMI4RjJsFs6yo8Bw",
+      "provider": "google_places",
+      "source": "SEARCH"
+    },
+    "ids": [
+      "tc-3a582373-9af3-4244-b7c8-609c4a5e88fd"
+    ]
+  },
+  {
+    "key": "El Mulato Cabaret",
+    "venue": "Terraza de El Mulato Cabaret",
+    "address": "Cra. 32 #7-43, El Cedro, Cali",
+    "latitude": 3.428413,
+    "longitude": -76.538077,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.waze.com/live-map/directions?to=place.ChIJP4LM75mmMI4RaE2epq1840Q",
+    "mapsVerified": true,
+    "drop": {
+      "latitude": 3.4284036,
+      "longitude": -76.53808719999999,
+      "addressLine1": "Cra 32 #7-45",
+      "addressLine2": "La Alameda, Cali, Valle del Cauca",
+      "id": "ChIJ5QIj8JmmMI4Rr6ZT6nnYus0",
+      "provider": "google_places",
+      "source": "SEARCH"
+    },
+    "ids": [
+      "tc-ad0c6cc2-8841-43c4-91e7-fac9a0261e42",
+      "tc-b9400913-3936-4464-a58d-98d3999f3673"
+    ]
+  },
+  {
+    "key": "Acuaparque",
+    "venue": "Acuaparque de la Caña",
+    "address": "Carrera 8 #39-01, El Troncal, Cali",
+    "latitude": 3.4557494,
+    "longitude": -76.5066906,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.waze.com/live-map/directions?to=place.ChIJ1wnv7k2mMI4RRh1qcUJ2_8w",
+    "mapsVerified": true,
+    "drop": {
+      "latitude": 3.4557494,
+      "longitude": -76.5066906,
+      "addressLine1": "Acuaparque de la Caña",
+      "addressLine2": "Cra. 8 #39-01, Cali, Valle del Cauca",
+      "id": "ChIJ1wnv7k2mMI4RRh1qcUJ2_8w",
+      "provider": "google_places",
+      "source": "SEARCH"
+    },
+    "ids": [
+      "tc-0e9db75b-a0a9-4588-a378-b0dcb13ad1d9",
+      "tc-f5d1fc1b-e4a5-4deb-b28c-f875eba50757",
+      "tc-dd11f7ee-db71-4bd3-88c4-eb83edf5e574"
+    ]
+  },
+  {
+    "key": "El Mulato Cabaret",
+    "venue": "El Mulato Cabaret",
+    "address": "Carrera 32 #7-43, barrio El Cedro, Cali",
+    "latitude": 3.428413,
+    "longitude": -76.538077,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.waze.com/live-map/directions?to=place.ChIJP4LM75mmMI4RaE2epq1840Q",
+    "mapsVerified": true,
+    "drop": {
+      "latitude": 3.4284036,
+      "longitude": -76.53808719999999,
+      "addressLine1": "Cra 32 #7-45",
+      "addressLine2": "La Alameda, Cali, Valle del Cauca",
+      "id": "ChIJ5QIj8JmmMI4Rr6ZT6nnYus0",
+      "provider": "google_places",
+      "source": "SEARCH"
+    },
+    "ids": [
+      "tc-ae049b28-f51a-47ea-9303-5d345be23b96",
+      "tc-b6a0b1d9-7536-4839-8831-dc999b93861c"
+    ]
+  },
+  {
+    "key": "Zaperoco",
+    "venue": "Zaperoco Bar",
+    "address": "Avenida 5 Norte #16-46, Granada, Cali",
+    "latitude": 3.4590575,
+    "longitude": -76.531327,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.google.com/maps?cid=8582859352578275156",
+    "mapsVerified": true,
+    "drop": {
+      "latitude": 3.4590574999999997,
+      "longitude": -76.53132699999999,
+      "addressLine1": "Zaperoco Bar",
+      "addressLine2": "Av. 5 Nte. #16-46, San Vicente, Cali, Valle del Cauca",
+      "id": "ChIJRdq9B2ymMI4RVDeRcxtxHHc",
+      "provider": "google_places",
+      "source": "SEARCH"
+    },
+    "ids": [
+      "tc-d58675bb-e0bf-41f2-b611-b44c9e5499e5"
+    ]
+  },
+  {
+    "key": "Vibrando",
+    "venue": "Sede Vibrando",
+    "address": "Diagonal 23 #12-25, Colseguros, Cali",
+    "latitude": 3.4311067,
+    "longitude": -76.5292791,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.google.com/maps?cid=4096754127955418679",
+    "mapsVerified": true,
+    "drop": {
+      "latitude": 3.4312049,
+      "longitude": -76.5294909,
+      "addressLine1": "Cl. 12 #2490",
+      "addressLine2": "Junin, Cali, Valle del Cauca",
+      "id": "ChIJ2dEXs5OmMI4RMsfBVcyPNHw",
+      "provider": "google_places",
+      "source": "MANUAL"
+    },
+    "ids": [
+      "tc-bf1af755-1049-49ef-bc1c-c4e4425fb61f",
+      "tc-333eb9ba-09e3-4f71-997e-d309b4b5ec84",
+      "tc-78856f22-c066-453e-9ecd-e2e3e396c3ad",
+      "tc-32ab4c6c-81e2-4b50-b746-52c7f1310d8a",
+      "tc-bcd86a89-b962-42e8-a20b-8d4bc9682cb8"
+    ]
+  },
+  {
+    "key": "Salsa en Conexión",
+    "venue": "Salsa en Conexión",
+    "address": "Cra. 30 #9D-77, Champagnat, Cali",
+    "latitude": 3.4291096,
+    "longitude": -76.533116,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.google.com/maps?cid=5277285254541740080",
+    "mapsVerified": true,
+    "drop": {
+      "latitude": 3.4291096,
+      "longitude": -76.53311599999999,
+      "addressLine1": "Salsa en Conexion Dance Studio",
+      "addressLine2": "Cra. 30 #9D-77, La Alameda, Cali, Valle del Cauca",
+      "id": "ChIJ0fbnVpWnMI4RMAhej_quPEk",
+      "provider": "google_places",
+      "source": "SEARCH"
+    },
+    "ids": [
+      "tc-f366b365-d611-4975-9ef1-f87c5a57ec26",
+      "tc-636b24c9-f898-4058-b51d-ed48eaa6224f",
+      "tc-ead9c6a3-1d62-4dea-a15d-9fb40d0c7a4e",
+      "tc-2296e1a1-6fee-4f1c-ab2c-10f4b10c44b8",
+      "tc-7cd2b393-ec95-4ef9-9bd0-130643fa2c59",
+      "tc-97855e59-8f01-420f-b738-de3ccaa07d7e",
+      "tc-0186936a-c5bf-446d-b711-4c15f1959946",
+      "tc-60a8c52c-86aa-4f13-ae45-85118cc02ef2",
+      "tc-1efc8c6f-b8fe-41c4-bb46-288703faa4f5",
+      "tc-6f861bdd-0521-44b7-b9d7-48a7417b5aca",
+      "tc-f583ef10-a1fe-47dc-b9c2-d91a1729b7b6",
+      "tc-d2119d4e-b638-4b3a-b743-e724841df872",
+      "tc-8ba03c7d-44ad-4e09-9f8d-74d60bfb9916",
+      "tc-aba233dd-b7e8-4f84-a9cc-078866465b01",
+      "tc-376d6b5c-c403-4611-8f22-7c9e2e31de7c",
+      "tc-93c72dff-82b0-46c5-8a41-a53116274f0e",
+      "tc-d9749c38-7c5a-47db-994e-b31235a2b09d",
+      "tc-15ac3103-88ce-415d-b328-da22b4a11a2f",
+      "tc-7fa0b472-e1fa-4d41-ac26-97849d0a97f8",
+      "tc-d84e77bf-7498-46a9-be5f-1af04d2ecdb3"
+    ]
+  },
+  {
+    "key": "Salsódromo · llegada Calle 5 y Carrera 24",
+    "venue": "Calle 5 · parade route",
+    "address": "Calle 5, carreras 24–36",
+    "latitude": 3.4377469,
+    "longitude": -76.5387808,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.feriadecali.com.co/programacion/?dia=25",
+    "mapsVerified": false,
+    "drop": {
+      "latitude": 3.4377469,
+      "longitude": -76.5387808,
+      "addressLine1": "Calle 5  Carrera 24",
+      "addressLine2": "Cl. 5  Cra. 24, Cali, Valle del Cauca",
+      "id": "EjBDbC4gNSAmIENyYS4gMjQsIENhbGksIFZhbGxlIGRlbCBDYXVjYSwgQ29sb21iaWEiZiJkChQKEglvM7HBhaYwjhGqjXMsAZohSRIUChIJbzOxwYWmMI4Rqo1zLAGaIUkaFAoSCftwGbxhoTCOEXhDhqJIFQPeGhQKEgkppYS6j6YwjhEhcqcwrMQuNiIKDf2ODAIV4Bth0g",
+      "provider": "google_places",
+      "source": "SEARCH"
+    },
+    "ids": [
+      "tc-be680662-c87d-461a-92c0-0dc692ba1d89"
+    ]
+  },
+  {
+    "key": "Estadio Pascual Guerrero",
+    "venue": "Estadio Pascual Guerrero",
+    "address": "Carrera 36 #5B-32, San Fernando, Cali",
+    "latitude": 3.4298633,
+    "longitude": -76.5410336,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.google.com/maps?cid=5387794363412419007",
+    "mapsVerified": true,
+    "drop": {
+      "latitude": 3.4298633,
+      "longitude": -76.54103359999999,
+      "addressLine1": "Estadio Olímpico Pascual Guerrero",
+      "addressLine2": "San Fernando, Cali, Valle del Cauca",
+      "id": "ChIJCboMxJumMI4Rv5EMgm1KxUo",
+      "provider": "google_places",
+      "source": "SEARCH"
+    },
+    "ids": [
+      "tc-02593b3a-7b66-4cc5-8af2-a3274c0b14a2",
+      "tc-47e0ef33-5433-4d74-b5a1-854328c8b9a9"
+    ]
+  },
+  {
+    "key": "Centro de Eventos 128",
+    "venue": "Centro de Eventos 128",
+    "address": "Calle 18 #128-135, Pance (Cañasgordas sector), Cali",
+    "latitude": 3.3299564,
+    "longitude": -76.5322996,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.google.com/maps?cid=4168995925220246137",
+    "mapsVerified": true,
+    "drop": {
+      "latitude": 3.3300825,
+      "longitude": -76.53229010000001,
+      "addressLine1": "Cl. 18 #135",
+      "addressLine2": "Barrio Pance, Cali, Valle del Cauca",
+      "id": "ChIJyxMW8OOhMI4RsesUq2mgeh4",
+      "provider": "google_places",
+      "source": "SEARCH"
+    },
+    "ids": [
+      "tc-d895acc3-9d6c-4422-828b-d4f64bc05311",
+      "tc-ec8ad170-9db9-4940-ba31-695e27fd7263",
+      "tc-dad2a472-1ae0-4834-a3ac-821e123d2f39",
+      "tc-cd74cc49-7153-498a-a06b-72d70476442f",
+      "tc-e6234adc-8812-4714-84e2-db6a4f2a7d2e"
+    ]
+  },
+  {
+    "key": "Monumento a la Solidaridad",
+    "venue": "Monumento a la Solidaridad",
+    "address": "Avenida 3 Norte con Calle 34, Prados del Norte",
+    "latitude": 3.4713461,
+    "longitude": -76.5214246,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.google.com/maps?cid=4635645439602195324",
+    "mapsVerified": true,
+    "drop": {
+      "latitude": 3.4715632999999997,
+      "longitude": -76.5210796,
+      "addressLine1": "Av. 3 Nte. #22n50",
+      "addressLine2": "Prados Norte, Cali, Valle del Cauca",
+      "id": "ChIJZ48VlDymMI4R4p7bD1QwuVI",
+      "provider": "google_places",
+      "source": "SEARCH"
+    },
+    "ids": [
+      "tc-a375999a-a608-43eb-b18e-cf10c85b092e"
+    ]
+  },
+  {
+    "key": "Unidad Deportiva Jaime Aparicio",
+    "venue": "Unidad Deportiva Jaime Aparicio",
+    "address": "Calle 9 con Carrera 39, Sector Unidad Deportiva Jaime Aparicio, Cali",
+    "latitude": 3.4230224,
+    "longitude": -76.5371144,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.google.com/maps?cid=1645932448498388371",
+    "mapsVerified": true,
+    "drop": {
+      "latitude": 3.4225993999999997,
+      "longitude": -76.5380952,
+      "addressLine1": "Unidad Deportiva Jaime Aparicio",
+      "addressLine2": "Cra. 39 #91, Eucaristico, Cali, Valle del Cauca",
+      "id": "ChIJIb9y1LymMI4RNEB5uuOtVhU",
+      "provider": "google_places",
+      "source": "SEARCH"
+    },
+    "ids": [
+      "tc-863890d5-122e-4dee-95b6-6b73822b4b86",
+      "tc-b98de7c1-d86b-444b-9e7a-6d58df95fd9e",
+      "tc-97a3f84e-fca9-42e3-b137-f39acd912c16",
+      "tc-10f593df-861b-4808-89db-373846e0dc15",
+      "tc-f78e8b3e-01a2-4b17-9cfe-c38b32f1baf2"
+    ]
+  },
+  {
+    "key": "Viejoteca",
+    "venue": "Viejoteca del Acuaparque de la Caña",
+    "address": "Carrera 8 #39-01, El Troncal, Cali",
+    "latitude": 3.4554204,
+    "longitude": -76.5079572,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.waze.com/live-map/directions?to=place.ChIJDdRrVNCnMI4RAKKdm1Hfu6E",
+    "mapsVerified": true,
+    "drop": {
+      "latitude": 3.4554204,
+      "longitude": -76.50795719999999,
+      "addressLine1": "Viejoteca Del Acuaparque De La Caña",
+      "addressLine2": "Cra. 8 #39-01, Cali, Valle del Cauca",
+      "id": "ChIJDdRrVNCnMI4RAKKdm1Hfu6E",
+      "provider": "google_places",
+      "source": "SEARCH"
+    },
+    "ids": [
+      "tc-0ada328d-b5fb-4289-884e-ac8bc053adb2"
+    ]
+  },
+  {
+    "key": "Diamante de Béisbol",
+    "venue": "Diamante de Béisbol",
+    "address": "Calle 9 con Carrera 39, Sector Unidad Deportiva Jaime Aparicio, Cali",
+    "latitude": 3.4216563,
+    "longitude": -76.5365747,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.google.com/maps?cid=15199350255752824682",
+    "mapsVerified": true,
+    "drop": {
+      "latitude": 3.4216563,
+      "longitude": -76.53657470000002,
+      "addressLine1": "Diamante de Béisbol - Sede de los Living Conciertos",
+      "addressLine2": "Diamante de Béisbol, Eucaristico, Cali, Valle del Cauca",
+      "id": "ChIJmXuwzg-nMI4RasfjKofw7tI",
+      "provider": "google_places",
+      "source": "SEARCH"
+    },
+    "ids": [
+      "tc-5b2f093c-266f-4e68-ae53-e8688c40a68b",
+      "tc-20e4a7ab-ccf5-42f4-a444-f59c9f034209",
+      "tc-80a6ac6b-5f7c-41ce-9b83-d34f91a4a009"
+    ]
+  },
+  {
+    "key": "Carpa Delirio",
+    "venue": "Carpa Delirio",
+    "address": "Carrera 26 #12-328, Arroyohondo, Yumbo",
+    "latitude": 3.5286168,
+    "longitude": -76.5001606,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.google.com/maps?cid=17439369022204062213",
+    "mapsVerified": true,
+    "drop": {
+      "latitude": 3.5286168,
+      "longitude": -76.5001606,
+      "addressLine1": "Carpa Delirio",
+      "addressLine2": "Cra. 26 # 12 - 328 Centro de, Eventos Valle del Pacífico, Arroyo Hondo, Cali, Yumbo, Valle del Cauca",
+      "id": "ChIJnxw5CZqoMI4RBapsW7oVBfI",
+      "provider": "google_places",
+      "source": "SEARCH"
+    },
+    "ids": [
+      "tc-f33763c7-95da-43c1-8732-7dbf4fcb5a52",
+      "tc-aba00d55-2dff-40f7-878e-3f324556c5d6",
+      "tc-d1ce1644-84eb-4ec9-93d6-e9bfa96db766",
+      "tc-f5f9c9da-c135-4c7e-895b-95dca389764c",
+      "tc-cb48c821-f34d-4696-8c69-48a224c0d85e"
+    ]
+  },
+  {
+    "key": "La Licorera",
+    "venue": "La Licorera",
+    "address": "Carrera 1 #26-85, Santander, Comuna 4, Cali",
+    "latitude": 3.4620987,
+    "longitude": -76.5191226,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.google.com/maps?cid=7271738313380523179",
+    "mapsVerified": true,
+    "drop": {
+      "latitude": 3.4620987,
+      "longitude": -76.5191226,
+      "addressLine1": "La Licorera, Centro de Danza y Coreografía",
+      "addressLine2": "Cra. 1 #26–85, Ignacio Rengifo Fatima, Cali, Valle del Cauca",
+      "id": "ChIJSe6iwPynMI4Rq-yk_Hdn6mQ",
+      "provider": "google_places",
+      "source": "SEARCH"
+    },
+    "ids": [
+      "tc-e8b47f75-f58f-44a3-9b4d-600f65e00d05"
+    ]
+  },
+  {
+    "key": "Liceo Departamental",
+    "venue": "Liceo Departamental",
+    "address": "Carrera 37A #8-38, Eucarístico, Cali",
+    "latitude": 3.42301285,
+    "longitude": -76.53890482,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.waze.com/live-map/directions?to=place.w.185794594.1857683798.3055155",
+    "mapsVerified": true,
+    "drop": {
+      "latitude": 3.4231237,
+      "longitude": -76.539053,
+      "addressLine1": "Cra. 38 #8-11",
+      "addressLine2": "Eucaristico, Cali, Valle del Cauca",
+      "id": "ChIJkcMFlKKmMI4RKbtMZO2vMqo",
+      "provider": "google_places",
+      "source": "SEARCH"
+    },
+    "ids": [
+      "tc-510d1ea1-298d-435b-84f6-f165a47e8964",
+      "tc-8c133b26-f45a-4156-9e6f-bb14e042f3d1"
+    ]
+  },
+  {
+    "key": "Estadio Pascual Guerrero",
+    "venue": "Estadio Olímpico Pascual Guerrero",
+    "address": "Carrera 36 #5B-32, San Fernando, Cali",
+    "latitude": 3.4298633,
+    "longitude": -76.5410336,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.google.com/maps?cid=5387794363412419007",
+    "mapsVerified": true,
+    "drop": {
+      "latitude": 3.4298633,
+      "longitude": -76.54103359999999,
+      "addressLine1": "Estadio Olímpico Pascual Guerrero",
+      "addressLine2": "San Fernando, Cali, Valle del Cauca",
+      "id": "ChIJCboMxJumMI4Rv5EMgm1KxUo",
+      "provider": "google_places",
+      "source": "SEARCH"
+    },
+    "ids": [
+      "tc-748de3f6-79ca-4229-b5e6-4d22e4b22007"
+    ]
+  },
+  {
+    "key": "Cali Viejo · llegada Carrera 8 y Calle 34",
+    "venue": "Cra. 8 from Calle 34 to Calle 25 with Cra. 11B",
+    "address": "Cra. 8 from Calle 34 to Calle 25 with Cra. 11B · access to confirm",
+    "latitude": 3.4541008,
+    "longitude": -76.5119234,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.feriadecali.com.co/programacion/?dia=28",
+    "mapsVerified": false,
+    "drop": {
+      "latitude": 3.4541008,
+      "longitude": -76.5119234,
+      "addressLine1": "Carrera 8  Calle 34",
+      "addressLine2": "Cra. 8  Cl. 34, Comuna 8, Cali, Valle del Cauca",
+      "id": "EjpDcmEuIDggJiBDbC4gMzQsIENvbXVuYSA4LCBDYWxpLCBWYWxsZSBkZWwgQ2F1Y2EsIENvbG9tYmlhImYiZAoUChIJR0GqyE-mMI4RThd0HNPqKLcSFAoSCUdBqshPpjCOEU4XdBzT6ii3GhQKEgmTf2JVTaYwjhFZP3nFcTrX2BoUChIJdSz4zFamMI4RG0Im-rnn_WwiCg3QDQ8CFf40ZdI",
+      "provider": "google_places",
+      "source": "SEARCH"
+    },
+    "ids": [
+      "tc-11d78590-5ee7-4613-8c44-518a8f132e5e"
+    ]
+  },
+  {
+    "key": "El Manicero",
+    "venue": "El Manicero",
+    "address": "Calle 5 #39-71, Tequendama, Cali",
+    "latitude": 3.4237267,
+    "longitude": -76.5466751,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.google.com/maps?cid=11166809003405125559",
+    "mapsVerified": true,
+    "drop": {
+      "latitude": 3.4237267,
+      "longitude": -76.5466751,
+      "addressLine1": "Cl. 5 #39 - 71",
+      "addressLine2": "Cali, Valle del Cauca",
+      "id": "ChIJz0d_JaCmMI4RLKHlKpKtNXI",
+      "provider": "google_places",
+      "source": "SEARCH"
+    },
+    "ids": [
+      "tc-da2086f6-ae1b-41cd-b986-20ca4a5b8dfa",
+      "tc-e3bd5cd3-871e-4851-93c4-88718312cd53",
+      "tc-d3c66c34-2008-49d3-8a37-0e3a5d8c7112",
+      "tc-ceedf390-7ef9-4415-be51-fa51f242898a",
+      "tc-1aa67f3a-9efa-450a-87bb-cf3e47ca0a05",
+      "tc-f11777a6-870a-4d35-be3b-fcab4176c90f",
+      "tc-a6ae0a1d-58f5-4c79-aa87-95fedcce5d98",
+      "tc-9cecf2b3-f6fc-4917-b42a-e50e0070afb5",
+      "tc-c64f1fad-71af-451e-84a1-128d74c4750a",
+      "tc-92fb4050-ad7d-44de-8eab-11218f122102",
+      "tc-da62a8c1-d0a4-4e28-b1a2-a64704253c9c",
+      "tc-a7e1fa14-4251-40e7-b9c4-d3b3d1dd15fe",
+      "tc-ecf33394-0d49-43d5-b1e6-0ede81acf3ce"
+    ]
+  },
+  {
+    "key": "Salsa Pura",
+    "venue": "Salsa Pura",
+    "address": "Calle 4 #6-61, San Antonio, Cali",
+    "latitude": 3.4473622,
+    "longitude": -76.5377899,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.waze.com/live-map/directions?to=place.ChIJt1xPyHymMI4R0zD59Ag0--g",
+    "mapsVerified": true,
+    "drop": {
+      "latitude": 3.4473621999999997,
+      "longitude": -76.53778989999999,
+      "addressLine1": "SalsaPura - Dance without borders",
+      "addressLine2": "Cl. 4 #6-61, COMUNA 3, Cali, Valle del Cauca",
+      "id": "ChIJT0YmyHymMI4RH-XKufAAGOg",
+      "provider": "google_places",
+      "source": "SEARCH"
+    },
+    "ids": [
+      "tc-14301664-c0a2-417f-b13b-64a3c0eb3937",
+      "tc-248d1b8e-a5b3-4f7f-b30e-5f4927b10865",
+      "tc-936e5e31-879e-4e1d-ac8f-a9bc6062be9a"
+    ]
+  },
+  {
+    "key": "Visaje Caleño",
+    "venue": "Visaje Caleño",
+    "address": "Calle 5 #30-27, 3 de Julio, Cali",
+    "latitude": 3.4329694,
+    "longitude": -76.5422167,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.google.com/maps?cid=3342791157466243650",
+    "mapsVerified": true,
+    "drop": {
+      "latitude": 3.4329693999999997,
+      "longitude": -76.5422167,
+      "addressLine1": "Cl. 5 # 30 - 27",
+      "addressLine2": "3 de Julio, Cali, Valle del Cauca",
+      "id": "ChIJYSRrQ5umMI4RQqIXy9j6Yy4",
+      "provider": "google_places",
+      "source": "SEARCH"
+    },
+    "ids": [
+      "tc-839f945d-1a6d-4e58-bac1-f82689b17b2a",
+      "tc-1960dbad-1d5a-47e0-9d44-8614c5b5760e",
+      "tc-5bbc7be8-eaaf-42b7-8507-09ac9c98cbbe",
+      "tc-a5eafc60-b7cd-4101-97d1-c38830ce5432",
+      "tc-a90c6587-44b7-468b-b511-4bee90fda40c",
+      "tc-56b64858-f2dd-4aa2-9765-f0ecd42ed043"
+    ]
+  },
+  {
+    "key": "Vibrando",
+    "venue": "Vibrando / Stilo y Sabor",
+    "address": "Diagonal 23 #12-25, Colseguros, Cali",
+    "latitude": 3.4311067,
+    "longitude": -76.5292791,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.google.com/maps?cid=4096754127955418679",
+    "mapsVerified": true,
+    "drop": {
+      "latitude": 3.4312049,
+      "longitude": -76.5294909,
+      "addressLine1": "Cl. 12 #2490",
+      "addressLine2": "Junin, Cali, Valle del Cauca",
+      "id": "ChIJ2dEXs5OmMI4RMsfBVcyPNHw",
+      "provider": "google_places",
+      "source": "MANUAL"
+    },
+    "ids": [
+      "tc-e1a50e21-0d83-4e4a-ae90-7208c796220a",
+      "tc-3f7cc497-4266-40a1-b6d6-cedd0edc1f97",
+      "tc-e1a7bcd7-236e-4bad-b8d3-a0a9f2689b6f",
+      "tc-5c284b3f-0abb-4b1d-b6ef-88c56922e791",
+      "tc-954edd66-eb2f-49ea-a21f-aa684e88ff54",
+      "tc-fb268bd3-bdea-499f-8bf1-ef74f13b1e46",
+      "tc-cfab1edc-a9bf-4668-94cf-a7b958cfb06f",
+      "tc-59eb92dc-7c22-45d2-a4e1-f434470d18b3",
+      "tc-67058ae9-5c2a-4400-bf87-6f32bac442bd"
+    ]
+  },
+  {
+    "key": "SaBaKi",
+    "venue": "La escuela de Baile",
+    "address": "SaBaki Calle 5 #12-40, San Cayetano, Cali",
+    "latitude": 3.4451545,
+    "longitude": -76.5367411,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.google.com/maps?cid=2367905163866534310",
+    "mapsVerified": true,
+    "drop": {
+      "latitude": 3.4451544999999997,
+      "longitude": -76.5367411,
+      "addressLine1": "Cl. 5 #12-40",
+      "addressLine2": "COMUNA 3, Cali, Valle del Cauca",
+      "id": "ChIJI5scyWKmMI4Rj6S4ucrXPCc",
+      "provider": "google_places",
+      "source": "SEARCH"
+    },
+    "ids": [
+      "tc-3e8988e7-931c-46e1-81b6-aa9818415a1a",
+      "tc-1e363bb3-cc70-444d-ada3-e56283da07f8"
+    ]
+  },
+  {
+    "key": "SaBaKi",
+    "venue": "Salsa Pura",
+    "address": "SaBaKi, Calle 5 #12-40, San Cayetano, Cali",
+    "latitude": 3.4451545,
+    "longitude": -76.5367411,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.google.com/maps?cid=2367905163866534310",
+    "mapsVerified": true,
+    "drop": {
+      "latitude": 3.4451544999999997,
+      "longitude": -76.5367411,
+      "addressLine1": "Cl. 5 #12-40",
+      "addressLine2": "COMUNA 3, Cali, Valle del Cauca",
+      "id": "ChIJI5scyWKmMI4Rj6S4ucrXPCc",
+      "provider": "google_places",
+      "source": "SEARCH"
+    },
+    "ids": [
+      "tc-c96f57d2-d7af-40b2-a55a-c64c35e7b017",
+      "tc-ca04831c-1c30-4e74-919e-3483ffa3f9c4"
+    ]
+  }
+];
+// Shared by the browser and source projector. A new approved row at a known
+// physical address can use its arrival without waiting for another ID allowlist.
+function findDestination(event, records) {
+  const normalize=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' ');
+  const venue=value=>normalize(value).replace(/[^a-z0-9]/g,'');
+  const address=value=>{
+    const raw=normalize(value).replace(/\b(?:cra|cr|kr)\.?\s*/g,'carrera ').replace(/\bcl\.?\s*/g,'calle ').replace(/\bdg\.?\s*/g,'diagonal ');
+    const street=raw.match(/\b(?:calle|carrera|diagonal|avenida)\s+[^,·]*#[^,·]+/);
+    return (street?street[0]:raw).replace(/\s+/g,'').replace(/\./g,'');
+  };
+  if(!/^tc-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(event.id||''))return null;
+  const candidates=records.filter(r=>venue(r.venue)===venue(event.venue)&&address(r.address)===address(event.address));
+  const exact=candidates.find(r=>r.ids?.includes(event.id));
+  if(exact)return exact;
+  const keyed=candidates.find(r=>r.key===event.uberDestinationKey);
+  if(keyed)return keyed;
+  if(candidates.length===1)return candidates[0];
+  // The park and its Viejoteca share an address. Do not silently interchange them.
+  if(/viejoteca/i.test(event.title+' '+event.venue))return candidates.find(r=>r.key==='Viejoteca')||null;
+  if(/acuaparque/i.test(event.venue))return candidates.find(r=>r.key==='Acuaparque')||null;
+  return null;
+}
+
+  function uberLink(event) {
+    if(!isApproved(event,2026)||event.uberLocationVerified===false||['cancelled','completed','rescheduled'].includes(event.status))return null;
+    if(!validDate(event.locationCheckedAt)||(event.locationVerified!==true&&event.uberLocationVerified!==true))return null;
+    const destination=findDestination(event,UBER_DESTINATIONS);
+    if(!destination?.drop)return null;
+    const url=new URL('https://m.uber.com/looking');
+    // Preserve the exact public place ID selected in Uber. Coordinates alone
+    // can be reverse-geocoded to a neighbouring business or parking lot.
+    url.search=new URLSearchParams({'drop[0]':JSON.stringify(destination.drop)}).toString();
     return url.href.length<=2048?url.href:null;
   }
   function formatCalendarInstant(date) {
@@ -238,6 +1180,37 @@
       return normalize(times[1])!==event.startTime||(times[2]&&normalize(times[2])!==event.endTime);
     }).join(" · ");
   }
+  function pricePresentation(event) {
+    const raw=String(event.price||'').trim();
+    const first=raw.split(/[;\n]/,1)[0].trim();
+    const classPrice=event.weekly===true||event.kind==='class';
+    const missing=classPrice?'Single-class price to be confirmed':'Price to be confirmed';
+    const packageOnly=classPrice&&/\bmonthly\b|\/\s*(?:month|mes)\b|\b(?:pack|package|subscription|plan)\b/i.test(first);
+    const uncertain=/\bpreviously\b|\bdirectory listing\b|\bprices? to confirm\b|\bprice to be confirmed\b/i.test(first);
+    const amounts=first.match(/(?:\bCOP\s*|\$\s*)?\d+(?:[.,]\d{3})+(?:[.,]\d{1,2})?|(?:\bCOP\s*|\$\s*)\d+/gi)||[];
+    const free=/\bfree\b|\bgratis\b/i.test(first);
+    // Keep the full source intact; only its presentation is split.
+    // Never present a subscription or a pack as an individual class price.
+    let summary=missing,remaining=raw;
+    if(first&&!packageOnly&&!uncertain&&(free||amounts.length===1)) {
+      summary=first.replace(/^\$\s*/,'').replace(/^free\b/i,'Free');
+      remaining=raw.slice(first.length).replace(/^[;\s]+/,'');
+    }
+    if(/^(?:single-class )?price to be confirmed[.]?$/i.test(remaining))remaining='';
+    const extras=[remaining,String(event.priceDetails||'').trim()];
+    const seen=new Set([summary.toLowerCase(),raw.toLowerCase()===summary.toLowerCase()?raw.toLowerCase():'']);
+    const details=[];
+    for(let text of extras) {
+      if(!text)continue;
+      if(text.startsWith(summary+';'))text=text.slice(summary.length+1).trim();
+      if((text.match(/confirm terms/gi)||[]).length>1) {
+        text=text.replace(/\s*·?\s*confirm terms\.?/gi,'').trim().replace(/[;.]\s*$/,'')+'. Confirm terms.';
+      }
+      const key=text.replace(/\s+/g,' ').toLowerCase();
+      if(key&&!seen.has(key)){details.push(text);seen.add(key);}
+    }
+    return {summary,details};
+  }
   function eventCard(event,selection={}) {
     const item=tag("li","event");
     item.dataset.kind=KINDS.has(event.kind)?event.kind:"other";
@@ -277,7 +1250,8 @@
       meta.append(tag("span","event-status",STATUSES.get(event.status)));
     }
     const venue=event.venue||"Venue to be confirmed";
-    const price=event.price||"Price to be confirmed";
+    const pricing=pricePresentation(event);
+    const price=pricing.summary;
     const facts=tag("div","event-meta event-facts");
     facts.append(eventFact(venue,"pin"),eventFact(price.replace(/^\$\s*/,""),"cost","event-price"));
     copy.append(title,meta,facts);
@@ -297,12 +1271,14 @@
     const address=(event.mapsAddress||event.address||"").trim();
     const description=event.weekly?null:event.summary;
     const additional=event.weekly?[event.level||event.summary,scheduleNote(event.timeLabel,event)].filter(Boolean).join(" · "):scheduleNote(event.timeLabel,event);
-    const source=httpsUrl(event.eventSourceUrl),organiser=httpsUrl(event.organiserUrl);
+    const source=httpsUrl(event.eventSourceUrl)||httpsUrl(event.schoolSourceUrl),organiser=httpsUrl(event.organiserUrl);
     const booking=["cancelled","completed"].includes(event.status)?null:httpsUrl(event.bookingUrl);
-    const official=(source===booking?organiser:null)||source||organiser;
+    // A fresh empty source cell is authoritative and must not revive an old URL.
+    const official=Object.prototype.hasOwnProperty.call(event,'officialUrl')
+      ?httpsUrl(event.officialUrl):(source===booking?organiser:null)||source||organiser;
     const venueAddress=address&&(event.venue&&!address.toLowerCase().includes(event.venue.toLowerCase())?event.venue+" · "+address:address);
     const sections=new Set();
-    for(const content of [description,venueAddress,additional]) {
+    for(const content of [description,venueAddress,additional,...pricing.details]) {
       if(content&&!sections.has(content)) {
         body.append(tag("p","event-detail",content));
         sections.add(content);
@@ -318,6 +1294,7 @@
     const controls=[
       {label:"Open Maps",accessible:directions?"Open Maps for directions":search?"Open Maps to search for the venue":"Open Maps",url:directions||search},
       {label:"Add Calendar",accessible:"Add Calendar in Google Calendar",url:calendar},
+      {label:"Order Uber",accessible:uberLink(event)?"Order Uber to "+event.venue:"Order Uber — destination to be confirmed",url:uberLink(event)},
     ];
     for(const {label,accessible,url} of controls) {
       const control=url?action("",url,"event-control"):tag("button","event-control");
@@ -395,7 +1372,7 @@
       section.append(cards);list.append(section);
     }
   }
-  if(typeof module==="object"&&module.exports)module.exports={eventEndsAt,visibleEvents,calendarLink,periodOf,httpsUrl,validDate,filterEvents,weekRange,caliToday,directionsLink,calendarOccurrence,calendarUnavailableReason,eventCard,isSalsaClass};
+  if(typeof module==="object"&&module.exports)module.exports={eventEndsAt,visibleEvents,calendarLink,periodOf,httpsUrl,validDate,filterEvents,weekRange,caliToday,directionsLink,uberLink,calendarOccurrence,calendarUnavailableReason,pricePresentation,eventCard,isSalsaClass};
   if(typeof document!=="undefined") {
     globalThis.TASTE_CALI_CONTENT={year:2026,events:[]};
     const category=document.getElementById('category-filter');
