@@ -32,9 +32,20 @@
     if (validDate(event.date)) return event.date>=year+"-11-30" && event.date<=year+"-12-31";
     return event.status==="rescheduled" || event.status==="cancelled";
   }
-  function visibleEvents(content) {
+  function eventEndsAt(event) {
+    if(event.weekly) return caliInstant("2027-01-01","00:00");
+    if(!validDate(event.date)) return null;
+    const endDate=validDate(event.endDate)&&event.endDate>=event.date?event.endDate:event.date;
+    if(event.allDay!==true&&event.startTime&&event.endTime) {
+      const end=caliInstant(endDate,event.endTime);
+      const start=caliInstant(event.date,event.startTime);
+      if(end&&start&&end>start)return end;
+    }
+    return new Date(caliInstant(endDate,"00:00").getTime()+86_400_000);
+  }
+  function visibleEvents(content,now=new Date()) {
     if (content?.year!==2026 || !Array.isArray(content.events)) return [];
-    return content.events.filter(e=>isApproved(e,content.year) && e.status!=="completed")
+    return content.events.filter(e=>isApproved(e,content.year) && e.status!=="completed" && (!eventEndsAt(e)||eventEndsAt(e)>now))
       .sort((a,b)=>(a.date||"9999").localeCompare(b.date||"9999") ||
         (a.startTime||"99:99").localeCompare(b.startTime||"99:99") || a.title.localeCompare(b.title));
   }
@@ -360,7 +371,7 @@
     document.getElementById('agenda-results').textContent=events.length+' '+resultName+(active?' matching your filters':'');
     const noMatches=classesView?(classes.length?'No classes match your filters':'Weekly salsa schedule is coming'):filters.mode==='day'&&filters.category==='all'?'No activities today':'No activities match your filters';
     empty.querySelector('h3').textContent=total?noMatches:'December picks are coming';
-    empty.querySelector('p').textContent=classesView?(classes.length?'Try another class filter or tap the date filter again to clear it.':'Check back for the weekly salsa schedule.'):total?'Choose another activity type or tap the selected date filter again to clear it.':'Check this page for the first Taste Cali picks.';
+    empty.querySelector('p').textContent=classesView?(classes.length?'Try another class filter or clear the date filter.':'Check back for the weekly salsa schedule.'):total?'Choose another activity type or clear the date filter.':'Check this page for the first Taste Cali picks.';
     const alerts=events.filter(e=>e.status==="cancelled" || e.status==="rescheduled");
     const groups=alerts.length?[["updates","Changes & cancellations",alerts]]:[];
     const scheduled=events.filter(event=>!alerts.includes(event));
@@ -384,27 +395,48 @@
       section.append(cards);list.append(section);
     }
   }
-  if(typeof module==="object"&&module.exports)module.exports={visibleEvents,calendarLink,periodOf,httpsUrl,validDate,filterEvents,weekRange,caliToday,directionsLink,calendarOccurrence,calendarUnavailableReason,eventCard,isSalsaClass};
+  if(typeof module==="object"&&module.exports)module.exports={eventEndsAt,visibleEvents,calendarLink,periodOf,httpsUrl,validDate,filterEvents,weekRange,caliToday,directionsLink,calendarOccurrence,calendarUnavailableReason,eventCard,isSalsaClass};
   if(typeof document!=="undefined") {
     globalThis.TASTE_CALI_CONTENT={year:2026,events:[]};
     const category=document.getElementById('category-filter');
     const form=document.getElementById('agenda-filters');
-    const dateButtons=form.querySelectorAll('[data-date-mode]');
+    const todayButton=form.querySelector('[data-date-mode="day"]');
+    const weekPicker=document.getElementById('week-filter');
+    const weekFormat=new Intl.DateTimeFormat("en",{month:"short",day:"numeric",timeZone:TIME_ZONE});
+    function setWeekOptions(year) {
+      for(let monday=weekRange(year+'-12-01').start;monday<=year+'-12-31';) {
+        const sunday=weekRange(monday).end;
+        const startText=weekFormat.format(caliInstant(monday,"12:00"));
+        const endText=monday.slice(0,7)===sunday.slice(0,7)
+          ?String(Number(sunday.slice(-2)))
+          :weekFormat.format(caliInstant(sunday,"12:00"));
+        const option=tag('option','',startText+'–'+endText);
+        option.value=monday;
+        weekPicker.append(option);
+        monday=new Date(Date.parse(sunday+'T00:00:00Z')+86_400_000).toISOString().slice(0,10);
+      }
+    }
     const classFilters=document.getElementById('class-filters');
     const viewButtons=form.querySelectorAll('[data-agenda-view]');
     function commitFilters() {
-      filters.date=caliToday();
+      filters.date=filters.mode==='week'?weekPicker.value:caliToday();
       const classesView=filters.view==='classes';
       category.hidden=classesView;
       classFilters.hidden=!classesView;
       form.toggleAttribute('data-classes',classesView);
       for(const button of viewButtons)button.setAttribute('aria-pressed',String(button.dataset.agendaView===filters.view));
-      for(const button of dateButtons)button.setAttribute('aria-pressed',String(button.dataset.dateMode===filters.mode));
+      todayButton.setAttribute('aria-pressed',String(filters.mode==='day'));
+      weekPicker.toggleAttribute('data-selected',filters.mode==='week');
       render();
     }
     form.addEventListener('submit',event=>event.preventDefault());
-    for(const button of dateButtons)button.addEventListener('click',()=>{
-      filters.mode=button.dataset.dateMode===filters.mode?'all':button.dataset.dateMode;
+    todayButton.addEventListener('click',()=>{
+      weekPicker.value='';
+      filters.mode=filters.mode==='day'?'all':'day';
+      commitFilters();
+    });
+    weekPicker.addEventListener('change',()=>{
+      filters.mode=weekPicker.value?'week':'all';
       commitFilters();
     });
     category.addEventListener('change',()=>{
@@ -420,8 +452,12 @@
       commitFilters();
     });
     document.addEventListener('visibilitychange',()=>{
-      if (!document.hidden&&filters.mode!=='all'&&filters.date!==caliToday()) commitFilters();
+      if (!document.hidden) commitFilters();
     });
+    window.addEventListener('focus',commitFilters);
+    setInterval(()=>{
+      if(!document.hidden)commitFilters();
+    },60_000);
     let lastScrollY=window.scrollY;
     window.addEventListener('scroll',()=>{
       const current=window.scrollY;
@@ -444,6 +480,7 @@
         const updatedAt=content.updatedAt??content.syncedAt;
         if(content.year!==2026 || !Array.isArray(content.events) || !Number.isFinite(Date.parse(updatedAt)))throw Error('Invalid agenda');
         globalThis.TASTE_CALI_CONTENT=content;
+        setWeekOptions(content.year);
         commitFilters();
         message.textContent='';
 

@@ -28,11 +28,11 @@
       <form id="agenda-filters" class="agenda-filters" aria-label="Filter the agenda">
         <div class="agenda-views" role="group" aria-label="Agenda views">
           <button type="button" data-agenda-view="events" aria-pressed="true">Events</button>
-          <button type="button" data-agenda-view="classes" aria-pressed="false">Salsa class</button>
+          <button type="button" data-agenda-view="classes" aria-pressed="false">Salsa Classes</button>
         </div>
         <div class="filter-bar" id="event-filters">
           <button type="button" data-date-mode="day" aria-pressed="false">Today</button>
-          <button type="button" data-date-mode="week" aria-pressed="false">This week</button>
+          <select id="week-filter" aria-label="Week"><option value="">All weeks</option></select>
           <select id="category-filter" aria-label="Activities"><option value="all">Activities</option></select>
         </div>
         <div id="class-filters" class="filter-bar class-filters" role="group" aria-label="Class filters" hidden>

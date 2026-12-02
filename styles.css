@@ -242,7 +242,7 @@ h1 {
 .agenda-updated { margin: .25rem 0 1rem; color: var(--muted); font-size: .875rem; }
 .agenda-filters { position:sticky; top:0; z-index:2; display:grid; gap:.55rem; margin:.75rem 0; padding:.4rem; border:1px solid var(--line); border-radius:.8rem; background:#252126; }
 .agenda-filters[data-scroll-hidden] { visibility:hidden; }
-.filter-bar { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.2fr) minmax(0,1.45fr); gap:.35rem; }
+.filter-bar { display:grid; grid-template-columns:minmax(0,.75fr) minmax(0,1.52fr) minmax(0,1.23fr); gap:.35rem; }
 .agenda-filters .filter-bar button,.agenda-filters .filter-bar select { padding-inline:.25rem; }
 .agenda-filters .filter-bar select { padding-right:1.35rem; text-overflow:ellipsis; background-position:right .35rem center; }
 .agenda-filters select,.agenda-filters button { min-width:0; width:100%; min-height:44px; font:inherit; font-size:1rem; padding:.55rem .65rem; color:var(--ink); background:#FFF8F0; border:1px solid #C7BEC9; border-radius:.4rem; }
@@ -422,3 +422,8 @@ h1 {
 
 
 .event-toolbar .event-control:focus-visible { outline: 2px solid var(--turquoise); outline-offset: -2px; }
+
+.agenda-filters #week-filter[data-selected] { border-color: var(--orange); }
+@media (max-width: 350px) {
+  .agenda-filters #week-filter { font-size: 12px; }
+}
