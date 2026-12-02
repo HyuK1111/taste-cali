@@ -54,7 +54,8 @@
     return !event.weekly&&event.kind==='class'&&validDate(event.date)&&periodOf(event.date)==='fair';
   }
   function isSalsaClass(event) {
-    return (event.weekly===true||event.kind==='class')&&!isFeriaWorkshop(event);
+    const labels=[event.kind,event.category].map(value=>String(value||'').trim().toLowerCase().replace(/[ _-]+/g,' '));
+    return (event.weekly===true||event.kind==='class'||labels.some(label=>/^salsa class(?:es)?$/.test(label)))&&!isFeriaWorkshop(event);
   }
   function classSchools(event) {
     const school=(event.school||(event.weekly?event.venue:'')||'').trim();
@@ -120,22 +121,65 @@
   function formatCalendarInstant(date) {
     return date.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}Z$/,"Z");
   }
-  function calendarLink(event) {
-    if (event?.weekly) return null;
-    if (!isApproved(event,2026) || !["confirmed","rescheduled"].includes(event.status)) return null;
-    if (event.status==="rescheduled" && event.newScheduleConfirmed!==true) return null;
-    const start=caliInstant(event.date,event.startTime);
-    const end=caliInstant(event.endDate??event.date,event.endTime);
-    if (!start || !end || end<=start) return null;
+  function calendarOccurrence(event,selection={},today=caliToday()) {
+    if(!event?.weekly)return event;
+    const selected=validDate(selection.date)?selection.date:today;
+    const range=selection.mode==='week'?weekRange(selected):null;
+    const start=range?.start||selected;
+    const end=selection.mode==='day'?start:range?.end||'2026-12-31';
+    const cursor=new Date(start+'T12:00:00Z');
+    const weekdays=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+    const weekday=weekdays.indexOf(String(event.weekday).trim().toLowerCase());
+    if(!validDate(start)||weekday<0)return null;
+    for(let day=start;day<=end;day=cursor.toISOString().slice(0,10)) {
+      if(day>='2026-12-01'&&day<='2026-12-31'&&(day<'2026-12-24'||day>'2026-12-30')&&cursor.getUTCDay()===weekday&&(!Array.isArray(event.confirmedDates)||event.confirmedDates.includes(day)))
+        return {...event,date:day,endDate:day};
+      cursor.setUTCDate(cursor.getUTCDate()+1);
+    }
+    return null;
+  }
+  function calendarUnavailableReason(event,selection={}) {
+    if(!event||!isApproved(event,2026))return "Activity details to be confirmed";
+    if(event.status==="cancelled")return "This activity has been cancelled";
+    if(event.status==="completed")return "This activity has ended";
+    if(event.status==="proposed")return "Schedule to be confirmed before adding to Calendar";
+    if(event.status==="rescheduled"&&event.newScheduleConfirmed!==true)return "New schedule to be confirmed";
+    const occurrence=calendarOccurrence(event,selection);
+    if(event.weekly&&(!occurrence||!event.confirmedDates?.includes(occurrence.date)))return "Class date to be confirmed before adding to Calendar";
+    if(!validDate(occurrence?.date))return "Date to be confirmed";
+    if(event.provisionalAllDay===true&&!event.weekly&&event.status==="confirmed"&&!event.startTime&&!event.endTime)return null;
+    if(event.allDay===true) {
+      if(event.endDate&&(!validDate(event.endDate)||event.endDate<event.date))return "End date to be confirmed";
+      return null;
+    }
+    const start=caliInstant(occurrence.date,occurrence.startTime);
+    const end=caliInstant(occurrence.endDate??occurrence.date,occurrence.endTime);
+    if(!start&&!end)return "Start and end times to be confirmed";
+    if(!start)return "Start time to be confirmed";
+    if(!end)return "End time or end date to be confirmed";
+    if(end<=start)return "End date and time to be confirmed";
+    return null;
+  }
+  function calendarLink(event,selection={}) {
+    if(calendarUnavailableReason(event,selection))return null;
+    event=calendarOccurrence(event,selection);
+    let dates;
+    if(event.allDay===true||event.provisionalAllDay===true) {
+      const exclusiveEnd=new Date((event.provisionalAllDay?event.date:(event.endDate||event.date))+"T12:00:00Z");
+      exclusiveEnd.setUTCDate(exclusiveEnd.getUTCDate()+1);
+      dates=event.date.replace(/-/g,"")+"/"+exclusiveEnd.toISOString().slice(0,10).replace(/-/g,"");
+    } else {
+      dates=formatCalendarInstant(caliInstant(event.date,event.startTime))+"/"+formatCalendarInstant(caliInstant(event.endDate??event.date,event.endTime));
+    }
+    const locationConfirmed=event.locationVerified===true&&validDate(event.locationCheckedAt)&&event.venue&&event.address;
     const booking=httpsUrl(event.bookingUrl);
-    const description=[event.summary,event.locationVerified===false&&'Venue: '+(event.venue||'To be confirmed')+' · Location to be confirmed',event.price&&"Price: "+event.price,event.priceDetails,event.specialRemarks,
+    const description=[event.provisionalAllDay&&"Time to be confirmed. This is a provisional reminder for the confirmed date.",event.summary,!locationConfirmed&&'Venue: '+(event.venue||'To be confirmed')+' · Location to be confirmed',event.price&&"Price: "+event.price,event.priceDetails,event.specialRemarks,
       booking&&"Booking: "+booking,"Times are local to Cali, Colombia.",
       "Check Taste Cali for changes before you go. A saved Calendar event does not update automatically."]
       .filter(Boolean).join("\n\n");
     const url=new URL("https://calendar.google.com/calendar/r/eventedit");
-    url.search=new URLSearchParams({action:"TEMPLATE",text:event.title,
-      dates:formatCalendarInstant(start)+"/"+formatCalendarInstant(end),stz:TIME_ZONE,etz:TIME_ZONE,
-      location:event.locationVerified===false?'':[event.venue,event.address].filter(Boolean).join(", "),details:description}).toString();
+    url.search=new URLSearchParams({action:"TEMPLATE",text:event.title,dates,stz:TIME_ZONE,etz:TIME_ZONE,
+      location:locationConfirmed?[event.venue,event.address].join(", "):'',details:description}).toString();
     return url.href;
   }
   function periodOf(date) {
@@ -154,66 +198,107 @@
     a.href=url; a.target="_blank"; a.rel="noopener noreferrer";
     return a;
   }
-  function eventCard(event) {
+  function eventCard(event,selection={}) {
     const item=tag("li","event");
     item.dataset.kind=KINDS.has(event.kind)?event.kind:"other";
     item.dataset.status=event.status;
     item.id=event.id;
-    const date=tag("time","event-date");
-    if(validDate(event.date)) {
+    const date=tag(event.weekly?"div":"time","event-date");
+    const hasDate=validDate(event.date);
+    const weekday=hasDate?dayFormatter.format(caliInstant(event.date,"12:00")):"";
+    if(hasDate) {
       date.dateTime=event.date;
-      date.append(tag("span","",event.date.slice(5,7)==='11'?'Nov':'Dec'),tag("strong","",String(Number(event.date.slice(-2)))));
-    } else { date.append(tag("span","",event.weekly?'Every':'Date'),tag("strong","",event.weekly?event.weekday.slice(0,3):'TBC')); }
-    const panel=tag("div","event-content"),meta=tag("div","event-meta");
-    const start=caliInstant(event.date,event.startTime);
-    const day=event.weekly?event.weekday:validDate(event.date)?dayFormatter.format(caliInstant(event.date,"12:00")):"New date to be confirmed";
-    meta.append(tag("span","event-kind",event.category||KINDS.get(event.kind)||"In Cali"),
-      tag("span","",start?day+" · "+timeFormatter.format(start):day),
-      tag("span","event-status",STATUSES.get(event.status)));
-    panel.append(meta,tag("h4","event-title",event.title),tag("p","event-venue",event.venue||"Venue to be confirmed"));
-    const directions=directionsLink(event);
-    if(!event.weekly) {
-      if(event.locationVerified===true && event.address)panel.append(tag('p','event-detail',event.address));
-      else panel.append(tag('p','location-pending','Location to be confirmed'));
+      date.append(tag("span","",weekday),tag("strong","",String(Number(event.date.slice(-2)))),tag("span","",event.date.slice(5,7)==="11"?"Nov":"Dec"));
+    } else {
+      date.append(tag("span","",event.weekly?"Every":"Date"),tag("strong","",event.weekly?event.weekday.slice(0,3):"TBC"));
     }
-    if(directions) {const actions=tag('div','event-actions');actions.append(action('Get directions',directions,'directions-link'));panel.append(actions);}
-    if(event.weekly&&event.status==="proposed") {
-      const schedule=event.timeLabel?"Usual time: "+event.timeLabel:"Time to be confirmed";
-      panel.append(tag("p","event-detail event-time",schedule));
-      panel.append(tag("p","event-detail","Confirm the schedule with the school before going."));
-    } else if(!start)panel.append(tag("p","event-detail event-time",event.timeLabel||"Time to be confirmed"));
-    if(event.weekly)panel.append(tag("p","event-detail",event.level||event.summary||"Level to be confirmed"));
-    panel.append(tag("p","event-detail event-price",event.price||"Price to be confirmed"));
-    if(event.weekly&&event.hasClassPackages)panel.append(tag("p","event-detail","Packages or monthly plans listed"));
+
+    const panel=tag("div","event-content"),copy=tag("div","event-copy");
+    const meta=tag("div","event-meta");
+    const hasTimeRange=event.startTime&&event.endTime;
+    const sourceTime=event.timeLabel||"Time to be confirmed";
+    const extraDays=hasDate&&validDate(event.endDate)
+      ?(Date.parse(event.endDate)-Date.parse(event.date))/86_400_000:0;
+    const durationNote=extraDays>0?" (+"+extraDays+(extraDays===1?" day)":" days)"):"";
+    const shortTime=hasTimeRange
+      ?event.startTime+"–"+event.endTime+durationNote+(event.weekly?" usual":"")
+      :event.weekly
+        ?sourceTime.split("\n",1)[0]
+        :event.startTime
+          ?event.startTime+" · End time to be confirmed"
+          :"Time to be confirmed";
+    meta.append(tag("span","",shortTime),
+      tag("span","event-kind",event.category||KINDS.get(event.kind)||"In Cali"));
+    if(event.status!=="confirmed"&&!(event.weekly&&event.status==="proposed")) {
+      meta.append(tag("span","event-status",STATUSES.get(event.status)));
+    }
+    const venue=event.venue||"Venue to be confirmed";
+    const price=event.price||"Price to be confirmed";
+    const facts=tag("div","event-meta event-facts");
+    facts.append(tag("span","",venue),tag("span","event-price",price));
+    copy.append(tag("h4","event-title",event.title),meta,facts);
+    panel.append(copy);
     if(event.status==="cancelled" || event.status==="rescheduled") {
       panel.append(tag("p","change-notice",event.status==="cancelled"?"This activity has been cancelled.":(event.changeNote||"This activity has been rescheduled. Check the new details before making plans.")));
     }
+
+    const directions=directionsLink(event);
+    const search=["cancelled","completed","rescheduled"].includes(event.status)?null:httpsUrl(event.mapsSearchUrl);
     const details=tag("details","event-details");
-    details.append(tag("summary","","View details"));
+    const summary=tag("summary","event-control");
+    summary.setAttribute("aria-label","View details");
+    summary.append(tag("span","event-control-label","Details"));
+    details.append(summary);
     const body=tag("div","detail-body");
-    if(start && event.timeLabel && event.timeLabel!==event.startTime) body.append(tag("p","event-detail event-time",event.timeLabel));
-    if(event.summary&&!event.weekly) body.append(tag("p","event-detail",event.summary));
-    if(event.priceDetails) body.append(tag("p","event-detail",event.priceDetails));
-    if(event.specialRemarks) body.append(tag("p","event-detail special-remarks",event.specialRemarks));
+    if(event.timeLabel&&sourceTime!==shortTime)body.append(tag("p","event-detail event-time",sourceTime));
+    if(event.summary&&!event.weekly)body.append(tag("p","event-detail",event.summary));
+    if(event.locationVerified===true && event.address)body.append(tag("p","event-detail",event.address));
+    else if(search&&event.mapsAddress)body.append(tag("p","event-detail",event.mapsAddress));
+    if(event.weekly) {
+      body.append(tag("p","event-detail",event.level||event.summary||"Level to be confirmed"));
+      if(event.status==="proposed")body.append(tag("p","event-detail","Confirm the schedule with the school before going."));
+      if(event.hasClassPackages)body.append(tag("p","event-detail","Packages or monthly plans listed"));
+    }
+    if(event.priceDetails)body.append(tag("p","event-detail",event.priceDetails));
+    if(event.specialRemarks)body.append(tag("p","event-detail special-remarks",event.specialRemarks));
     const links=tag("div","event-actions");
-    const organiser=httpsUrl(event.organiserUrl),booking=httpsUrl(event.bookingUrl);
-    if(organiser) links.append(action("Organiser",organiser));
-    if(booking && !["cancelled","completed"].includes(event.status)) links.append(action("Booking info",booking));
+    const source=httpsUrl(event.eventSourceUrl),organiser=httpsUrl(event.organiserUrl);
+    const booking=["cancelled","completed"].includes(event.status)?null:httpsUrl(event.bookingUrl);
+    if(booking) {
+      const isWhatsApp=new URL(booking).hostname==='wa.me';
+      links.append(action(booking===source?"Tickets & event info":isWhatsApp?"Book via WhatsApp":"Tickets",booking));
+    }
+    if(source&&source!==booking)links.append(action(new URL(source).hostname==='www.instagram.com'?"Event announcement":"Event source",source));
+    if(organiser&&organiser!==source&&organiser!==booking)links.append(action("Organiser",organiser));
     if(links.childElementCount) body.append(links);
     const checked=event.checkedAt && !Number.isNaN(new Date(event.checkedAt).getTime());
     body.append(tag("p","verification",checked?"Last checked: "+dateFormatter.format(new Date(event.checkedAt)):"Last check date to be confirmed"));
-    details.append(body);panel.append(details);
-    const calendar=calendarLink(event);
-    if(calendar) {
-      const actions=tag("div","event-actions");
-      actions.append(action("Add to Google Calendar",calendar,"calendar-link"));panel.append(actions);
-    } else if(["confirmed","rescheduled"].includes(event.status)) {
-      const button=tag("button","calendar-link calendar-unavailable","Add to Google Calendar");
-      button.type="button";button.disabled=true;
-      const hint=tag("p","calendar-hint",event.weekly?"Confirm the date and holiday schedule before going":event.status==='rescheduled'?"New schedule to be confirmed":!event.startTime?"Start and end times to be confirmed":"End time to be confirmed");
-      hint.id=event.id+"-calendar-note";button.setAttribute("aria-describedby",hint.id);
-      panel.append(button,hint);
+    details.append(body);
+    const calendar=calendarLink(event,selection);
+    const toolbar=tag("div","event-toolbar");
+    const notes=tag("div","event-action-notes");
+    const controls=[
+      {label:"Open Maps",accessible:directions?"Open Maps for directions":search?"Open Maps to search for the venue":"Open Maps",url:directions||search,note:"Location to be confirmed",key:"maps"},
+      {label:"Add Calendar",accessible:"Add Calendar in Google Calendar",url:calendar,note:calendarUnavailableReason(event,selection),key:"calendar"},
+    ];
+    for(const {label,accessible,url,note,key} of controls) {
+      const control=url?action("",url,"event-control"):tag("button","event-control");
+      control.setAttribute("aria-label",accessible);
+      control.append(tag("span","event-control-label",label));
+      if(!url) {
+        control.type="button";control.disabled=true;
+        const hint=tag("p","calendar-hint",note);
+        hint.id=event.id+"-"+key+"-note";
+        control.setAttribute("aria-describedby",hint.id);
+        notes.append(hint);
+      }
+      toolbar.append(control);
     }
+    if(calendar&&event.provisionalAllDay)notes.append(tag("p","calendar-hint","Time to be confirmed. Adds an all-day reminder."));
+    if(calendar&&event.weekly)notes.append(tag("p","calendar-hint","Calendar date: "+dateFormatter.format(caliInstant(calendarOccurrence(event,selection).date,"12:00"))));
+    toolbar.append(details);
+    panel.append(toolbar);
+    if(notes.childElementCount)panel.append(notes);
     item.append(date,panel);return item;
   }
   function render() {
@@ -275,13 +360,13 @@
       if(!entries.length)continue;
       const section=tag("section","period"),heading=tag("h3","period-title",label);
       heading.id="period-"+key;section.setAttribute("aria-labelledby",heading.id);
-      const cards=tag("ul","period-list");cards.append(...entries.map(eventCard));
+      const cards=tag("ul","period-list");cards.append(...entries.map(event=>eventCard(event,filters)));
       section.append(heading);
       if(key==="weekly")section.append(tag("p","agenda-updated","Weekly schedule excludes Dec 24–30."));
       section.append(cards);list.append(section);
     }
   }
-  if(typeof module==="object"&&module.exports)module.exports={visibleEvents,calendarLink,periodOf,httpsUrl,validDate,filterEvents,weekRange,caliToday,directionsLink};
+  if(typeof module==="object"&&module.exports)module.exports={visibleEvents,calendarLink,periodOf,httpsUrl,validDate,filterEvents,weekRange,caliToday,directionsLink,calendarOccurrence,calendarUnavailableReason,eventCard,isSalsaClass};
   if(typeof document!=="undefined") {
     globalThis.TASTE_CALI_CONTENT={year:2026,events:[]};
     const category=document.getElementById('category-filter');
@@ -335,15 +420,17 @@
     async function loadAgenda() {
       const message=document.getElementById('agenda-sync-message');
       try {
-        const response=await fetch('./agenda-data.json',{cache:'no-store'});
+        const response=await fetch('./agenda-data.json',{cache:'no-store',credentials:'same-origin'});
         if(!response.ok)throw Error('Unavailable');
         const content=await response.json();
-        if(content.year!==2026 || !Array.isArray(content.events) || !Number.isFinite(Date.parse(content.updatedAt)))throw Error('Invalid agenda');
+        const updatedAt=content.updatedAt??content.syncedAt;
+        if(content.year!==2026 || !Array.isArray(content.events) || !Number.isFinite(Date.parse(updatedAt)))throw Error('Invalid agenda');
         globalThis.TASTE_CALI_CONTENT=content;
         commitFilters();
-        const updated=new Date(content.updatedAt);
+        const updated=new Date(updatedAt);
         document.getElementById('agenda-updated').textContent='Agenda updated '+dateFormatter.format(updated)+' · '+timeFormatter.format(updated)+' Cali';
         message.textContent='';
+
       } catch {
         message.textContent='The agenda is temporarily unavailable. Check back shortly.';
       }
