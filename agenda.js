@@ -116,7 +116,11 @@
     if(/confirm|\btbc\b|\btbd\b|por definir|other locations|various/i.test(event.venue+' '+event.address))return null;
     const url=new URL('https://www.google.com/maps/dir/');
     url.search=new URLSearchParams({api:'1',destination:event.venue+', '+event.address+(/(?:Cali|Yumbo)\b/i.test(event.address)?', Colombia':', Cali, Colombia')}).toString();
-    if(event.placeId && /^ChI[A-Za-z0-9_-]+$/.test(event.placeId))url.searchParams.set('destination_place_id',event.placeId);
+    const verifiedDestination=findDestination(event,UBER_DESTINATIONS);
+    // The street intersection resolves to the sports complex in Maps. Pin the
+    // verified baseball venue so the visitor reaches the actual event site.
+    const placeId=event.placeId||(verifiedDestination?.key==='Diamante de Béisbol'?verifiedDestination.drop.id:null);
+    if(placeId && /^ChI[A-Za-z0-9_-]+$/.test(placeId))url.searchParams.set('destination_place_id',placeId);
     return url.href.length<=2048?url.href:null;
   }
   // Current source aliases matched to the destination evidence in TC-C26, 2026-12-02.
