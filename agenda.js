@@ -117,9 +117,10 @@
     const url=new URL('https://www.google.com/maps/dir/');
     url.search=new URLSearchParams({api:'1',destination:event.venue+', '+event.address+(/(?:Cali|Yumbo)\b/i.test(event.address)?', Colombia':', Cali, Colombia')}).toString();
     const verifiedDestination=findDestination(event,UBER_DESTINATIONS);
-    // The street intersection resolves to the sports complex in Maps. Pin the
-    // verified baseball venue so the visitor reaches the actual event site.
-    const placeId=event.placeId||(verifiedDestination?.key==='Diamante de Béisbol'?verifiedDestination.drop.id:null);
+    // These venues share a postal destination with a larger complex. Their
+    // verified place IDs keep Maps on the baseball venue or the Viejoteca.
+    const needsExactPlace=['Diamante de Béisbol','Viejoteca'].includes(verifiedDestination?.key);
+    const placeId=event.placeId||(needsExactPlace?verifiedDestination.drop.id:null);
     if(placeId && /^ChI[A-Za-z0-9_-]+$/.test(placeId))url.searchParams.set('destination_place_id',placeId);
     return url.href.length<=2048?url.href:null;
   }
