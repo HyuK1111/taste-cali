@@ -8,8 +8,8 @@
   <meta name="theme-color" content="#ff2e88">
   <title>Taste Cali · December 2026</title>
   <link rel="icon" type="image/png" href="assets/taste-cali.png">
-  <link rel="stylesheet" href="styles.css">
-  <script src="agenda.js" defer></script>
+  <link rel="stylesheet" href="styles.css?v=20261201-weekly">
+  <script src="agenda.js?v=20261201-weekly" defer></script>
 </head>
 <body>
   <main class="site">
@@ -33,14 +33,20 @@
       <p id="agenda-updated" class="agenda-updated"></p>
       <p id="agenda-sync-message" class="agenda-updated" role="status">Loading the agenda…</p>
       <form id="agenda-filters" class="agenda-filters" aria-label="Filter the agenda">
-        <div class="filter-bar">
-          <button type="button" data-date-mode="day" aria-pressed="false">Day</button>
-          <button type="button" data-date-mode="week" aria-pressed="false">Week</button>
-          <button type="button" data-date-mode="month" aria-pressed="false">Month</button>
+        <div class="agenda-views" role="group" aria-label="Agenda views">
+          <button type="button" data-agenda-view="events" aria-pressed="true">Events</button>
+          <button type="button" data-agenda-view="classes" aria-pressed="false">Salsa class</button>
+        </div>
+        <div class="filter-bar" id="event-filters">
+          <button type="button" data-date-mode="day" aria-pressed="false">Today</button>
+          <button type="button" data-date-mode="week" aria-pressed="false">This week</button>
           <select id="category-filter" aria-label="Activities"><option value="all">Activities</option></select>
         </div>
-        <label id="date-filter-label" hidden><span id="date-filter-caption">Choose a date</span><input id="date-filter" type="date" min="2026-11-30" max="2026-12-31"></label>
-        <p id="filter-range" class="filter-note"></p>
+        <div id="class-filters" class="filter-bar class-filters" role="group" aria-label="Class filters" hidden>
+          <select data-class-filter="school" aria-label="School"><option value="all">School</option></select>
+          <select data-class-filter="level" aria-label="Level"><option value="all">Level</option></select>
+          <select data-class-filter="style" aria-label="Salsa style"><option value="all">Salsa style</option></select>
+        </div>
       </form>
       <p id="agenda-results" class="filter-results" role="status" aria-live="polite"></p>
       <div id="agenda-events"></div>
