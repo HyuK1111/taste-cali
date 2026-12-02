@@ -33,7 +33,7 @@
     return event.status==="rescheduled" || event.status==="cancelled";
   }
   function eventEndsAt(event) {
-    if(event.weekly) return caliInstant("2027-01-01","00:00");
+    if(event.weekly&&!validDate(event.date)) return caliInstant("2027-01-01","00:00");
     if(!validDate(event.date)) return null;
     const endDate=validDate(event.endDate)&&event.endDate>=event.date?event.endDate:event.date;
     if(event.allDay!==true&&event.startTime&&event.endTime) {
@@ -45,9 +45,19 @@
   }
   function visibleEvents(content,now=new Date()) {
     if (content?.year!==2026 || !Array.isArray(content.events)) return [];
-    return content.events.filter(e=>isApproved(e,content.year) && e.status!=="completed" && (!eventEndsAt(e)||eventEndsAt(e)>now))
+    return content.events.flatMap(expandWeeklyClass).filter(e=>isApproved(e,content.year) && e.status!=="completed" && (!eventEndsAt(e)||eventEndsAt(e)>now))
       .sort((a,b)=>(a.date||"9999").localeCompare(b.date||"9999") ||
         (a.startTime||"99:99").localeCompare(b.startTime||"99:99") || a.title.localeCompare(b.title));
+  }
+  function expandWeeklyClass(event) {
+    if(!event?.weekly||validDate(event.date))return [event];
+    const occurrences=[];
+    for(let day=1;day<=31;day++) {
+      const date='2026-12-'+String(day).padStart(2,'0');
+      const occurrence=calendarOccurrence(event,{mode:'day',date});
+      if(occurrence)occurrences.push(occurrence);
+    }
+    return occurrences;
   }
   function caliToday(instant=new Date()) {
     const parts=new Intl.DateTimeFormat('en',{timeZone:TIME_ZONE,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(instant);
@@ -86,33 +96,14 @@
     return /\bsalsa\b/.test(style)?['Salsa (style not specified)']:[];
   }
   const classValues={school:classSchools,level:classLevels,style:classStyles};
-  function weeklyMatchesDate(event,selection,range) {
-    if(selection.mode!=='day'&&selection.mode!=='week')return true;
-    if(!validDate(selection.date))return false;
-    const start=selection.mode==='week'?range?.start:selection.date;
-    const end=selection.mode==='week'?range?.end:selection.date;
-    if(!start||!end)return false;
-    const weekdayNames=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
-    const dayOfClass=weekdayNames.indexOf(event.weekday.trim().toLowerCase());
-    const date=new Date(start+'T12:00:00Z');
-    for(let day=start;day<=end;day=date.toISOString().slice(0,10)) {
-      if(day>='2026-12-01'&&day<='2026-12-31'&&(day<'2026-12-24'||day>'2026-12-30')&&date.getUTCDay()===dayOfClass)return true;
-      date.setUTCDate(date.getUTCDate()+1);
-    }
-    return false;
-  }
   function filterEvents(content,selection={}) {
     const classesView=selection.view==='classes';
     const range=selection.mode==='week'?weekRange(selection.date):null;
     const category=selection.category||'all';
     return visibleEvents(content).filter(event=>{
       if(isSalsaClass(event)!==classesView)return false;
-      if(event.weekly) {
-        if(!weeklyMatchesDate(event,selection,range))return false;
-      } else {
-        if(selection.mode==='day'&&(!validDate(selection.date)||event.date!==selection.date))return false;
-        if(selection.mode==='week'&&(!range||!validDate(event.date)||event.date<range.start||event.date>range.end))return false;
-      }
+      if(selection.mode==='day'&&(!validDate(selection.date)||event.date!==selection.date))return false;
+      if(selection.mode==='week'&&(!range||!validDate(event.date)||event.date<range.start||event.date>range.end))return false;
       if(classesView) {
         return Object.entries(classValues).every(([key,values])=>!selection[key]||selection[key]==='all'||values(event).includes(selection[key]));
       }
@@ -1074,7 +1065,7 @@ function findDestination(event, records) {
     return date.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}Z$/,"Z");
   }
   function calendarOccurrence(event,selection={},today=caliToday()) {
-    if(!event?.weekly)return event;
+    if(!event?.weekly||validDate(event.date))return event;
     const selected=validDate(selection.date)?selection.date:today;
     const range=selection.mode==='week'?weekRange(selected):null;
     const start=range?.start||selected;
@@ -1084,8 +1075,11 @@ function findDestination(event, records) {
     const weekday=weekdays.indexOf(String(event.weekday).trim().toLowerCase());
     if(!validDate(start)||weekday<0)return null;
     for(let day=start;day<=end;day=cursor.toISOString().slice(0,10)) {
-      if(day>='2026-12-01'&&day<='2026-12-31'&&(day<'2026-12-24'||day>'2026-12-30')&&cursor.getUTCDay()===weekday&&(!Array.isArray(event.confirmedDates)||event.confirmedDates.includes(day)))
-        return {...event,date:day,endDate:day};
+      if(day>='2026-12-01'&&day<='2026-12-31'&&(day<'2026-12-24'||day>'2026-12-30')&&cursor.getUTCDay()===weekday) {
+        const endDate=event.startTime&&event.endTime&&event.endTime<event.startTime
+          ?new Date(Date.parse(day+'T12:00:00Z')+86_400_000).toISOString().slice(0,10):day;
+        return {...event,date:day,endDate};
+      }
       cursor.setUTCDate(cursor.getUTCDate()+1);
     }
     return null;
@@ -1094,20 +1088,20 @@ function findDestination(event, records) {
     if(!event||!isApproved(event,2026))return {reason:"Activity details to be confirmed"};
     if(event.status==="cancelled")return {reason:"This activity has been cancelled"};
     if(event.status==="completed")return {reason:"This activity has ended"};
-    if(event.status==="proposed")return {reason:"Schedule to be confirmed before adding to Calendar"};
+    if(event.status==="proposed"&&!event.weekly)return {reason:"Schedule to be confirmed before adding to Calendar"};
     if(event.status==="rescheduled"&&event.newScheduleConfirmed!==true)return {reason:"New schedule to be confirmed"};
     const occurrence=calendarOccurrence(event,selection);
-    if(event.weekly&&(!occurrence||!event.confirmedDates?.includes(occurrence.date)))return {reason:"Class date to be confirmed before adding to Calendar"};
+    if(event.weekly&&!occurrence)return {reason:"No class occurrence in this selection"};
     if(!validDate(occurrence?.date))return {reason:"Date to be confirmed"};
 
     const {date,startTime,endTime,allDay}=occurrence;
-    const provisionalDay=!allDay&&!startTime&&!endTime;
+    const provisionalDay=!allDay&&!startTime;
     if(allDay||provisionalDay) {
       const lastDay=provisionalDay?date:(occurrence.endDate??date);
       if(!validDate(lastDay)||lastDay<date)return {reason:"End date to be confirmed"};
       const nextDay=new Date(Date.parse(lastDay+"T00:00:00Z")+86_400_000);
       const dates=date.replaceAll("-","")+"/"+nextDay.toISOString().slice(0,10).replaceAll("-","");
-      const note=provisionalDay?"Time to be confirmed. Adds an all-day reminder.":null;
+      const note=provisionalDay?(endTime?"Start time to be confirmed. Adds an all-day reminder.":"Time to be confirmed. Adds an all-day reminder."):null;
       return {occurrence,dates,note};
     }
 
@@ -1215,8 +1209,8 @@ function findDestination(event, records) {
     const item=tag("li","event");
     item.dataset.kind=KINDS.has(event.kind)?event.kind:"other";
     item.dataset.status=event.status;
-    item.id=event.id;
-    const date=tag(event.weekly?"div":"time","event-date");
+    item.id=event.weekly&&validDate(event.date)?event.id+'-'+event.date:event.id;
+    const date=tag(validDate(event.date)?"time":"div","event-date");
     const hasDate=validDate(event.date);
     const weekday=hasDate?dayFormatter.format(caliInstant(event.date,"12:00")):"";
     if(hasDate) {
@@ -1353,8 +1347,7 @@ function findDestination(event, records) {
     const groups=alerts.length?[["updates","Changes & cancellations",alerts]]:[];
     const scheduled=events.filter(event=>!alerts.includes(event));
     if(classesView) {
-      groups.push(['classes','Dated classes',scheduled.filter(event=>!event.weekly&&validDate(event.date))]);
-      groups.push(['weekly','Weekly salsa classes',scheduled.filter(event=>event.weekly)]);
+      groups.push(['classes','Salsa classes',scheduled.filter(event=>validDate(event.date))]);
     } else {
       for(const [key,label] of PERIODS) {
         const entries=scheduled.filter(event=>validDate(event.date)&&periodOf(event.date)===key);
@@ -1368,7 +1361,6 @@ function findDestination(event, records) {
       heading.id="period-"+key;section.setAttribute("aria-labelledby",heading.id);
       const cards=tag("ul","period-list");cards.append(...entries.map(event=>eventCard(event,filters)));
       section.append(heading);
-      if(key==="weekly")section.append(tag("p","agenda-updated","Weekly schedule excludes Dec 24–30."));
       section.append(cards);list.append(section);
     }
   }
