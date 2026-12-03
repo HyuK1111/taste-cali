@@ -1030,6 +1030,160 @@
       "tc-c96f57d2-d7af-40b2-a55a-c64c35e7b017",
       "tc-ca04831c-1c30-4e74-919e-3483ffa3f9c4"
     ]
+  },
+  {
+    "key": "Curador Club Social",
+    "venue": "Curador Club Social",
+    "address": "Calle 12 #1-18, San Pedro, Cali",
+    "latitude": 3.4533283999999997,
+    "longitude": -76.53250659999999,
+    "checkedAt": "2026-12-03",
+    "mapsVerified": true,
+    "source": "https://www.google.com/maps?cid=9951048017891736930",
+    "drop": {
+      "addressLine1": "Curador Club Social",
+      "addressLine2": "Cl. 12 #1-18, San Pedro, Cali, Valle del Cauca",
+      "id": "ChIJoRxKTwCnMI4RYr1KCXM5GYo",
+      "source": "SEARCH",
+      "latitude": 3.4533283999999997,
+      "longitude": -76.53250659999999,
+      "provider": "google_places"
+    },
+    "ids": [
+      "tc-af5663ac-cb73-477c-a738-2f5caf188fa2"
+    ]
+  },
+  {
+    "key": "Tierradentro Café & Co. · Las Lomas",
+    "venue": "Tierradentro Café & Co. · Las Lomas",
+    "address": "Kilómetro 3.5 vía Cristo Rey, sector Las Lomas, Cali",
+    "latitude": 3.4299982,
+    "longitude": -76.56264929999999,
+    "checkedAt": "2026-12-03",
+    "mapsVerified": true,
+    "source": "https://www.google.com/maps?cid=6479806448006463078",
+    "drop": {
+      "addressLine1": "Tierradentro Café  Co Las Lomas",
+      "addressLine2": "kilometro 3.5, Via a Cristo Rey, Los Cristales Tejares, Cali, Valle del Cauca",
+      "id": "ChIJmf84bTukMI4RZv61CqLl7Fk",
+      "source": "SEARCH",
+      "latitude": 3.4299982,
+      "longitude": -76.56264929999999,
+      "provider": "google_places"
+    },
+    "ids": [
+      "tc-77d31b79-96b4-45b3-8b64-cab1662b3de2"
+    ]
+  },
+  {
+    "key": "Teatro Jorge Isaacs",
+    "venue": "Teatro Jorge Isaacs",
+    "address": "Carrera 3 #12-28, San Pedro, Cali",
+    "latitude": 3.453214,
+    "longitude": -76.53233279999999,
+    "checkedAt": "2026-12-03",
+    "mapsVerified": true,
+    "source": "https://www.google.com/maps?cid=12580725883217703750",
+    "drop": {
+      "addressLine1": "Teatro Jorge Isaacs",
+      "addressLine2": "Cra. 3 #12-28, San Pedro, Cali, Valle del Cauca",
+      "id": "ChIJNV7X9mWmMI4RRvPABYm3l64",
+      "source": "SEARCH",
+      "latitude": 3.453214,
+      "longitude": -76.53233279999999,
+      "provider": "google_places"
+    },
+    "ids": [
+      "tc-0cde6d9f-a647-444a-b87d-61bf419e0e2a"
+    ]
+  },
+  {
+    "key": "Arena USC",
+    "venue": "Arena USC",
+    "address": "Calle 5 #62-100, Campus Pampalinda",
+    "latitude": 3.401646,
+    "longitude": -76.5470474,
+    "checkedAt": "2026-12-03",
+    "mapsVerified": true,
+    "source": "https://www.google.com/maps/search/?api=1&query=Arena%20USC%20Carlos%20Andr%C3%A9s%20P%C3%A9rez%20Galindo%2C%20Calle%205%20%2362-100%2C%20Campus%20Pampalinda%2C%20Cali%2C%20Colombia",
+    "drop": {
+      "addressLine1": "Arena USC",
+      "addressLine2": "Cl. 5 #62-100, Cuarto de Legua, Cali, Valle del Cauca",
+      "id": "ChIJJVGfNGGhMI4RwYo5QZvrtBQ",
+      "source": "SEARCH",
+      "latitude": 3.401646,
+      "longitude": -76.5470474,
+      "provider": "google_places"
+    },
+    "ids": [
+      "tc-d99297b6-d561-46b1-a422-78451e3caeaa"
+    ]
+  },
+  {
+    "key": "Arena USC",
+    "venue": "Arena USC",
+    "address": "Calle 5 #62-100, Campus Pampalinda",
+    "latitude": 3.401646,
+    "longitude": -76.5470474,
+    "checkedAt": "2026-12-03",
+    "mapsVerified": true,
+    "source": "https://www.google.com/maps/search/?api=1&query=Arena%20USC%20Carlos%20Andr%C3%A9s%20P%C3%A9rez%20Galindo%2C%20Calle%205%20%2362-100%2C%20Campus%20Pampalinda%2C%20Cali%2C%20Colombia",
+    "drop": {
+      "addressLine1": "Arena USC",
+      "addressLine2": "Cl. 5 #62-100, Cuarto de Legua, Cali, Valle del Cauca",
+      "id": "ChIJJVGfNGGhMI4RwYo5QZvrtBQ",
+      "source": "SEARCH",
+      "latitude": 3.401646,
+      "longitude": -76.5470474,
+      "provider": "google_places"
+    },
+    "ids": [
+      "tc-339ae90c-fa2f-49b0-ad14-e7e0def78814"
+    ]
+  },
+  {
+    "key": "Arena USC",
+    "venue": "Arena USC",
+    "address": "Calle 5 #62-100, Campus Pampalinda",
+    "latitude": 3.401646,
+    "longitude": -76.5470474,
+    "checkedAt": "2026-12-03",
+    "mapsVerified": true,
+    "source": "https://www.google.com/maps/search/?api=1&query=Arena%20USC%20Carlos%20Andr%C3%A9s%20P%C3%A9rez%20Galindo%2C%20Calle%205%20%2362-100%2C%20Campus%20Pampalinda%2C%20Cali%2C%20Colombia",
+    "drop": {
+      "addressLine1": "Arena USC",
+      "addressLine2": "Cl. 5 #62-100, Cuarto de Legua, Cali, Valle del Cauca",
+      "id": "ChIJJVGfNGGhMI4RwYo5QZvrtBQ",
+      "source": "SEARCH",
+      "latitude": 3.401646,
+      "longitude": -76.5470474,
+      "provider": "google_places"
+    },
+    "ids": [
+      "tc-28d816a4-22f0-4457-ba74-ae0400e1a367"
+    ]
+  },
+  {
+    "key": "Arena USC",
+    "venue": "Arena USC",
+    "address": "Calle 5 #62-100, Campus Pampalinda",
+    "latitude": 3.401646,
+    "longitude": -76.5470474,
+    "checkedAt": "2026-12-03",
+    "mapsVerified": true,
+    "source": "https://www.google.com/maps/search/?api=1&query=Arena%20USC%20Carlos%20Andr%C3%A9s%20P%C3%A9rez%20Galindo%2C%20Calle%205%20%2362-100%2C%20Campus%20Pampalinda%2C%20Cali%2C%20Colombia",
+    "drop": {
+      "addressLine1": "Arena USC",
+      "addressLine2": "Cl. 5 #62-100, Cuarto de Legua, Cali, Valle del Cauca",
+      "id": "ChIJJVGfNGGhMI4RwYo5QZvrtBQ",
+      "source": "SEARCH",
+      "latitude": 3.401646,
+      "longitude": -76.5470474,
+      "provider": "google_places"
+    },
+    "ids": [
+      "tc-f75c50ce-fada-4417-8c97-a10cd7a6cf99"
+    ]
   }
 ];
 // Shared by the browser and source projector. A new approved row at a known
