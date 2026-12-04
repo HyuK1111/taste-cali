@@ -1535,7 +1535,7 @@ function findDestination(event, records) {
       }
       toolbar.append(control);
     }
-    toolbar.append(details);
+    toolbar.prepend(details);
     panel.append(toolbar);
     item.append(date,panel);return item;
   }
