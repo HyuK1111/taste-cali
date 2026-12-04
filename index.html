@@ -8,7 +8,7 @@
   <title>Taste Cali · December 2026</title>
   <link rel="icon" type="image/svg+xml" href="./assets/logo-warm.svg">
   <link rel="stylesheet" href="./styles.css?v=663dda63620e">
-  <link rel="stylesheet" href="./brand-v03.css?v=1">
+  <link rel="stylesheet" href="./brand-v03.css?v=2">
 
   <script src="./agenda.js?v=brand-v03" defer></script>
 </head>
@@ -17,8 +17,9 @@
     <header class="concept-header">
       <div class="signature"><img src="./assets/logo-warm.svg" class="oline" width="110" height="80" alt="Taste Cali"></div>
       <h1><span>Cali plans,</span> <span>as organised</span> <span>as it gets.</span></h1>
-      <div class="header-caption"><p class="intro">A curated December calendar of salsa classes, social dancing, live music, shows and Feria events, with the dates, details and ticket information you need to build your own agenda.</p>
-        <p class="edition-notes">Cali time <span aria-hidden="true">·</span> Prices in COP</p></div>
+      <div class="header-caption">
+        <p class="intro">A curated December calendar of salsa classes, social dancing, live music, shows and Feria events, with the dates, details and ticket information you need to build your own agenda.</p>
+      </div>
     </header>
 
     <section class="agenda" aria-label="Agenda">
@@ -39,7 +40,10 @@
           <select data-class-filter="style" aria-label="Salsa style"><option value="all">Salsa style</option></select>
         </div>
       </form>
-      <p id="agenda-results" class="filter-results" role="status" aria-live="polite"></p>
+      <div class="agenda-meta">
+        <p class="edition-notes">Cali time <span aria-hidden="true">·</span> Prices in COP</p>
+        <p id="agenda-results" class="filter-results" role="status" aria-live="polite"></p>
+      </div>
       <div id="agenda-events"></div>
       <div id="agenda-empty" class="empty" hidden>
         <span class="empty-mark" aria-hidden="true"></span>
