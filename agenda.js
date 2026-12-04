@@ -1510,15 +1510,23 @@ function findDestination(event, records) {
     details.append(body);
     const calendar=calendarLink(event,selection);
     const toolbar=tag("div","event-toolbar");
+    const uber=uberLink(event);
     const controls=[
-      {label:"Open Maps",accessible:directions?"Open Maps for directions":search?"Open Maps to search for the venue":"Open Maps",url:directions||search},
-      {label:"Add Calendar",accessible:"Add Calendar in Google Calendar",url:calendar},
-      {label:"Order Uber",accessible:uberLink(event)?"Order Uber to "+event.venue:"Order Uber — destination to be confirmed",url:uberLink(event)},
+      {service:"calendar",label:"Add Calendar",accessible:"Add Calendar in Google Calendar",url:calendar},
+      {service:"maps",label:"Open Maps",accessible:directions?"Open Maps for directions":search?"Open Maps to search for the venue":"Open Maps",url:directions||search},
+      {service:"uber",label:"Order Uber",accessible:uber?"Order Uber to "+event.venue:"Order Uber — destination to be confirmed",url:uber},
     ];
-    for(const {label,accessible,url} of controls) {
+    for(const {service,label,accessible,url} of controls) {
       const control=url?action("",url,"event-control"):tag("button","event-control");
+      control.dataset.service=service;
       control.setAttribute("aria-label",accessible);
-      control.append(tag("span","event-control-label",label));
+      const icon=tag("img","service-mark");
+      icon.alt="";
+      icon.src="./assets/servicios/"+service+".jpg";
+      icon.width=icon.height=14;
+      const labelText=tag("span","event-control-label",label);
+      labelText.prepend(icon);
+      control.append(labelText);
       if(!url) {
         control.type="button";control.disabled=true;
       }
