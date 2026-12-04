@@ -7,7 +7,7 @@ body { background:var(--white); }
 .agenda-filters select,.agenda-filters button { min-height:44px; font-size:1rem; border-radius:4px; border:1px solid var(--muted); }
 .agenda-filters .agenda-views button { background:var(--panel); color:var(--ink); border-color:var(--panel); }
 .agenda-filters .agenda-views button[data-agenda-view="events"][aria-pressed="true"] {
-  background: var(--orange); color: var(--brand-ink); border-color: var(--orange);
+  background: var(--pink); color: var(--brand-ink); border-color: var(--pink);
 }
 .agenda-filters .agenda-views button[data-agenda-view="classes"][aria-pressed="true"] { background:var(--lime); color:var(--brand-ink); border-color:var(--lime); box-shadow:none; }
 .agenda-filters .filter-bar select,.agenda-filters .filter-bar button { font-size:.875rem; padding-inline:.5rem; }
@@ -132,16 +132,17 @@ body { background:var(--white); }
 .event-toolbar .event-details { grid-column: 1 / -1; }
 @media (max-width: 500px) {
   .event-toolbar {
-    grid-template-columns: minmax(0, 1.15fr) repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     column-gap: .25rem;
   }
-  .event-toolbar > .event-control[data-service] .event-control-label { padding-inline: .2rem; }
+  .event-toolbar > .event-control[data-service] .event-control-label {
+    padding-inline: .2rem;
+    flex-direction: column;
+    min-height: 54px;
+  }
+  .event-toolbar .service-text { white-space: nowrap; }
+  .event-toolbar .service-verb, .event-toolbar .service-name { display: block; }
 }
 @media (max-width: 380px) {
   .event-toolbar > .event-control[data-service] { font-size: .6875rem; }
-  .event-toolbar > .event-control[data-service] .event-control-label {
-    flex-direction: column;
-    min-height: 34px;
-    gap: .15rem;
-  }
 }

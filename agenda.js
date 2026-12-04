@@ -1524,8 +1524,11 @@ function findDestination(event, records) {
       icon.alt="";
       icon.src="./assets/servicios/"+service+".jpg";
       icon.width=icon.height=14;
-      const labelText=tag("span","event-control-label",label);
-      labelText.prepend(icon);
+      const labelText=tag("span","event-control-label");
+      const words=tag("span","service-text");
+      const [verb,name]=label.split(" ");
+      words.append(tag("span","service-verb",verb)," ",tag("span","service-name",name));
+      labelText.append(icon,words);
       control.append(labelText);
       if(!url) {
         control.type="button";control.disabled=true;
