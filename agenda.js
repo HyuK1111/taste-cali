@@ -1184,6 +1184,72 @@
     "ids": [
       "tc-f75c50ce-fada-4417-8c97-a10cd7a6cf99"
     ]
+  },
+  {
+    "key": "Chorrito Antillano",
+    "venue": "Chorrito Antillano",
+    "address": "Calle 23 #9-1, Barrio Obrero, Cali",
+    "latitude": 3.4506774,
+    "longitude": -76.5202661,
+    "checkedAt": "2026-12-04",
+    "mapsVerified": true,
+    "source": "https://www.google.com/maps?cid=10666666783081091740",
+    "drop": {
+      "addressLine1": "El chorrito Antillano",
+      "addressLine2": "Cra. 9 #2302, Cali, Valle del Cauca",
+      "id": "ChIJqa6Z9xanMI4RnNIBv-ycB5Q",
+      "source": "SEARCH",
+      "latitude": 3.4506774,
+      "longitude": -76.5202661,
+      "provider": "google_places"
+    },
+    "ids": [
+      "tc-e808026e-976c-4df0-afde-3f8a26192911"
+    ]
+  },
+  {
+    "key": "Estadio Pedro Grajales · Canchas Panamericanas",
+    "venue": "Estadio Pedro Grajales · Canchas Panamericanas",
+    "address": "Calle 9 #37A-01, Eucarístico, Cali",
+    "latitude": 3.4249003,
+    "longitude": -76.5363484,
+    "checkedAt": "2026-12-04",
+    "mapsVerified": true,
+    "source": "https://www.google.com/maps?cid=10639977096626779632",
+    "drop": {
+      "addressLine1": "Estadio de Atletismo Pedro Grajales",
+      "addressLine2": "Eucaristico, Cali, Valle del Cauca",
+      "id": "ChIJt8Rz9JemMI4R8DW73svKqJM",
+      "source": "SEARCH",
+      "latitude": 3.4249003,
+      "longitude": -76.5363484,
+      "provider": "google_places"
+    },
+    "ids": [
+      "tc-99b189a3-a95c-4537-879c-9354cb1c5b83"
+    ]
+  },
+  {
+    "key": "Cimarrón Salsa Bar",
+    "venue": "Cimarrón Salsa Bar",
+    "address": "Calle 4 #1-113, El Peñón, Cali",
+    "latitude": 3.4495199,
+    "longitude": -76.5383052,
+    "checkedAt": "2026-12-04",
+    "mapsVerified": true,
+    "source": "https://www.google.com/maps?cid=11017749629769870469",
+    "drop": {
+      "addressLine1": "Cimarrón Salsa Bar",
+      "addressLine2": "Cl. 4 #1-113, Normandia Sebastian de Belalcazar, Cali, Valle del Cauca",
+      "id": "ChIJyTmKQ3umMI4Rheyf6uno5pg",
+      "source": "SEARCH",
+      "latitude": 3.4495199,
+      "longitude": -76.5383052,
+      "provider": "google_places"
+    },
+    "ids": [
+      "tc-3cdeb7ae-f589-4434-9390-dae15ebf60d3"
+    ]
   }
 ];
 // Shared by the browser and source projector. A new approved row at a known
