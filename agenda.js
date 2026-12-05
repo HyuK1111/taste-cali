@@ -1454,6 +1454,7 @@ function findDestination(event, records) {
   function eventCard(event,selection={}) {
     const item=tag("li","event");
     item.dataset.kind=KINDS.has(event.kind)?event.kind:"other";
+    item.dataset.category=String(event.category||"").trim().toLowerCase();
     item.dataset.status=event.status;
     item.id=event.weekly&&validDate(event.date)?event.id+'-'+event.date:event.id;
     const date=tag(validDate(event.date)?"time":"div","event-date");
