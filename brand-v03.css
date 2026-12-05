@@ -240,7 +240,11 @@ body { background:var(--white); }
   padding:.95rem clamp(1rem,3vw,2.1rem) 1.05rem;
 }
 .header-caption .intro { margin:0; font-size:1rem; line-height:1.45; font-weight:400; }
-.agenda-filters { top:calc(var(--header-height,0px) + 10px); }
+.agenda-filters {
+  top:calc(var(--header-height,0px) + 10px);
+  background:var(--brand-ink);
+  box-shadow:0 -10px 0 var(--brand-ink);
+}
 @media(min-width:48rem) {
   .header-caption .intro { max-width:none; font-size:clamp(1.125rem,1.75vw,1.375rem); }
 }

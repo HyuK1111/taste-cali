@@ -3,7 +3,6 @@
   const TIME_ZONE = "America/Bogota";
   const KINDS = new Map([["class","Class"],["social","Social dance"],["party","Salsa party"],["music","Live music"],["feria","Feria de Cali"],["other","In Cali"]]);
   const STATUSES = new Map([["proposed","To be confirmed"],["confirmed","Confirmed"],["rescheduled","Rescheduled"],["cancelled","Cancelled"],["completed","Ended"]]);
-  const PERIODS = [["before","December"],["fair","Feria · Dec 25–30"],["year-end","Year’s end"]];
   const CATEGORIES = [['dancing','Parties & social dances'],['music','Concerts & live music'],['feria','Feria de Cali'],['other','Other activities']];
   const CLASS_LEVELS=['Absolute beginner','Basic','Intermediate','Advanced'];
   const CLASS_FILTERS={school:['School','All schools'],level:['Level','All levels'],style:['Salsa style','All salsa styles']};
@@ -1640,13 +1639,8 @@ function findDestination(event, records) {
     }
     if(classesView) {
       groups.push(['classes','Salsa classes',scheduled.filter(event=>validDate(event.date))]);
-    } else if(filters.mode==="day") {
-      groups.push(["before","December",scheduled]);
     } else {
-      for(const [key,label] of PERIODS) {
-        const entries=scheduled.filter(event=>validDate(event.date)&&periodOf(event.date)===key);
-        groups.push([key,label,entries]);
-      }
+      groups.push(["before","December",scheduled]);
     }
     for(const[key,label,entries]of groups) {
       if(!entries.length && key!=="before")continue;
