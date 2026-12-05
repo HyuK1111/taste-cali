@@ -3,7 +3,7 @@
   const TIME_ZONE = "America/Bogota";
   const KINDS = new Map([["class","Class"],["social","Social dance"],["party","Salsa party"],["music","Live music"],["feria","Feria de Cali"],["other","In Cali"]]);
   const STATUSES = new Map([["proposed","To be confirmed"],["confirmed","Confirmed"],["rescheduled","Rescheduled"],["cancelled","Cancelled"],["completed","Ended"]]);
-  const PERIODS = [["before","Before the Feria"],["fair","Feria · Dec 25–30"],["year-end","Year’s end"]];
+  const PERIODS = [["before","December"],["fair","Feria · Dec 25–30"],["year-end","Year’s end"]];
   const CATEGORIES = [['dancing','Parties & social dances'],['music','Concerts & live music'],['feria','Feria de Cali'],['other','Other activities']];
   const CLASS_LEVELS=['Absolute beginner','Basic','Intermediate','Advanced'];
   const CLASS_FILTERS={school:['School','All schools'],level:['Level','All levels'],style:['Salsa style','All salsa styles']};
@@ -1250,6 +1250,28 @@
     "ids": [
       "tc-3cdeb7ae-f589-4434-9390-dae15ebf60d3"
     ]
+  },
+  {
+    "key": "Barrio Obrero · Calle22A11D06",
+    "venue": "Barrio Obrero",
+    "address": "Calle 22A #11D-06, Barrio Obrero, Cali",
+    "latitude": 3.4470639999999997,
+    "longitude": -76.520635,
+    "checkedAt": "2026-12-05",
+    "mapsVerified": true,
+    "source": "Uber address search exact selection, 5 December 2026",
+    "drop": {
+      "addressLine1": "Cl. 22a #11d-06",
+      "addressLine2": "Cali, Valle del Cauca",
+      "id": "ChIJyTh4yF6mMI4R3QOmX3ZpW-g",
+      "source": "SEARCH",
+      "latitude": 3.4470639999999997,
+      "longitude": -76.520635,
+      "provider": "google_places"
+    },
+    "ids": [
+      "tc-908ec977-e4c1-4606-85ca-d4d755dbc2eb"
+    ]
   }
 ];
 // Shared by the browser and source projector. A new approved row at a known
@@ -1474,6 +1496,16 @@ function findDestination(event, records) {
     const facts=tag("div","event-meta event-facts");
     facts.append(eventFact(venue,"pin"),eventFact(price.replace(/^\$\s*/,""),"cost","event-price"));
     copy.append(title,meta,facts);
+    if(event.pickOfTheDay===true) {
+      item.classList.add("top-pick-ticket");
+      const ribbon=tag("div","ticket-ribbon");
+      const label=tag("strong","","Top Pick");
+      const star=tag("span","","✦");
+      star.setAttribute("aria-hidden","true");
+      label.prepend(star," ");
+      ribbon.append(label);
+      item.append(ribbon);
+    }
     panel.append(copy);
     if(event.status==="cancelled" || event.status==="rescheduled") {
       panel.append(tag("p","change-notice",event.status==="cancelled"?"This activity has been cancelled.":(event.changeNote||"This activity has been rescheduled. Check the new details before making plans.")));
@@ -1506,6 +1538,18 @@ function findDestination(event, records) {
     if(official)body.append(action("Official link",official));
     if(booking&&booking!==official)body.append(action("Booking link",booking));
     if(event.specialRemarks&&!sections.has(event.specialRemarks))body.append(tag("p","event-detail",event.specialRemarks));
+    const copyLink=tag("button","copy-event-link","Copy event link");
+    copyLink.type="button";
+    copyLink.addEventListener("click",async()=>{
+      try{
+        await navigator.clipboard.writeText("https://tastecali.com/#"+encodeURIComponent(item.id));
+        copyLink.textContent="Link copied";
+      }catch{
+        const link=action("Open event link","https://tastecali.com/#"+encodeURIComponent(item.id),"event-copy-fallback");
+        copyLink.replaceWith(link);
+      }
+    });
+    body.append(copyLink);
     if(!body.childElementCount)details.hidden=true;
     details.append(body);
     const calendar=calendarLink(event,selection);
@@ -1517,13 +1561,18 @@ function findDestination(event, records) {
       {service:"uber",label:"Order Uber",accessible:uber?"Order Uber to "+event.venue:"Order Uber — destination to be confirmed",url:uber},
     ];
     for(const {service,label,accessible,url} of controls) {
+      if(!url && service!=="calendar")continue;
       const control=url?action("",url,"event-control"):tag("button","event-control");
       control.dataset.service=service;
       control.setAttribute("aria-label",accessible);
-      const icon=tag("img","service-mark");
-      icon.alt="";
-      icon.src="./assets/servicios/"+service+".jpg";
-      icon.width=icon.height=14;
+      const icon=service==="uber"?tag("span","service-mark service-uber"):tag("img","service-mark");
+      if(service==="uber") {
+        icon.setAttribute("aria-hidden","true");
+      } else {
+        icon.alt="";
+        icon.src="./assets/servicios/"+service+".png";
+        icon.width=icon.height=14;
+      }
       const labelText=tag("span","event-control-label");
       const words=tag("span","service-text");
       const [verb,name]=label.split(" ");
@@ -1537,7 +1586,9 @@ function findDestination(event, records) {
     }
     toolbar.prepend(details);
     panel.append(toolbar);
-    item.append(date,panel);return item;
+    item.append(date);
+    item.append(panel);
+    return item;
   }
   function render() {
     const content=globalThis.TASTE_CALI_CONTENT;
@@ -1572,31 +1623,41 @@ function findDestination(event, records) {
     const active=filters.mode!=='all'||(classesView?Object.keys(CLASS_FILTERS).some(key=>filters[key]!=='all'):filters.category!=='all');
     const events=filterEvents(content,filters);
     const list=document.getElementById("agenda-events"),empty=document.getElementById("agenda-empty");
+    const results=document.getElementById('agenda-results');
+    document.querySelector('.agenda-meta').append(results);
     list.replaceChildren();empty.hidden=events.length>0;
     const total=activities.length;
-    const resultName=classesView?(events.length===1?'class':'classes'):(events.length===1?'activity':'activities');
-    document.getElementById('agenda-results').textContent=events.length+' '+resultName+(active?' matching your filters':'');
+    const resultName=classesView?(events.length===1?'class':'classes'):(events.length===1?'Event':'Events');
+    results.textContent=events.length+' '+resultName+(classesView&&active?' matching your filters':'');
     const noMatches=classesView?(classes.length?'No classes match your filters':'Weekly salsa schedule is coming'):filters.mode==='day'&&filters.category==='all'?'No activities today':'No activities match your filters';
     empty.querySelector('h3').textContent=total?noMatches:'December picks are coming';
     empty.querySelector('p').textContent=classesView?(classes.length?'Try another class filter or clear the date filter.':'Check back for the weekly salsa schedule.'):total?'Choose another activity type or clear the date filter.':'Check this page for the first Taste Cali picks.';
     const alerts=events.filter(e=>e.status==="cancelled" || e.status==="rescheduled");
     const groups=alerts.length?[["updates","Changes & cancellations",alerts]]:[];
     const scheduled=events.filter(event=>!alerts.includes(event));
+    if(filters.mode==="day") {
+      scheduled.sort((a,b)=>Number(b.pickOfTheDay===true)-Number(a.pickOfTheDay===true));
+    }
     if(classesView) {
       groups.push(['classes','Salsa classes',scheduled.filter(event=>validDate(event.date))]);
+    } else if(filters.mode==="day") {
+      groups.push(["before","December",scheduled]);
     } else {
       for(const [key,label] of PERIODS) {
         const entries=scheduled.filter(event=>validDate(event.date)&&periodOf(event.date)===key);
-        groups.push([key,label,entries.filter(event=>!isFeriaWorkshop(event))]);
-        if(key==='fair')groups.push(['workshops','Feria workshops',entries.filter(isFeriaWorkshop)]);
+        groups.push([key,label,entries]);
       }
     }
     for(const[key,label,entries]of groups) {
-      if(!entries.length)continue;
+      if(!entries.length && key!=="before")continue;
       const section=tag("section","period"),heading=tag("h3","period-title",label);
       heading.id="period-"+key;section.setAttribute("aria-labelledby",heading.id);
       const cards=tag("ul","period-list");cards.append(...entries.map(event=>eventCard(event,filters)));
-      section.append(heading);
+      if(key==="before") {
+        const headingRow=tag("div","period-heading-row");
+        headingRow.append(heading,results);
+        section.append(headingRow);
+      } else section.append(heading);
       section.append(cards);list.append(section);
     }
   }
@@ -1605,6 +1666,12 @@ function findDestination(event, records) {
     globalThis.TASTE_CALI_CONTENT={year:2026,events:[]};
     const category=document.getElementById('category-filter');
     const form=document.getElementById('agenda-filters');
+    const stickyHeader=document.querySelector('.concept-header');
+    function updateHeaderHeight() {
+      document.documentElement.style.setProperty('--header-height',stickyHeader.getBoundingClientRect().height+'px');
+    }
+    new ResizeObserver(updateHeaderHeight).observe(stickyHeader);
+    updateHeaderHeight();
     const todayButton=form.querySelector('[data-date-mode="day"]');
     const weekPicker=document.getElementById('week-filter');
     const weekFormat=new Intl.DateTimeFormat("en",{month:"short",day:"numeric",timeZone:TIME_ZONE});
@@ -1634,6 +1701,57 @@ function findDestination(event, records) {
       weekPicker.toggleAttribute('data-selected',filters.mode==='week');
       render();
     }
+    const linkMessage=tag('div','event-link-message');
+    linkMessage.hidden=true;
+    linkMessage.setAttribute('role','status');
+    const linkText=tag('p','');
+    const explore=tag('button','explore-agenda','Explore the agenda');
+    explore.type='button';
+    linkMessage.append(linkText,explore);
+    form.before(linkMessage);
+    function clearEventLink() {
+      history.replaceState(null,'',location.pathname+location.search);
+      linkMessage.hidden=true;
+      document.querySelector('.event-linked')?.classList.remove('event-linked');
+    }
+    explore.addEventListener('click',()=>{
+      clearEventLink();
+      filters.mode='all';filters.category='all';
+      filters.school=filters.level=filters.style='all';
+      weekPicker.value='';
+      commitFilters();
+      form.scrollIntoView({block:'start'});
+    });
+    function followEventLink() {
+      document.querySelector('.event-linked')?.classList.remove('event-linked');
+      if(!location.hash){linkMessage.hidden=true;return;}
+      let id;
+      try{id=decodeURIComponent(location.hash.slice(1));}catch{id='';}
+      const rows=visibleEvents(globalThis.TASTE_CALI_CONTENT);
+      const target=rows.find(e=>(e.weekly&&validDate(e.date)?e.id+'-'+e.date:e.id)===id);
+      linkMessage.hidden=false;
+      if(!target){
+        linkText.textContent='This activity is no longer available. Explore the current agenda.';
+        form.scrollIntoView({block:'start'});
+        return;
+      }
+      filters.view=isSalsaClass(target)?'classes':'events';
+      filters.mode='all';filters.category='all';
+      filters.school=filters.level=filters.style='all';
+      weekPicker.value='';
+      commitFilters();
+      linkText.textContent='You opened a shared activity.';
+      const card=document.getElementById(id);
+      if(!card)return;
+      const details=card.querySelector('details');
+      if(details&&!details.hidden)details.open=true;
+      card.classList.add('event-linked');
+      card.tabIndex=-1;
+      card.focus({preventScroll:true});
+      card.scrollIntoView({block:'center'});
+      form.setAttribute('data-scroll-hidden','');
+    }
+    window.addEventListener('hashchange',followEventLink);
     form.addEventListener('submit',event=>event.preventDefault());
     todayButton.addEventListener('click',()=>{
       weekPicker.value='';
@@ -1663,13 +1781,19 @@ function findDestination(event, records) {
     setInterval(()=>{
       if(!document.hidden)commitFilters();
     },60_000);
+    function updateCompactHeader() {
+      if(window.scrollY>160)stickyHeader.setAttribute('data-compact','');
+      else if(window.scrollY<=0)stickyHeader.removeAttribute('data-compact');
+    }
+    updateCompactHeader();
     let lastScrollY=window.scrollY;
     window.addEventListener('scroll',()=>{
+      updateCompactHeader();
       const current=window.scrollY;
       const delta=current-lastScrollY;
       if(Math.abs(delta)<10 && current>0)return;
       lastScrollY=current;
-      const pinned=form.getBoundingClientRect().top<=1;
+      const pinned=form.getBoundingClientRect().top<=parseFloat(getComputedStyle(form).top)+1;
       const keyboardFocus=form.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
       form.toggleAttribute('data-scroll-hidden',delta>0 && pinned && !keyboardFocus);
     },{passive:true});
@@ -1688,6 +1812,7 @@ function findDestination(event, records) {
         setWeekOptions(content.year);
         commitFilters();
         message.textContent='';
+        followEventLink();
 
       } catch {
         message.textContent='The agenda is temporarily unavailable. Check back shortly.';

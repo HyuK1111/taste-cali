@@ -120,9 +120,9 @@ body { background:var(--white); }
   text-align: center;
 }
 .event-toolbar > .event-control[data-service]:not(:disabled) .event-control-label {
-  background: var(--paper);
-  border-color: var(--paper);
-  color: var(--brand-ink);
+  background: var(--brand-ink);
+  border-color: var(--brand-ink);
+  color: var(--paper);
 }
 .event-toolbar > .event-control[data-service]:not(:disabled):hover .event-control-label {
   text-decoration: underline;
@@ -145,4 +145,135 @@ body { background:var(--white); }
 }
 @media (max-width: 380px) {
   .event-toolbar > .event-control[data-service] { font-size: .6875rem; }
+}
+
+.event-linked { outline: 2px solid var(--pink); outline-offset: 3px; scroll-margin-block: 1rem; }
+.event-link-message { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; margin-bottom: 1rem; font-size: .875rem; color: var(--muted); }
+.copy-event-link,.explore-agenda {
+  display: block;
+  min-height: 44px;
+  padding: .3rem .5rem;
+  font: 600 .875rem/1.4 system-ui,sans-serif;
+  color: var(--paper);
+  background: transparent;
+  border: 1px solid var(--muted);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.top-pick-ticket {
+  --ticket-date-width:3.25rem;
+  position:relative;
+  grid-template-columns:var(--ticket-date-width) minmax(0,1fr);
+  --ink:var(--brand-ink);
+  --muted:var(--brand-ink);
+  --type-ink:var(--brand-ink);
+  background:var(--activity-ink);
+  color:var(--brand-ink);
+  border:2px solid var(--activity-ink);
+  border-radius:11px;
+}
+.ticket-ribbon {
+  grid-column:2;
+  grid-row:1;
+  min-height:2.2rem;
+  padding:.45rem .75rem;
+  background:transparent;
+  color:var(--brand-ink);
+  border-bottom:2px dashed var(--brand-ink);
+  font:.75rem/1.25 system-ui,sans-serif;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.ticket-ribbon strong { position:static; font-weight:800; }
+.top-pick-ticket[data-kind] .event-date {
+  grid-column:1;
+  grid-row:1 / 3;
+  padding-top:calc(2.2rem + .6rem);
+  background:var(--brand-ink);
+  color:var(--activity-ink);
+}
+.top-pick-ticket .event-content { grid-column:2; grid-row:2; padding-left:.75rem; }
+.top-pick-ticket .copy-event-link { color:var(--brand-ink); border-color:var(--brand-ink); }
+.top-pick-ticket .event-details summary:hover .event-control-label {
+  background:transparent;
+  color:var(--brand-ink);
+}
+.top-pick-ticket :focus-visible { outline-color:var(--brand-ink); }
+.ticket-ribbon strong span {
+  position:absolute;
+  left:0;
+  top:0;
+  width:var(--ticket-date-width);
+  height:2.2rem;
+  display:grid;
+  place-items:center;
+  margin:0;
+  color:var(--activity-ink);
+  font-size:1rem;
+}
+@media(max-width:400px) {
+  .top-pick-ticket { --ticket-date-width:2.75rem; }
+}
+.period-heading-row {
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:1rem;
+  margin-bottom:.7rem;
+}
+.period-heading-row .period-title { margin:0; }
+.period-heading-row .filter-results {
+  margin:0;
+  color:var(--muted);
+  font-size:.875rem;
+  line-height:1.4;
+  white-space:nowrap;
+}
+.concept-header {
+  position:sticky;
+  top:0;
+  z-index:3;
+  grid-template:'logo title' auto / auto minmax(0,1fr);
+}
+.site > .header-caption {
+  padding:.95rem clamp(1rem,3vw,2.1rem) 1.05rem;
+}
+.header-caption .intro { margin:0; font-size:1rem; line-height:1.45; font-weight:400; }
+.agenda-filters { top:calc(var(--header-height,0px) + 10px); }
+@media(min-width:48rem) {
+  .header-caption .intro { max-width:none; font-size:clamp(1.125rem,1.75vw,1.375rem); }
+}
+.concept-header[data-compact] {
+  width:calc(100% - 2 * clamp(.75rem,3vw,2.5rem));
+  margin-inline:auto;
+  padding:0 .6rem;
+  border:2px solid var(--pink);
+}
+.concept-header[data-compact] .signature { padding:.35rem .6rem .35rem 0; }
+.concept-header[data-compact] .oline { width:42px; }
+.concept-header[data-compact] h1 {
+  padding:.35rem 0 .35rem .6rem;
+  font-size:clamp(1rem,2.3vw,1.5rem);
+  line-height:1;
+}
+.event-toolbar > [data-service="calendar"] { grid-column:1; }
+.event-toolbar > [data-service="maps"] { grid-column:2; }
+.event-toolbar > [data-service="uber"] { grid-column:3; }
+
+.top-pick-ticket .event-toolbar > .event-control[data-service]:not(:disabled) .event-control-label {
+  background:var(--activity-ink);
+  border-color:var(--brand-ink);
+  color:var(--brand-ink);
+}
+
+.event-toolbar .service-uber {
+  display:block;
+  transform:scale(1.728);
+  transform-origin:center;
+  width:28px;
+  height:14px;
+  background:currentColor;
+  mask:url("./assets/servicios/uber.svg") center / contain no-repeat;
+  -webkit-mask:url("./assets/servicios/uber.svg") center / contain no-repeat;
 }
