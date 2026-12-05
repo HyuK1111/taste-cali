@@ -281,3 +281,5 @@ body { background:var(--white); }
   mask:url("./assets/servicios/uber.svg") center / contain no-repeat;
   -webkit-mask:url("./assets/servicios/uber.svg") center / contain no-repeat;
 }
+
+.event[data-category="show"] { --activity-ink:#FFD600; }
