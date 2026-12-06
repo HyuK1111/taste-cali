@@ -78,7 +78,7 @@ body { background:var(--white); }
 .concept-header {
   grid-template: 'logo title' auto 'caption caption' auto / auto minmax(0,1fr);
   background: var(--brand-ink); color: var(--paper);
-  border-top: 5px solid var(--pink);
+  border-top: 5px solid var(--brand-ink);
 }
 .signature { align-self: stretch; padding: .9rem 1.05rem .9rem .1rem; border-right: 2px solid var(--pink); }
 .concept-header h1 { padding: .75rem 0 .75rem 1.05rem; }
@@ -256,7 +256,7 @@ body { background:var(--white); }
   width:calc(100% - 2 * clamp(.75rem,3vw,2.5rem));
   margin-inline:auto;
   padding:0 .6rem;
-  border:2px solid var(--pink);
+  border:2px solid var(--brand-ink);
 }
 .concept-header[data-compact] .signature { padding:.35rem .6rem .35rem 0; }
 .concept-header[data-compact] .oline { width:42px; }
@@ -309,3 +309,14 @@ body { background:var(--white); }
   padding-inline-end:.65rem;
 }
 .ticket-ribbon > .feria-identifier {flex:0 0 50px}
+
+:root { --agenda-date-width:3.25rem; }
+.event { grid-template-columns:var(--agenda-date-width) minmax(0,1fr); }
+.top-pick-ticket { --ticket-date-width:calc(var(--agenda-date-width) - 2px); grid-template-columns:var(--ticket-date-width) minmax(0,1fr); }
+.concept-header[data-compact] {
+  grid-template-columns:var(--agenda-date-width) minmax(0,1fr);
+  padding-inline:0;
+  border:0;
+}
+.concept-header[data-compact] .signature { min-width:0; padding:.35rem .25rem; }
+.concept-header[data-compact] .oline { width:42px; max-width:100%; }
