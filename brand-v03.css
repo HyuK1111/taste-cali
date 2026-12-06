@@ -295,5 +295,17 @@ body { background:var(--white); }
 .event[data-primary-category="music"] {--activity-ink:#00CCFF}
 .event[data-primary-category="beyond"] {--activity-ink:#FF2E88}
 .event-title-tail {display:inline;white-space:normal}
-.feria-identifier {display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;background:#171218;padding:3px 5px;border-radius:4px;margin:3px 0 3px 5px}
-.feria-logo {display:block;width:72px;height:auto;max-width:100%}
+.feria-identifier {display:block; inline-size:50px}
+.feria-logo {display:block; inline-size:100%; block-size:auto}
+.event[data-feria="true"]:not(.top-pick-ticket) .event-content {position:relative}
+.event[data-feria="true"]:not(.top-pick-ticket) .event-title {padding-inline-end:66px}
+.event-content > .feria-identifier {position:absolute; inset-block-start:.55rem; inset-inline-end:.65rem}
+.top-pick-ticket[data-feria="true"] .ticket-ribbon {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.5rem;
+  padding-block:.25rem;
+  padding-inline-end:.65rem;
+}
+.ticket-ribbon > .feria-identifier {flex:0 0 50px}

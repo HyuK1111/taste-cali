@@ -1485,11 +1485,17 @@ function findDestination(event, records) {
     const tail=tag("span","event-title-tail",event.title.slice(split+1)+" ");
     const categoryLabel=tag("span","event-kind",CATEGORY_LABELS.get(event.primaryCategory)||event.category);
     tail.append(categoryLabel);
+    let feria;
     if(event.officialFeriaEvent===true) {
-      const feria=tag("span","feria-identifier");
-      const logo=tag("img","feria-logo");logo.src="./assets/feria-oficial-2026.svg";
-      logo.alt="Feria de Cali";logo.width=72;logo.height=35;feria.title="Feria de Cali";
-      feria.append(logo);tail.append(" ",feria);
+      feria=tag("span","feria-identifier");
+      const logo=tag("img","feria-logo");
+      logo.src=event.pickOfTheDay===true
+        ?"./assets/feria-oficial-2026-carbon.svg"
+        :"./assets/feria-oficial-2026.svg";
+      logo.alt="Feria de Cali";
+      logo.width=50;
+      logo.height=24;
+      feria.append(logo);
     }
     title.append(tail);
     if(event.status!=="confirmed"&&!(event.weekly&&event.status==="proposed")) {
@@ -1509,9 +1515,11 @@ function findDestination(event, records) {
       star.setAttribute("aria-hidden","true");
       label.prepend(star," ");
       ribbon.append(label);
+      if(feria)ribbon.append(feria);
       item.append(ribbon);
     }
     panel.append(copy);
+    if(feria&&event.pickOfTheDay!==true)panel.append(feria);
     if(event.status==="cancelled" || event.status==="rescheduled") {
       panel.append(tag("p","change-notice",event.status==="cancelled"?"This activity has been cancelled.":(event.changeNote||"This activity has been rescheduled. Check the new details before making plans.")));
     }
