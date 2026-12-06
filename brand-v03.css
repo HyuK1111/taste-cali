@@ -80,7 +80,7 @@ body { background:var(--white); }
   background: var(--brand-ink); color: var(--paper);
   border-top: 5px solid var(--brand-ink);
 }
-.signature { align-self: stretch; padding: .9rem 1.05rem .9rem .1rem; border-right: 2px solid var(--pink); }
+.signature { align-self: stretch; padding: .9rem 1.05rem .9rem .1rem; border-right: 2px solid var(--brand-ink); }
 .concept-header h1 { padding: .75rem 0 .75rem 1.05rem; }
 .concept-header h1 span:first-child { color: var(--pink); }
 .header-caption { border-top: 1px solid var(--panel); border-bottom: 1px solid var(--muted); }
