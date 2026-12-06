@@ -3,7 +3,7 @@
   const TIME_ZONE = "America/Bogota";
   const KINDS = new Map([["class","Class"],["social","Social dance"],["party","Salsa party"],["music","Live music"],["feria","Feria de Cali"],["other","In Cali"]]);
   const STATUSES = new Map([["proposed","To be confirmed"],["confirmed","Confirmed"],["rescheduled","Rescheduled"],["cancelled","Cancelled"],["completed","Ended"]]);
-  const CATEGORIES = [['classes','Classes & workshops'],['dancing','Salsa dancing'],['music','Live music & shows'],['beyond','Beyond salsa']];
+  const CATEGORIES = [['classes','Classes & workshops'],['dancing','Salsa dancing'],['music','Music & shows'],['beyond','Beyond salsa']];
   const CATEGORY_LABELS=new Map(CATEGORIES);
   const CLASS_LEVELS=['Absolute beginner','Basic','Intermediate','Advanced'];
   const CLASS_FILTERS={school:['School','All schools'],level:['Level','All levels'],style:['Salsa style','All salsa styles']};
