@@ -3,7 +3,8 @@
   const TIME_ZONE = "America/Bogota";
   const KINDS = new Map([["class","Class"],["social","Social dance"],["party","Salsa party"],["music","Live music"],["feria","Feria de Cali"],["other","In Cali"]]);
   const STATUSES = new Map([["proposed","To be confirmed"],["confirmed","Confirmed"],["rescheduled","Rescheduled"],["cancelled","Cancelled"],["completed","Ended"]]);
-  const CATEGORIES = [['dancing','Parties & social dances'],['music','Concerts & live music'],['feria','Feria de Cali'],['other','Other activities']];
+  const CATEGORIES = [['classes','Classes & workshops'],['dancing','Salsa dancing'],['music','Music & shows'],['beyond','Beyond salsa']];
+  const CATEGORY_LABELS=new Map(CATEGORIES);
   const CLASS_LEVELS=['Absolute beginner','Basic','Intermediate','Advanced'];
   const CLASS_FILTERS={school:['School','All schools'],level:['Level','All levels'],style:['Salsa style','All salsa styles']};
   const filters={view:'events',mode:'all',date:'',category:'all',school:'all',level:'all',style:'all'};
@@ -69,12 +70,8 @@
     const end=new Date(start);end.setUTCDate(end.getUTCDate()+6);
     return {start:start.toISOString().slice(0,10),end:end.toISOString().slice(0,10)};
   }
-  function isFeriaWorkshop(event) {
-    return !event.weekly&&event.kind==='class'&&validDate(event.date)&&periodOf(event.date)==='fair';
-  }
   function isSalsaClass(event) {
-    const labels=[event.kind,event.category].map(value=>String(value||'').trim().toLowerCase().replace(/[ _-]+/g,' '));
-    return (event.weekly===true||event.kind==='class'||labels.some(label=>/^salsa class(?:es)?$/.test(label)))&&!isFeriaWorkshop(event);
+    return event.weekly===true;
   }
   function classSchools(event) {
     const school=(event.school||(event.weekly?event.venue:'')||'').trim();
@@ -106,8 +103,7 @@
       if(classesView) {
         return Object.entries(classValues).every(([key,values])=>!selection[key]||selection[key]==='all'||values(event).includes(selection[key]));
       }
-      if(category==='feria')return event.kind==='feria'||isFeriaWorkshop(event);
-      return category==='all'||(category==='dancing'?['party','social'].includes(event.kind):category.startsWith('custom:')?event.category===category.slice(7):event.kind===category);
+      return category==='all'||event.primaryCategory===category;
     });
   }
   function directionsLink(event) {
@@ -1456,6 +1452,8 @@ function findDestination(event, records) {
     item.dataset.kind=KINDS.has(event.kind)?event.kind:"other";
     item.dataset.category=String(event.category||"").trim().toLowerCase();
     item.dataset.status=event.status;
+    item.dataset.primaryCategory=event.primaryCategory;
+    if(event.officialFeriaEvent===true)item.dataset.feria="true";
     item.id=event.weekly&&validDate(event.date)?event.id+'-'+event.date:event.id;
     const date=tag(validDate(event.date)?"time":"div","event-date");
     const hasDate=validDate(event.date);
@@ -1485,7 +1483,14 @@ function findDestination(event, records) {
     const split=event.title.lastIndexOf(" ");
     const title=tag("h4","event-title",event.title.slice(0,split+1));
     const tail=tag("span","event-title-tail",event.title.slice(split+1)+" ");
-    tail.append(tag("span","event-kind",event.category||KINDS.get(event.kind)||"In Cali"));
+    const categoryLabel=tag("span","event-kind",CATEGORY_LABELS.get(event.primaryCategory)||event.category);
+    tail.append(categoryLabel);
+    if(event.officialFeriaEvent===true) {
+      const feria=tag("span","feria-identifier");
+      const logo=tag("img","feria-logo");logo.src="./assets/feria-oficial-2026.svg";
+      logo.alt="Feria de Cali";logo.width=72;logo.height=35;feria.title="Feria de Cali";
+      feria.append(logo);tail.append(" ",feria);
+    }
     title.append(tail);
     if(event.status!=="confirmed"&&!(event.weekly&&event.status==="proposed")) {
       meta.append(tag("span","event-status",STATUSES.get(event.status)));
@@ -1594,8 +1599,7 @@ function findDestination(event, records) {
     const content=globalThis.TASTE_CALI_CONTENT;
     const activities=visibleEvents(content);
     const category=document.getElementById('category-filter');
-    const extras=[...new Set(activities.filter(e=>e.kind==='other'&&!e.weekly&&e.category&&!['Other','In Cali'].includes(e.category)).map(e=>e.category))].sort();
-    const choices=[['all',filters.category==='all'?'Activities':'All activities'],...CATEGORIES,...extras.map(c=>['custom:'+c,c])];
+    const choices=[['all',filters.category==='all'?'Activities':'All activities'],...CATEGORIES];
     if(!choices.some(([value])=>value===filters.category))filters.category='all';
     category.replaceChildren(...choices.map(([value,label])=>{
       const option=tag('option','',label);

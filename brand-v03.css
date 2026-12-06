@@ -12,7 +12,11 @@ body { background:var(--white); }
 .agenda-filters .agenda-views button[data-agenda-view="classes"][aria-pressed="true"] { background:var(--lime); color:var(--brand-ink); border-color:var(--lime); box-shadow:none; }
 .agenda-filters .filter-bar select,.agenda-filters .filter-bar button { font-size:.875rem; padding-inline:.5rem; }
 .agenda-filters .filter-bar select { padding-right:1.6rem; }
-.agenda-filters [data-date-mode][aria-pressed="true"] { background:var(--orange); color:var(--brand-ink); }
+.agenda-filters .filter-bar button[data-date-mode="day"][aria-pressed="true"] {
+  background-color: var(--turquoise);
+  border-color: var(--turquoise);
+  color: var(--brand-ink);
+}
 .agenda-meta {
   display: flex;
   flex-wrap: wrap;
@@ -283,3 +287,13 @@ body { background:var(--white); }
 }
 
 .event[data-category="show"] { --activity-ink:#FFD600; }
+
+
+/* Preview only. Semantic category styles leave dates, source IDs and actions unchanged. */
+.event[data-primary-category="classes"] {--activity-ink:#CEFF00}
+.event[data-primary-category="dancing"] {--activity-ink:#C058FF}
+.event[data-primary-category="music"] {--activity-ink:#00CCFF}
+.event[data-primary-category="beyond"] {--activity-ink:#FF2E88}
+.event-title-tail {display:inline;white-space:normal}
+.feria-identifier {display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;background:#171218;padding:3px 5px;border-radius:4px;margin:3px 0 3px 5px}
+.feria-logo {display:block;width:72px;height:auto;max-width:100%}
