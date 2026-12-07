@@ -1,6 +1,11 @@
 (function () {
   "use strict";
   const TIME_ZONE = "America/Bogota";
+  // School closure confirmed by José for these two dates only.
+  const SCHOOL_CLOSED_DATES = new Set(["2026-12-07", "2026-12-08"]);
+  function closedClassDate(event,date=event?.date) {
+    return (event?.weekly===true||event?.kind==="class")&&SCHOOL_CLOSED_DATES.has(date);
+  }
   const KINDS = new Map([["class","Class"],["social","Social dance"],["party","Salsa party"],["music","Live music"],["feria","Feria de Cali"],["other","In Cali"]]);
   const STATUSES = new Map([["proposed","To be confirmed"],["confirmed","Confirmed"],["rescheduled","Rescheduled"],["cancelled","Cancelled"],["completed","Ended"]]);
   const CATEGORIES = [['classes','Classes & workshops'],['dancing','Salsa dancing'],['music','Music & shows'],['beyond','Beyond salsa']];
@@ -45,7 +50,7 @@
   }
   function visibleEvents(content,now=new Date()) {
     if (content?.year!==2026 || !Array.isArray(content.events)) return [];
-    return content.events.flatMap(expandWeeklyClass).filter(e=>isApproved(e,content.year) && e.status!=="completed" && (!eventEndsAt(e)||eventEndsAt(e)>now))
+    return content.events.flatMap(expandWeeklyClass).filter(e=>!closedClassDate(e) && isApproved(e,content.year) && e.status!=="completed" && (!eventEndsAt(e)||eventEndsAt(e)>now))
       .sort((a,b)=>(a.date||"9999").localeCompare(b.date||"9999") ||
         (a.startTime||"99:99").localeCompare(b.startTime||"99:99") || a.title.localeCompare(b.title));
   }
@@ -1317,7 +1322,7 @@ function findDestination(event, records) {
     const weekday=weekdays.indexOf(String(event.weekday).trim().toLowerCase());
     if(!validDate(start)||weekday<0)return null;
     for(let day=start;day<=end;day=cursor.toISOString().slice(0,10)) {
-      if(day>='2026-12-01'&&day<='2026-12-31'&&(day<'2026-12-24'||day>'2026-12-30')&&cursor.getUTCDay()===weekday) {
+      if(!closedClassDate(event,day)&&day>='2026-12-01'&&day<='2026-12-31'&&(day<'2026-12-24'||day>'2026-12-30')&&cursor.getUTCDay()===weekday) {
         const endDate=event.startTime&&event.endTime&&event.endTime<event.startTime
           ?new Date(Date.parse(day+'T12:00:00Z')+86_400_000).toISOString().slice(0,10):day;
         return {...event,date:day,endDate};
@@ -1328,6 +1333,7 @@ function findDestination(event, records) {
   }
   function calendarDraft(event,selection={}) {
     if(!event||!isApproved(event,2026))return {reason:"Activity details to be confirmed"};
+    if(closedClassDate(event))return {reason:"No class on this date"};
     if(event.status==="cancelled")return {reason:"This activity has been cancelled"};
     if(event.status==="completed")return {reason:"This activity has ended"};
     if(event.status==="proposed"&&!event.weekly)return {reason:"Schedule to be confirmed before adding to Calendar"};
