@@ -51,7 +51,7 @@ test('all current approved occurrences are in the initial HTML once, with stable
 test('only approved, unexpired occurrences appear, with the closure and regular Feria pause respected',()=>{
  assert.ok(rows.every(e=>e.approvedForPublication===true&&e.status!=='completed'));
  assert.ok(!rows.some(e=>e.weekly&&['2026-12-07','2026-12-08'].includes(e.date)));
- assert.ok(!rows.some(e=>e.weekly&&e.date>='2026-12-24'&&e.date<='2026-12-30'));
+ assert.ok(!rows.some(e=>e.weekly&&e.date>='2026-12-24'&&e.date<='2026-12-30'&&!e.classDates?.includes(e.date)));
  for(const row of rows)assert.ok(!after.eventEndsAt(row)||after.eventEndsAt(row)>new Date(report.builtAt));
  for(let i=1;i<rows.length;i++)assert.ok((rows[i-1].date+' '+(rows[i-1].startTime||'99:99'))<=(rows[i].date+' '+(rows[i].startTime||'99:99')));
 });

@@ -1,0 +1,63 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const api=require('../agenda.js');
+const data=require('../agenda-data.json');
+const at=new Date('2026-12-09T17:00:00-05:00');
+const rows=api.visibleEvents(data,at);
+
+test('regular classes stop on their school closing date and never resume on December 31',()=>{
+ const regular=rows.filter(e=>e.weekly&&!e.classDates?.length);
+ assert.ok(regular.length>0);
+ for(const e of regular)assert.ok(e.date<=e.regularEndDate,e.id+' '+e.date);
+ assert.ok(!rows.some(e=>e.weekly&&e.date==='2026-12-31'));
+ const school=(name)=>regular.filter(e=>e.school===name);
+ for(const [name,end]of [['Salsa en Conexión','2026-12-18'],['Visaje Caleño','2026-12-22'],['El Manicero','2026-12-23']]){
+  assert.ok(school(name).length,name);
+  assert.ok(school(name).every(e=>e.date<=end),name);
+ }
+});
+
+test('La escuela de Baile has only its four explicitly approved dates, including the Feria exceptions',()=>{
+ const specific=rows.filter(e=>e.classDates?.length);
+ assert.equal(specific.length,8);
+ for(const e of specific){
+  assert.ok(['2026-12-14','2026-12-21','2026-12-26','2026-12-29'].includes(e.date));
+  assert.equal(e.startTime,null);
+  assert.equal(e.endTime,null);
+  const url=new URL(api.calendarLink(e));
+  assert.equal(url.searchParams.get('dates').split('/')[0],e.date.replaceAll('-',''));
+  assert.equal(url.searchParams.has('recur'),false);
+ }
+});
+
+test('the editorial holds stay excluded and approved unclassified events remain visible',()=>{
+ const held=['tc-0ab24f5e-615c-413e-a1b2-17b130cd432f','tc-66cedcab-fc85-43b6-a5bb-13650b68f5f5','tc-71cc08e3-b4ee-4a1e-88f9-569baf23b112','tc-5e6a49d8-89ba-4d41-b759-1cc10183200a','tc-612085d3-58d3-49f0-b7d3-dfd2cfea5992'];
+ assert.ok(held.every(id=>!data.events.some(e=>e.id===id)));
+ assert.ok(!data.events.some(e=>/Fruko en La Linterna/i.test(e.title)));
+ assert.equal(rows.filter(e=>e.primaryCategory===null).length,8);
+ assert.equal(rows.filter(e=>e.primaryCategory==='culture').length,5);
+});
+
+test('every new verified venue uses its exact destination and has Maps and Calendar',()=>{
+ const venues=['La Esquina Caliente Salsoteca','Museo de la Salsa','La Pérgola','Verde Arena','Parque de la Retreta','Teatro Calima','La Comadre Club','Hotel Intercontinental Cali'];
+ for(const venue of venues){
+  const found=rows.filter(e=>e.venue===venue);assert.ok(found.length,venue);
+  const ids=new Set();
+  for(const e of found){
+   assert.ok(api.calendarLink(e));assert.ok(api.directionsLink(e),venue);
+   const drop=JSON.parse(new URL(api.uberLink(e)).searchParams.get('drop[0]'));
+   ids.add(drop.id);assert.ok(drop.id);assert.equal(drop.provider,'google_places');
+  }
+  assert.equal(ids.size,1,venue);
+ }
+ const area=rows.find(e=>e.id==='tc-4180293c-082e-4370-a6a6-941af60a4a0b');
+ assert.ok(api.calendarLink(area));assert.equal(api.directionsLink(area),null);assert.equal(api.uberLink(area),null);
+});
+
+test('past weeks disappear at Monday midnight in Cali, while the current week remains available',()=>{
+ assert.equal(api.caliToday(new Date('2026-12-14T04:59:59Z')),'2026-12-13');
+ assert.equal(api.caliToday(new Date('2026-12-14T05:00:00Z')),'2026-12-14');
+ const before=api.availableWeeks(2026,'2026-12-13'),after=api.availableWeeks(2026,'2026-12-14');
+ assert.equal(before[0].start,'2026-12-07');assert.equal(after[0].start,'2026-12-14');
+ assert.ok(after.every(w=>w.end>='2026-12-14'));
+});
