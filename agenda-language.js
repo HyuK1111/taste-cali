@@ -294,10 +294,59 @@
   "19:00": "19:00",
   "end to confirm": "Fin por confirmar"
 };
+  const editorialUpdates={
+  "Dancing & parties": "Baile y fiestas",
+  "Salsa Culture": "Cultura salsera",
+  "regular classes through 18 Dec, special Feria classes starting 25 Dec": "Clases regulares hasta el 18 de diciembre; clases especiales de Feria desde el 25 de diciembre.",
+  "A special December edition of Cali’s Pacific music festival, following the cancellation of its usual August edition after the earthquake. Alongside the music competition, explore traditional drinks, crafts and other expressions of Pacific culture. · The evening programme, Raíces que Florecen, features Los Cucos, Huellas Petronito, Jossman and Sankofa.": "Una edición especial de diciembre del festival de música del Pacífico de Cali, tras la cancelación de su edición habitual de agosto después del terremoto. Además de la competencia musical, encuentra bebidas tradicionales, artesanías y otras expresiones de la cultura del Pacífico. La programación nocturna, Raíces que Florecen, presenta a Los Cucos, Huellas Petronito, Jossman y Sankofa.",
+  "10:00 Traditional culture area opens. · 17:00 Concert doors open.": "10:00 Apertura del área de cultura tradicional. 17:00 Apertura de puertas para los conciertos.",
+  "Free entry until capacity is reached.": "Entrada libre hasta completar el aforo.",
+  "A special December edition of Cali’s Pacific music festival, following the cancellation of its usual August edition after the earthquake. Alongside the music competition, explore traditional drinks, crafts and other expressions of Pacific culture. · The evening programme, Cantos y Encantos Pacíficos, features Herencia de Timbiquí and Mavichi, alongside the music competition.": "Una edición especial de diciembre del festival de música del Pacífico de Cali, tras la cancelación de su edición habitual de agosto después del terremoto. Además de la competencia musical, encuentra bebidas tradicionales, artesanías y otras expresiones de la cultura del Pacífico. La programación nocturna, Cantos y Encantos Pacíficos, presenta a Herencia de Timbiquí y Mavichi, además de la competencia musical.",
+  "Salsa and cumbia with Cholo Sotíl, La Ruda and Tropikocos, plus a graphic arts launch and raffles.": "Salsa y cumbia con Cholo Sotíl, La Ruda y Tropikocos, además de un lanzamiento de arte gráfico y rifas.",
+  "A special December edition of Cali’s Pacific music festival, following the cancellation of its usual August edition after the earthquake. Alongside the music competition, explore traditional drinks, crafts and other expressions of Pacific culture. · The evening programme, Qué Bella Es la Aurora, features La Contundencia and Bahía, with Saboreo, Semblanzas del Río Guapi, Cantos de Río and IUIPC Danzas.": "Una edición especial de diciembre del festival de música del Pacífico de Cali, tras la cancelación de su edición habitual de agosto después del terremoto. Además de la competencia musical, encuentra bebidas tradicionales, artesanías y otras expresiones de la cultura del Pacífico. La programación nocturna, Qué Bella Es la Aurora, presenta a La Contundencia y Bahía, junto con Saboreo, Semblanzas del Río Guapi, Cantos de Río e IUIPC Danzas.",
+  "A day of salsa in Barrio Obrero, with record collectors, vinyl, DJs, live music, dancing, karaoke and local food. A neighbourhood gathering around one of Cali’s best-loved traditions.": "Un día de salsa en el Barrio Obrero, con coleccionistas, vinilos, DJ, música en vivo, baile, karaoke y comida local. Un encuentro de barrio alrededor de una de las tradiciones más queridas de Cali.",
+  "Pre-Sale: 20.000 COP · At the door: 25.000 COP.": "Preventa: COP 20.000. En puerta: COP 25.000.",
+  "December dates: 14, 21, 26 & 29 (14:30-15:30) · December classes at SaBaki": "Fechas de diciembre: 14, 21, 26 y 29 (14:30–15:30). Clases de diciembre en SaBaki.",
+  "December dates: 14, 21, 26 & 29 (15:30 - 16:30) · December classes at SaBaki": "Fechas de diciembre: 14, 21, 26 y 29 (15:30–16:30). Clases de diciembre en SaBaki.",
+  "Live salsa romántica with Anthony Colón, Nelson Morales and Héctor Kandelo, plus DJ Yombo. A night for singing along to familiar songs and remembering old loves.": "Salsa romántica en vivo con Anthony Colón, Nelson Morales y Héctor Kandelo, además de DJ Yombo. Una noche para cantar canciones conocidas y recordar viejos amores.",
+  "exact start time to be confirmed.": "Hora exacta de inicio por confirmar.",
+  "150.000 COP VIP General · 2.000.000 COP Palco Plata (10 personas) · 2.500.000 COP Palco Oro (10 personas).": "COP 150.000 VIP General. COP 2.000.000 Palco Plata para 10 personas. COP 2.500.000 Palco Oro para 10 personas.",
+  "Dress code: red. Info and reservations: +57 318 871 9399 / +57 302 223 2218.": "Código de vestuario: rojo. Información y reservas: +57 318 871 9399 / +57 302 223 2218.",
+  "An aguelulo built around Cali’s old-school salsa-party tradition. A few more songs before the weekend gives up.": "Un aguelulo al estilo de las fiestas salseras de antes en Cali. Unas canciones más antes de que el fin de semana se dé por vencido.",
+  "Announced but no detailes confirmed yet.": "Anunciado, pero todavía sin detalles confirmados.",
+  "Pre-Sale: 20.000 COP · At the door: 25.000 COP. · To be confirmed, price might be higher due to Xmas/Feria Edition.": "Preventa: COP 20.000. En puerta: COP 25.000. Por confirmar: el precio podría ser mayor por tratarse de la edición de Navidad y Feria.",
+  "Food or drink purchase required.": "Requiere comprar comida o bebida.",
+  "50.000 COP drop-in class · 45.000 COP per drop-in if you book 2-4 classes · 200.000 COP per course e.g. Salsa Caleña Básico-Intermedio · 300.000 COP for two courses": "COP 50.000 por clase suelta. COP 45.000 por clase al reservar entre 2 y 4 clases. COP 200.000 por curso, por ejemplo Salsa Caleña Básico-Intermedio. COP 300.000 por dos cursos.",
+  "A night honouring two familiar voices: Moncho Santana for salsa and Luis Felipe González for Venezuelan tropical music.": "Una noche en homenaje a dos voces conocidas: Moncho Santana por la salsa y Luis Felipe González por la música tropical venezolana.",
+  "Ticketed Feria partner event at Parque de la Retreta. The daily music & event programme is still to be confirmed.": "Evento aliado de la Feria con entrada en el Parque de la Retreta. La programación diaria de música y actividades está por confirmar.",
+  "Ticket required; waiting for more details to be published.": "Se requiere entrada; a la espera de que se publiquen más detalles.",
+  "Live salsa with Orquesta Isla Bonita.": "Salsa en vivo con la Orquesta Isla Bonita.",
+  "Start time to be confirmed.": "Hora de inicio por confirmar.",
+  "General admission; tickets can be bought directly at the venue.": "Entrada general; las entradas se pueden comprar directamente en el lugar.",
+  "Ticketed Feria partner event at Verde Arena. The music programme is still to be confirmed.": "Evento aliado de la Feria con entrada en Verde Arena. La programación musical está por confirmar.",
+  "Afternoon and evening. Exact times to be confirmed": "Por la tarde y la noche. Horarios exactos por confirmar.",
+  "Eddie Santiago, Víctor Manuelle, Luis Enrique, Rey Ruiz and Grupo Niche share the stage for a night of live salsa.": "Eddie Santiago, Víctor Manuelle, Luis Enrique, Rey Ruiz y Grupo Niche comparten escenario en una noche de salsa en vivo.",
+  "A vinyl night with Don Gato and Savazul, plus a dance show.": "Una noche de vinilos con Don Gato y Savazul, además de un espectáculo de baile.",
+  "Noche Amarilla with guest performers. The club hasn’t announced who’s playing or what kind of music to expect.": "Noche Amarilla con artistas invitados. El club aún no ha anunciado quiénes se presentan ni qué tipo de música habrá.",
+  "Salsa, vallenato and Latin pop share the stage across eight musical moments. The bill includes Oscar D’León & Bobby Cruz, Fonseca, Silvestre Dangond, Los Van Van de Cuba, Tito Nieves, Guayacán Orquesta and a tribute to Celia Cruz. One more act is still to be confirmed.": "Salsa, vallenato y pop latino comparten escenario en ocho momentos musicales. La programación incluye a Oscar D’León y Bobby Cruz, Fonseca, Silvestre Dangond, Los Van Van de Cuba, Tito Nieves, Guayacán Orquesta y un homenaje a Celia Cruz. Falta confirmar una presentación más.",
+  "Jimmy Saa and Elvis Magno headline a night of live salsa. Wichy Camacho, Fay Martínez, DJ Marroco and Mike Hernández join the bill.": "Jimmy Saa y Elvis Magno encabezan una noche de salsa en vivo. Completan la programación Wichy Camacho, Fay Martínez, DJ Marroco y Mike Hernández.",
+  "A dance session with a tribute to Lisandro Meza, whose music ranged from cumbia and porro to vallenato and salsa. The club hasn’t shared the setlist.": "Una jornada de baile con homenaje a Lisandro Meza, cuya música abarcó cumbia, porro, vallenato y salsa. El club aún no ha compartido el repertorio.",
+  "Ticketed Feria partner event at Verde Arena. The music & event programme is still to be confirmed.": "Evento aliado de la Feria con entrada en Verde Arena. La programación de música y actividades está por confirmar.",
+  "A ticketed tropical music night with Luis Felipe González, Pastor López Jr., a live orchestra and a resident DJ.": "Una noche de música tropical con entrada, con Luis Felipe González, Pastor López Jr., orquesta en vivo y DJ residente.",
+  "Doors 19:00; show 20:00–04:00 next day. Times subject to change.": "Apertura de puertas a las 19:00; espectáculo de 20:00 a 04:00 del día siguiente. Horarios sujetos a cambios.",
+  "Ticket required; see booking link for current prices.": "Se requiere entrada; consulta los precios actuales en el enlace de reserva.",
+  "A double bill of romantic vallenato, with accordion and plenty of songs to sing along to.": "Dos artistas de vallenato romántico, con acordeón y muchas canciones para cantar juntos.",
+  "A free neighbourhood dance gathering in Barrio Obrero.": "Un encuentro gratuito de baile de barrio en el Barrio Obrero.",
+  "Live salsa romántica with Pedro Arroyo.": "Salsa romántica en vivo con Pedro Arroyo.",
+  "Eight artists share a bill led by reggaetón and urbano, with salsa from Gilberto Santa Rosa. The rest of the lineup includes Wisin, Jowell & Randy, Ñengo Flow, De La Ghetto, Ken Y, Tony Dize and Andy Rivera.": "Ocho artistas comparten una programación centrada en reguetón y música urbana, con la salsa de Gilberto Santa Rosa. Completan el cartel Wisin, Jowell y Randy, Ñengo Flow, De La Ghetto, Ken Y, Tony Dize y Andy Rivera.",
+  "Live vallenato with Los Diablitos.": "Vallenato en vivo con Los Diablitos.",
+  "A Feria closing concert of Colombian música popular.": "Un concierto de música popular colombiana para cerrar la Feria.",
+  "Live cumbia and tropical music with Los Hermanos Medina.": "Cumbia y música tropical en vivo con Los Hermanos Medina."
+};
   function translate(value, language) {
     if (!value || language !== "es") return value;
     const normalized = String(value).trim().replace(/\s*\n\s*/g, " · ").replace(/\s+/g, " ");
-    const translated = Object.hasOwn(spanish, normalized) ? spanish[normalized] : editorial[normalized];
+    const translated = Object.hasOwn(spanish, normalized) ? spanish[normalized] : editorialUpdates[normalized] ?? editorial[normalized];
     return (typeof translated === "string" ? translated : value).replace(/\b(COP\s+\d{1,3}(?:,\d{3})+)\b/g, amount => amount.replaceAll(",", "."));
   }
   const languageApi = {translate};

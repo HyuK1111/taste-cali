@@ -367,3 +367,6 @@ body { background:var(--white); }
 }
 
 .agenda-language a { text-decoration:none; box-sizing:border-box; }
+
+/* Salsa Culture reuses the approved orange ink; no new palette colour. */
+.event[data-primary-category="culture"] {--activity-ink:#FF4500}

@@ -12,7 +12,7 @@
   }
   const KINDS = new Map([["class","Class"],["social","Social dance"],["party","Salsa party"],["music","Live music"],["feria","Feria de Cali"],["other","In Cali"]]);
   const STATUSES = new Map([["proposed","To be confirmed"],["confirmed","Confirmed"],["rescheduled","Rescheduled"],["cancelled","Cancelled"],["completed","Ended"]]);
-  const CATEGORIES = [['classes','Classes & workshops'],['dancing','Salsa dancing'],['music','Music & shows'],['beyond','Beyond salsa']];
+  const CATEGORIES = [['classes','Classes & workshops'],['dancing','Dancing & parties'],['music','Music & shows'],['beyond','Beyond salsa'],['culture','Salsa Culture']];
   const CATEGORY_LABELS=new Map(CATEGORIES);
   const CLASS_LEVELS=['Absolute beginner','Basic','Intermediate','Advanced'];
   const CLASS_FILTERS={school:['School','All schools'],level:['Level','All levels'],style:['Salsa style','All salsa styles']};
@@ -57,9 +57,16 @@
   }
   function visibleEvents(content,now=new Date()) {
     if (content?.year!==2026 || !Array.isArray(content.events)) return [];
-    return content.events.flatMap(expandWeeklyClass).filter(e=>!closedClassDate(e) && isApproved(e,content.year) && e.status!=="completed" && (!eventEndsAt(e)||eventEndsAt(e)>now))
+    return content.events.flatMap(expandWeeklyClass).filter(e=>!closedClassDate(e) && isApproved(e,content.year) && classDateAllowed(e,e.date) && e.status!=="completed" && (!eventEndsAt(e)||eventEndsAt(e)>now))
       .sort((a,b)=>(a.date||"9999").localeCompare(b.date||"9999") ||
         (a.startTime||"99:99").localeCompare(b.startTime||"99:99") || a.title.localeCompare(b.title));
+  }
+  function classDateAllowed(event,date) {
+    if(!event?.weekly)return true;
+    if(!validDate(date)||date<'2026-12-01'||date>'2026-12-31')return false;
+    if(Array.isArray(event.classDates)&&event.classDates.length)return event.classDates.includes(date);
+    const end=validDate(event.regularEndDate)?event.regularEndDate:'2026-12-19';
+    return date<=end&&(date<'2026-12-24'||date>'2026-12-30');
   }
   function expandWeeklyClass(event) {
     if(!event?.weekly||validDate(event.date))return [event];
@@ -81,6 +88,15 @@
     const start=new Date(date+'T12:00:00Z');start.setUTCDate(start.getUTCDate()-(start.getUTCDay()+6)%7);
     const end=new Date(start);end.setUTCDate(end.getUTCDate()+6);
     return {start:start.toISOString().slice(0,10),end:end.toISOString().slice(0,10)};
+  }
+  function availableWeeks(year,today=caliToday()) {
+    const weeks=[];
+    for(let monday=weekRange(year+'-12-01').start;monday<=year+'-12-31';) {
+      const range=weekRange(monday);
+      if(range.end>=today)weeks.push(range);
+      monday=new Date(Date.parse(range.end+'T00:00:00Z')+86_400_000).toISOString().slice(0,10);
+    }
+    return weeks;
   }
   function isSalsaClass(event) {
     return event.weekly===true;
@@ -1279,6 +1295,144 @@
     "ids": [
       "tc-908ec977-e4c1-4606-85ca-d4d755dbc2eb"
     ]
+  },
+  {
+    "venue": "La Esquina Caliente Salsoteca",
+    "source": "https://maps.app.goo.gl/LwdeJ4gD1RMvDGmn8",
+    "drop": {
+      "addressLine1": "La Esquina Caliente Salsoteca",
+      "addressLine2": "Cra. 10 #21-09, Cali, Valle del Cauca",
+      "id": "ChIJ52UWk2WnMI4R6OTHOmhyADY",
+      "source": "SEARCH",
+      "latitude": 3.4494887999999997,
+      "longitude": -76.5226182,
+      "provider": "google_places"
+    },
+    "key": "DEC09-1",
+    "address": "Carrera 10 #21-09, Barrio Obrero, Cali",
+    "checkedAt": "2026-12-09",
+    "mapsVerified": true
+  },
+  {
+    "venue": "Museo de la Salsa",
+    "source": "https://www.google.com/maps/search/?api=1&query=Museo%20de%20la%20Salsa%20Cali",
+    "drop": {
+      "addressLine1": "Museo De La Salsa - Barrio Obrero",
+      "addressLine2": "Cra. 11b #24 - 44, Cali, Valle del Cauca",
+      "id": "ChIJUVBc4FumMI4R25C88ZjLDtc",
+      "source": "SEARCH",
+      "latitude": 3.4484491000000004,
+      "longitude": -76.5185782,
+      "provider": "google_places"
+    },
+    "key": "DEC09-2",
+    "address": "Carrera 11B #24-44, Barrio Obrero, Cali",
+    "checkedAt": "2026-12-09",
+    "mapsVerified": true
+  },
+  {
+    "venue": "La Pérgola",
+    "source": "https://www.google.com/maps/search/?api=1&query=La%20P%C3%A9rgola%20Clandestina%20Cali",
+    "drop": {
+      "addressLine1": "La Pérgola Clandestina",
+      "addressLine2": "Cra. 1 #13 - 42, San Pedro, Cali, Valle del Cauca",
+      "id": "ChIJVb_AL2SmMI4R4xACr99LGZE",
+      "source": "SEARCH",
+      "latitude": 3.4547174999999997,
+      "longitude": -76.5313735,
+      "provider": "google_places"
+    },
+    "key": "DEC09-3",
+    "address": "Carrera 1 #13-42, San Pedro, Cali",
+    "checkedAt": "2026-12-09",
+    "mapsVerified": true
+  },
+  {
+    "venue": "Verde Arena",
+    "source": "https://maps.app.goo.gl/9P8rDtPjNd76jNyY7",
+    "drop": {
+      "addressLine1": "VERDE ARENA CENTRO DE CONVENCIONES",
+      "addressLine2": "Cra. 125 #23A – 58, Barrio Pance, Cali, Valle del Cauca",
+      "id": "ChIJk988iMKhMI4RZNInpWyy2dw",
+      "source": "SEARCH",
+      "latitude": 3.338666,
+      "longitude": -76.5252814,
+      "provider": "google_places"
+    },
+    "key": "DEC09-4",
+    "address": "Cra. 125 #23A – 58, Barrio Pance, Cali, Valle del Cauca",
+    "checkedAt": "2026-12-09",
+    "mapsVerified": true
+  },
+  {
+    "venue": "Parque de la Retreta",
+    "source": "https://maps.app.goo.gl/XQAmYAwHPpzXbHAj6",
+    "arrivalNote": "Arrival at Parque Paseo Bolivar, the park containing La Retreta; not an event entrance confirmation.",
+    "drop": {
+      "addressLine1": "Parque Paseo Bolivar",
+      "addressLine2": "San Pedro, Cali, Valle del Cauca",
+      "id": "EkBQYXJxdWUgUGFzZW8gQm9saXZhciwgU2FuIFBlZHJvLCBDYWxpLCBWYWxsZSBkZWwgQ2F1Y2EsIENvbG9tYmlhIi4qLAoUChIJE8WObG-mMI4ROhdX6te4Fz4SFAoSCZWuqYVlpjCOEdhLab8PuQiE",
+      "source": "SEARCH",
+      "latitude": 3.454546,
+      "longitude": -76.533759,
+      "provider": "google_places"
+    },
+    "key": "DEC09-5",
+    "address": "Parque de la Retreta\nParque Paseo Bolivar, San Pedro, Cali, Valle del Cauca",
+    "checkedAt": "2026-12-09",
+    "mapsVerified": true
+  },
+  {
+    "venue": "Teatro Calima",
+    "source": "https://maps.app.goo.gl/ajrngW2Z2f2T5onk6",
+    "drop": {
+      "addressLine1": "Teatro Calima",
+      "addressLine2": "Cl. 12 Nte. #4-20, Granada, Cali, Valle del Cauca",
+      "id": "ChIJFx8C_W6mMI4RyXLsvYQk2L8",
+      "source": "SEARCH",
+      "latitude": 3.4562521,
+      "longitude": -76.5336518,
+      "provider": "google_places"
+    },
+    "key": "DEC09-6",
+    "address": "Calle 12 Norte #4-20, Granada, Cali",
+    "checkedAt": "2026-12-09",
+    "mapsVerified": true
+  },
+  {
+    "venue": "La Comadre Club",
+    "source": "https://maps.app.goo.gl/8uSYAdzESgiJztLP9",
+    "drop": {
+      "addressLine1": "Viejoteca Comadre",
+      "addressLine2": "Cl. 35 #8 - 25, Comuna 8, Cali, Valle del Cauca",
+      "id": "ChIJLQjmF06mMI4Rg7lIEdUz5kI",
+      "source": "SEARCH",
+      "latitude": 3.4537861000000003,
+      "longitude": -76.5101415,
+      "provider": "google_places"
+    },
+    "key": "DEC09-7",
+    "address": "Cl. 35 #8 - 25, Comuna 8, Cali, Valle del Cauca",
+    "checkedAt": "2026-12-09",
+    "mapsVerified": true
+  },
+  {
+    "venue": "Hotel Intercontinental Cali",
+    "mapsAddress": "Av. Colombia #2-72, Cali, Valle del Cauca",
+    "source": "https://www.google.com/maps/search/?api=1&query=Hotel%20Intercontinental%20Cali",
+    "drop": {
+      "addressLine1": "Hotel Intercontinental Cali",
+      "addressLine2": "Av. Colombia #2-72, Normandia Sebastian de Belalcazar, Cali, Valle del Cauca",
+      "id": "ChIJZxAIMGWmMI4R2MhaO9g-jJQ",
+      "source": "SEARCH",
+      "latitude": 3.4500876,
+      "longitude": -76.539202,
+      "provider": "google_places"
+    },
+    "key": "DEC09-8",
+    "address": "Av. Colombia #2-72, Cali, Valle del Cauca",
+    "checkedAt": "2026-12-09",
+    "mapsVerified": true
   }
 ];
 // Shared by the browser and source projector. A new approved row at a known
@@ -1319,7 +1473,8 @@ function findDestination(event, records) {
     return date.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}Z$/,"Z");
   }
   function calendarOccurrence(event,selection={},today=caliToday()) {
-    if(!event?.weekly||validDate(event.date))return event;
+    if(!event?.weekly)return event;
+    if(validDate(event.date))return classDateAllowed(event,event.date)?event:null;
     const selected=validDate(selection.date)?selection.date:today;
     const range=selection.mode==='week'?weekRange(selected):null;
     const start=range?.start||selected;
@@ -1329,7 +1484,7 @@ function findDestination(event, records) {
     const weekday=weekdays.indexOf(String(event.weekday).trim().toLowerCase());
     if(!validDate(start)||weekday<0)return null;
     for(let day=start;day<=end;day=cursor.toISOString().slice(0,10)) {
-      if(!closedClassDate(event,day)&&day>='2026-12-01'&&day<='2026-12-31'&&(day<'2026-12-24'||day>'2026-12-30')&&cursor.getUTCDay()===weekday) {
+      if(!closedClassDate(event,day)&&day>='2026-12-01'&&day<='2026-12-31'&&classDateAllowed(event,day)&&(Array.isArray(event.classDates)&&event.classDates.length||cursor.getUTCDay()===weekday)) {
         const endDate=event.startTime&&event.endTime&&event.endTime<event.startTime
           ?new Date(Date.parse(day+'T12:00:00Z')+86_400_000).toISOString().slice(0,10):day;
         return {...event,date:day,endDate};
@@ -1340,7 +1495,7 @@ function findDestination(event, records) {
   }
   function calendarDraft(event,selection={}) {
     if(!event||!isApproved(event,2026))return {reason:"Activity details to be confirmed"};
-    if(closedClassDate(event))return {reason:"No class on this date"};
+    if(closedClassDate(event)||event.weekly&&validDate(event.date)&&!classDateAllowed(event,event.date))return {reason:"No class on this date"};
     if(event.status==="cancelled")return {reason:"This activity has been cancelled"};
     if(event.status==="completed")return {reason:"This activity has ended"};
     if(event.status==="proposed"&&!event.weekly)return {reason:"Schedule to be confirmed before adding to Calendar"};
@@ -1501,7 +1656,7 @@ function findDestination(event, records) {
     const split=eventTitle.lastIndexOf(" ");
     const title=tag("h4","event-title",eventTitle.slice(0,split+1));
     const tail=tag("span","event-title-tail",eventTitle.slice(split+1)+" ");
-    const categoryLabel=tag("span","event-kind",localize(CATEGORY_LABELS.get(event.primaryCategory)||event.category));
+    const categoryLabel=tag("span","event-kind",localize(CATEGORY_LABELS.get(event.primaryCategory)||event.category||'To be confirmed'));
     tail.append(categoryLabel);
     let feria;
     if(event.officialFeriaEvent===true) {
@@ -1696,7 +1851,7 @@ function findDestination(event, records) {
       section.append(cards);list.append(section);
     }
   }
-  if(typeof module==="object"&&module.exports)module.exports={eventEndsAt,visibleEvents,calendarLink,periodOf,httpsUrl,validDate,filterEvents,weekRange,caliToday,directionsLink,uberLink,calendarOccurrence,calendarUnavailableReason,pricePresentation,eventCard,isSalsaClass};
+  if(typeof module==="object"&&module.exports)module.exports={eventEndsAt,visibleEvents,calendarLink,periodOf,httpsUrl,validDate,filterEvents,weekRange,caliToday,directionsLink,uberLink,calendarOccurrence,calendarUnavailableReason,pricePresentation,eventCard,isSalsaClass,classDateAllowed,availableWeeks};
   if(typeof document!=="undefined") {
     // The approved build embeds the same public extract used by the live refresh.
     // This keeps the agenda usable before the request completes, or if it fails.
@@ -1724,20 +1879,20 @@ function findDestination(event, records) {
     const weekPicker=document.getElementById('week-filter');
     function setWeekOptions(year) {
       const selected=weekPicker.value;
+      const currentWeek=weekRange(caliToday()).start;
       const weekFormat=new Intl.DateTimeFormat(language==="es"?"es-CO":"en",{month:"short",day:"numeric",timeZone:TIME_ZONE});
       const allWeeks=tag('option','',translate('All weeks'));allWeeks.value='';
       weekPicker.replaceChildren(allWeeks);
-      for(let monday=weekRange(year+'-12-01').start;monday<=year+'-12-31';) {
-        const sunday=weekRange(monday).end;
+      for(const {start:monday,end:sunday} of availableWeeks(year)) {
         const sameMonth=monday.slice(0,7)===sunday.slice(0,7);
         const startText=sameMonth&&language==="es"?String(Number(monday.slice(-2))):weekFormat.format(caliInstant(monday,"12:00"));
         const endText=sameMonth&&language==="en"?String(Number(sunday.slice(-2))):weekFormat.format(caliInstant(sunday,"12:00"));
         const option=tag('option','',startText+'–'+endText);
         option.value=monday;
         weekPicker.append(option);
-        monday=new Date(Date.parse(sunday+'T00:00:00Z')+86_400_000).toISOString().slice(0,10);
       }
       if(Array.from(weekPicker.options).some(option=>option.value===selected))weekPicker.value=selected;
+      else if(selected){weekPicker.value=Array.from(weekPicker.options).some(option=>option.value===currentWeek)?currentWeek:'';filters.mode=weekPicker.value?'week':'all';}
     }
     const classFilters=document.getElementById('class-filters');
     const viewButtons=form.querySelectorAll('[data-agenda-view]');
@@ -1866,11 +2021,11 @@ function findDestination(event, records) {
       commitFilters();
     });
     document.addEventListener('visibilitychange',()=>{
-      if (!document.hidden) commitFilters();
+      if (!document.hidden) {setWeekOptions(initialAgenda?.year||2026);commitFilters();}
     });
-    window.addEventListener('focus',commitFilters);
+    window.addEventListener('focus',()=>{setWeekOptions(initialAgenda?.year||2026);commitFilters();});
     setInterval(()=>{
-      if(!document.hidden)commitFilters();
+      if(!document.hidden){setWeekOptions(initialAgenda?.year||2026);commitFilters();}
     },60_000);
     function updateCompactHeader() {
       if(window.scrollY>160)stickyHeader.setAttribute('data-compact','');
