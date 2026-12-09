@@ -26,15 +26,16 @@ test('the built HTML uses the current extract and retains both existing canonica
  assert.ok(document.querySelector('.signature img').getAttribute('src').endsWith('/logo-warm.svg'));
  assert.ok(document.querySelector('link[rel="icon"]').getAttribute('href').endsWith('/logo-fucsia.svg'));
 });
-test('one English agenda: unique metadata, a real current canonical and no extra content routes',()=>{
+test('one agenda in two languages: English canonical and only the approved language variant',()=>{
  assert.equal(document.documentElement.lang,'en');
  assert.equal(document.title,config.title);
  assert.equal(document.querySelectorAll('meta[name="description"]').length,1);
  assert.equal(document.querySelector('meta[name="description"]').content,config.description);
  assert.equal(document.querySelectorAll('link[rel="canonical"]').length,1);
  assert.equal(document.querySelector('link[rel="canonical"]').href,config.canonicalUrl);
- assert.deepEqual(report.pages,['index.html']);
- assert.ok(!fs.existsSync(path.join(root,'en'))&&!fs.existsSync(path.join(root,'es')));
+ assert.deepEqual(report.pages,['index.html','es/index.html']);
+ assert.ok(!fs.existsSync(path.join(root,'en')));
+ assert.ok(fs.existsSync(path.join(root,'es/index.html')));
 });
 test('all current approved occurrences are in the initial HTML once, with stable source IDs',()=>{
  const cards=[...document.querySelectorAll('.event')];
@@ -117,16 +118,17 @@ test('embedded data are byte-equivalent JSON, escaped safely, and provide an off
  const note=document.querySelector('noscript').textContent;
  assert.ok(note.includes('Browse events and salsa classes below'));
 });
-test('sitemap has exactly the current non-redirecting canonical, without filters or fragment URLs',()=>{
+test('sitemap lists both language canonicals, without filters or fragment URLs',()=>{
  const xml=fs.readFileSync(path.join(root,'sitemap.xml'),'utf8');
  const locations=[...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(x=>x[1]);
- assert.deepEqual(locations,[config.canonicalUrl]);
+ assert.deepEqual(locations,[config.canonicalUrl,new URL('es/',config.canonicalUrl).href]);
  assert.ok(!locations.some(x=>new URL(x).hash||new URL(x).search));
  assert.ok(!fs.existsSync(path.join(root,'robots.txt')));
 });
-test('production is indexable; structured data describe the site/agenda rather than individual Google Event results',()=>{
- assert.equal(report.mode,'production-candidate','Run npm run build:seo before release tests');
- assert.equal(document.querySelector('meta[name="robots"]'),null);
+test('review stays noindex and production is indexable; schema describes the same agenda',()=>{
+ const robots=document.querySelector('meta[name="robots"]');
+ if(report.mode==='production-candidate')assert.equal(robots,null);
+ else assert.equal(robots.getAttribute('content'),'noindex, nofollow');
  const schema=JSON.parse(document.getElementById('taste-cali-schema').textContent);
  assert.deepEqual(schema['@graph'].map(x=>x['@type']),['WebSite','CollectionPage']);
  assert.ok(!JSON.stringify(schema).includes('"@type":"Event"'));

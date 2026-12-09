@@ -4,5 +4,21 @@
   "title": "Feria de Cali 2026 & Salsa Calendar | Taste Cali",
   "description": "Discover Cali in December 2026: salsa classes, social dancing, live music and Feria events. Check dates, prices and venues, then build your own agenda.",
   "shareImage": "assets/taste-cali-share.png",
-  "shareImageAlt": "Taste Cali: salsa classes, social dancing and Feria de Cali in December 2026"
+  "shareImageAlt": "Taste Cali: salsa classes, social dancing and Feria de Cali in December 2026",
+  "languages": {
+    "en": {
+      "path": "",
+      "title": "Feria de Cali 2026 & Salsa Calendar | Taste Cali",
+      "description": "Discover Cali in December 2026: salsa classes, social dancing, live music and Feria events. Check dates, prices and venues, then build your own agenda.",
+      "shareImageAlt": "Taste Cali: salsa classes, social dancing and Feria de Cali in December 2026",
+      "ogLocale": "en_GB"
+    },
+    "es": {
+      "path": "es/",
+      "title": "Feria de Cali 2026 y agenda de salsa | Taste Cali",
+      "description": "Descubre los planes de diciembre de 2026 en Cali: clases de salsa, baile social, música en vivo y Feria. Consulta fechas, precios, lugares y entradas.",
+      "shareImageAlt": "Taste Cali: clases de salsa, baile social y Feria de Cali en diciembre de 2026",
+      "ogLocale": "es_CO"
+    }
+  }
 }

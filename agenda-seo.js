@@ -1,0 +1,61 @@
+(function () {
+  "use strict";
+  function languageURL(language, root) {
+    return new URL(language === "es" ? "es/" : "./", root).href;
+  }
+  function shareURL(id, language, settings) {
+    const config = settings || JSON.parse(document.getElementById("agenda-seo-config")?.textContent || "{}");
+    const base = language === "es" ? config.languages?.es?.canonicalUrl : config.brandUrl;
+    return new URL("#" + encodeURIComponent(id), base || "https://tastecali.com/").href;
+  }
+  function init() {
+    const source = document.getElementById("agenda-seo-config");
+    if (!source) return null;
+    const config = JSON.parse(source.textContent);
+    const base = document.querySelector("base");
+    const root = new URL("./", document.baseURI).href;
+    // Pin the asset base before changing history from / to /es/ or back.
+    if (base) base.href = root;
+    function localeFromURL() {
+      return location.pathname.startsWith(new URL("es/", root).pathname) ? "es" : "en";
+    }
+    function apply(language, navigate = false) {
+      const locale = language === "es" ? "es" : "en";
+      const entry = config.languages[locale];
+      document.documentElement.lang = locale;
+      document.title = entry.title;
+      const metadata = {
+        'meta[name="description"]': entry.description,
+        'meta[property="og:title"]': entry.title,
+        'meta[property="og:description"]': entry.description,
+        'meta[property="og:url"]': entry.canonicalUrl,
+        'meta[property="og:locale"]': entry.ogLocale,
+        'meta[property="og:locale:alternate"]': config.languages[locale === "es" ? "en" : "es"].ogLocale,
+        'meta[property="og:image:alt"]': entry.shareImageAlt,
+        'meta[name="twitter:title"]': entry.title,
+        'meta[name="twitter:description"]': entry.description,
+        'meta[name="twitter:image:alt"]': entry.shareImageAlt,
+      };
+      for (const [selector, content] of Object.entries(metadata)) {
+        const node = document.querySelector(selector);
+        if (node) node.setAttribute("content", content);
+      }
+      document.querySelector('link[rel="canonical"]')?.setAttribute("href", entry.canonicalUrl);
+      const schema = document.getElementById("taste-cali-schema");
+      if (schema) schema.textContent = JSON.stringify(entry.schema);
+      for (const control of document.querySelectorAll("[data-language-choice]")) {
+        control.href = languageURL(control.dataset.languageChoice, root);
+      }
+      if (navigate) {
+        const target = new URL(languageURL(locale, root));
+        target.search = location.search;
+        target.hash = location.hash;
+        if (target.href !== location.href) history.pushState(null, "", target.href);
+      }
+    }
+    return {language: localeFromURL(), localeFromURL, apply};
+  }
+  const api = {languageURL, shareURL, init};
+  if (typeof module === "object" && module.exports) module.exports = api;
+  else globalThis.TasteCaliSEO = api;
+})();

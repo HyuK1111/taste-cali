@@ -332,7 +332,7 @@ body { background:var(--white); }
   display: flex;
   margin: .25rem 0 0 .5rem;
 }
-.agenda-language button {
+.agenda-language :is(button,a) {
   display:grid;
   place-items:center;
   inline-size:44px;
@@ -343,15 +343,15 @@ body { background:var(--white); }
   background:transparent;
   cursor:pointer;
 }
-.agenda-language button svg {
+.agenda-language :is(button,a) svg {
   display:block;
   border-radius:2px;
 }
-.agenda-language button[aria-pressed="true"] {
+.agenda-language :is(button,a)[aria-pressed="true"] {
   border-color:var(--pink);
   background:var(--panel);
 }
-.agenda-language button:focus-visible {
+.agenda-language :is(button,a):focus-visible {
   outline:2px solid var(--paper);
   outline-offset:-3px;
 }
@@ -365,3 +365,5 @@ body { background:var(--white); }
   }
   html[lang="es"] .agenda-filters .filter-bar select { font-size: .8rem; }
 }
+
+.agenda-language a { text-decoration:none; box-sizing:border-box; }
