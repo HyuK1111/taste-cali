@@ -1,0 +1,62 @@
+name: Taste Cali · Preparar actualización
+run-name: Taste Cali prepare · ${{ inputs.request_id }}
+on:
+  workflow_dispatch:
+    inputs:
+      request_id:
+        description: Referencia inmutable de la solicitud
+        required: true
+        type: string
+      baseline_sha:
+        description: Commit público que se comparó al pulsar
+        required: true
+        type: string
+      digest:
+        description: SHA256 del paquete público
+        required: true
+        type: string
+      snapshot_gzip:
+        description: Sólo filas públicas elegibles comprimidas
+        required: true
+        type: string
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  group: taste-cali-editorial-preparation
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Comprobar y preparar sólo un PR borrador
+        run: node scripts/preparation/run.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Resultado de la preparación
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: preparation-result
+          path: preparation-result.json
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Paquete para revisión local
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: taste-cali-review
+          path: preparation-review/
+          if-no-files-found: ignore
+          retention-days: 7

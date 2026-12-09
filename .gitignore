@@ -1,2 +1,6 @@
 node_modules/
 seo-build-report.json
+
+# Preparation outputs never belong to the published repository
+preparation-result.json
+preparation-review/

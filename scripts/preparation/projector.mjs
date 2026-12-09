@@ -1,0 +1,65 @@
+import {findDestination} from './destination-matcher.mjs';
+export function projectSnapshot(source,base,destinations,technical=[]) {
+ if(source?.spreadsheetId!=='1DIkgE3TcIn8df2TVYBbGU433p2RbXkAmmsB5b88kIdE'||source.completeRead!==true||!Array.isArray(source.records))throw Error('Lectura incompleta o fuente incorrecta');
+ for(const r of source.records)if(r['Decisión de Yvonne']==='Aprobada'&&!['Confirmada','Por confirmar','Cancelada','Finalizada','Reprogramada'].includes(r['Estado de la actividad']))throw Error('Estado no válido en una actividad aprobada: '+r['Taste Cali ID']);
+ const old=new Map(base.events.map(e=>[e.id,e]));
+const hold=new Set(['tc-0ab24f5e-615c-413e-a1b2-17b130cd432f','tc-66cedcab-fc85-43b6-a5bb-13650b68f5f5','tc-71cc08e3-b4ee-4a1e-88f9-569baf23b112','tc-5e6a49d8-89ba-4d41-b759-1cc10183200a','tc-612085d3-58d3-49f0-b7d3-dfd2cfea5992']);
+const text=(r,h)=>String(r[h]??'').trim();
+function date(v){const m=String(v??'').match(/^(\d{1,2})[/.](\d{1,2})[/.](2026)$/);return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):null;}
+const time=v=>/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(v)?v:null;
+function price(v,weekly){const s=String(v||'').trim();if(/^free$/i.test(s))return 'Free';return /^\d{1,3}(?:[.,]\d{3})*$/.test(s)?'COP '+Number(s.replace(/[.,]/g,'')).toLocaleString('en-US')+(weekly?' / single class':''):s||(weekly?'Single-class price to be confirmed':'Price to be confirmed');}
+const categoryKeys=new Map([['Classes & workshops','classes'],['Dancing & parties','dancing'],['Salsa dancing','dancing'],['Music & shows','music'],['Live music & shows','music'],['Beyond salsa','beyond'],['Salsa Culture','culture']]);
+const events=[],ids=new Set(),audit={readAt:source.readAt,added:[],changed:[],removed:[],retained:[],excluded:[],unclassified:[],pendingLocations:[],scheduleConflicts:[]};
+for(const row of source.records){
+ const weekly=row.sheet==='Salsa Classes Schedule',id=text(row,'Taste Cali ID'),decision=text(row,'Decisión de Yvonne'),status=text(row,'Estado de la actividad');
+ if(decision!=='Aprobada'||(!weekly&&status!=='Confirmada')||(weekly&&!['Confirmada','Por confirmar'].includes(status)))continue;
+ if(!/^tc-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id))throw Error('Falta un ID válido en '+row.sheet+', fila '+row.row+'.');
+ if(ids.has(id))throw Error('El ID '+id+' se repite. Revisa '+row.sheet+', fila '+row.row+'.');
+ ids.add(id);
+ if(hold.has(id)){audit.retained.push({id,title:row['Event Title'],date:date(row.Date),reason:'TC-C31 explicit editorial hold'});continue;}
+ const previous=old.get(id);
+ const category=weekly?'Classes & workshops':text(row,'Type of Event');
+ const e={id,status:status==='Confirmada'?'confirmed':'proposed',approvedForPublication:true,title:text(row,weekly?'Class / style':'Event Title'),venue:text(row,weekly?'School':'Venue'),address:text(row,'Address'),officialUrl:text(row,'Official Link')||null,date:weekly?null:date(row.Date),kind:weekly||categoryKeys.get(category)==='classes'?'class':categoryKeys.get(category)==='dancing'?'party':categoryKeys.get(category)==='music'?'music':'other',category,summary:text(row,weekly?'Level':'Description'),startTime:weekly?null:time(text(row,'Start time · Cali')),endTime:weekly?null:time(text(row,'End time · Cali')),timeLabel:weekly?text(row,'Time · Cali'):text(row,'Schedule notes · Cali'),price:price(row[weekly?'Drop-in price (COP)':'Price from (COP)'],weekly),priceDetails:text(row,weekly?'Other price details':'Price / entry details'),specialRemarks:text(row,'Special remarks'),checkedAt:date(row['Última verificación']),primaryCategory:categoryKeys.get(category)||null,officialFeriaEvent:!weekly&&text(row,'Official Feria event').toUpperCase()==='TRUE',pickOfTheDay:!weekly&&text(row,'Pick of the day').toUpperCase()==='TRUE'};
+ if(weekly){
+  Object.assign(e,{weekly:true,weekday:text(row,'Day'),school:text(row,'School'),level:text(row,'Level'),schoolSourceUrl:e.officialUrl||'',bookingUrl:''});
+  const times=e.timeLabel.match(/(\d{2}:\d{2})\s*[–—-]\s*(\d{2}:\d{2})/);
+  e.startTime=times?.[1]||time(e.timeLabel.match(/^\d{2}:\d{2}/)?.[0]);e.endTime=times?.[2]||null;
+  const closure=e.specialRemarks.match(/(?:through|ending)\s+(\d{1,2})\s+Dec/i);
+  e.regularEndDate='2026-12-'+(closure?.[1]||'19').padStart(2,'0');
+  if(/December dates:/i.test(e.specialRemarks)){
+   const parts=e.specialRemarks.match(/December dates:\s*([\d ,&]+)(?:\s*\(([^)]+)\))?/i);
+   e.classDates=(parts?.[1].match(/\d+/g)||[]).map(day=>'2026-12-'+day.padStart(2,'0'));
+   if(parts?.[2]&&parts[2].replace(/\s/g,'').replace('-','–')!==e.timeLabel.replace(/\s/g,'')){
+    audit.scheduleConflicts.push({id,sourceTime:e.timeLabel,remarks:parts[2],dates:e.classDates});
+    e.startTime=null;e.endTime=null;e.timeLabel='Time to be confirmed';
+   }
+   e.regularEndDate=e.classDates.at(-1);
+  }
+ }else{
+  if(!e.date||!/^2026-(?:11-30|12-(?:0[1-9]|[12]\d|3[01]))$/.test(e.date))throw Error('La actividad requiere una fecha válida de la edición: '+id);
+  Object.assign(e,{eventSourceUrl:e.officialUrl||'',bookingUrl:text(row,'Ticket / booking link'),feriaProgramme:['Official','Aliado'].includes(text(row,'Feria Events'))?text(row,'Feria Events'):''});
+  if(!category)audit.unclassified.push({id,title:e.title,date:e.date});
+  const cutoff=e.priceDetails.match(/\bfree\s+(?:entry\s+)?(?:before|until|after|\d{1,2}:\d{2})[^.;\n]*/i);
+  if(cutoff&&e.price!=='Free')e.price+=' · '+cutoff[0];
+ }
+ e.endDate=e.startTime&&e.endTime&&e.endTime<e.startTime&&e.date?new Date(Date.parse(e.date+'T12:00Z')+86400000).toISOString().slice(0,10):e.date;
+ // Technical location evidence is reusable only for the same physical address.
+ if(previous&&previous.venue.trim()===e.venue&&previous.address.trim()===e.address){
+  for(const k of ['uberDestinationKey','uberLocationVerified','locationVerified','locationCheckedAt','mapsAddress','placeId','mapsSearchUrl'])if(previous[k]!==undefined)e[k]=previous[k];
+ }
+ const knownTechnical=technical.find(t=>t.venue===e.venue);
+ if(!e.address&&knownTechnical?.mapsAddress)e.address=knownTechnical.mapsAddress;
+ const destination=findDestination(e,destinations);
+ if(destination){Object.assign(e,{uberLocationVerified:true,uberDestinationKey:destination.key,locationVerified:destination.mapsVerified!==false,locationCheckedAt:destination.checkedAt,...(/^ChIJ/.test(destination.drop.id)?{placeId:destination.drop.id}:{})});}
+ else if(!e.locationVerified){
+  e.locationVerified=false;e.uberLocationVerified=false;
+  if(!/confirm|other locations|various|^comunas/i.test(e.venue+' '+e.address))audit.pendingLocations.push({id,title:e.title,venue:e.venue,address:e.address,sourceMap:text(row,'Google Maps link')});
+ }
+ events.push(e);
+ if(!previous)audit.added.push({id,title:e.title,date:e.date,weekly});
+ else{const fields=[...new Set([...Object.keys(previous),...Object.keys(e)])].filter(k=>JSON.stringify(previous[k])!==JSON.stringify(e[k]));if(fields.length)audit.changed.push({id,title:e.title,date:e.date,fields});}
+}
+audit.removed=base.events.filter(e=>!events.some(n=>n.id===e.id)).map(e=>({id:e.id,title:e.title}));
+
+ return {data:{...base,updatedAt:source.readAt,events},audit};
+}

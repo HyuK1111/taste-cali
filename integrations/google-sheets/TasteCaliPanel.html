@@ -1,0 +1,34 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Taste Cali · Preparar actualización</title><style>
+:root{color-scheme:dark;--bg:#171218;--card:#252126;--text:#FFF8F0;--muted:#C7BEC9;--pink:#FF2E88;--cyan:#00CCFF;--lime:#CEFF00;--orange:#FF4500}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,sans-serif;padding:22px 18px;min-height:100vh}.brand{font-weight:900;font-size:20px;letter-spacing:-.6px;color:var(--pink);margin-bottom:26px}.brand small{font-size:10px;letter-spacing:1px;display:block;color:var(--muted);font-weight:600;margin-top:2px}.pill{display:inline-block;color:var(--cyan);font-size:10px;font-weight:800;letter-spacing:.6px;border:1px solid var(--cyan);border-radius:5px;padding:3px 6px}h1{font-size:25px;line-height:1.12;letter-spacing:-.8px;margin:14px 0 12px}p{margin:0 0 16px}.muted{color:var(--muted)}.primary{background:var(--pink);color:var(--bg);border:0;border-radius:9px;width:100%;font-weight:800;font:inherit;font-weight:800;min-height:48px;padding:12px;cursor:pointer}.primary:disabled{opacity:.6;cursor:wait}.primary:hover{outline:2px solid var(--text);outline-offset:2px}.caption{font-size:12px;line-height:1.5;margin:10px 0 23px;color:var(--muted)}.summary{background:var(--card);border-radius:10px;padding:14px;margin-top:18px;border-left:3px solid var(--lime)}.summary.error{border-color:var(--orange)}.summary h2{font-size:17px;line-height:1.2;margin:0 0 10px}.counts{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:14px 0}.count{padding:10px 3px;background:var(--bg);border-radius:7px;text-align:center}.count strong{display:block;font-size:24px;color:var(--lime);line-height:1.15}.count small{font-size:11px;color:var(--muted)}.link{display:block;color:var(--cyan);font-weight:700;margin-top:15px;text-underline-offset:4px}.status-note{font-size:12px;color:var(--muted);word-break:break-word}.steps{list-style:none;padding:0;margin:22px 0}.steps li{display:flex;gap:10px;margin:13px 0;color:var(--muted);font-size:12px}.steps span{color:var(--lime)}.steps b{font-weight:600;color:var(--text)}.fine{font-size:11px;color:var(--muted);border-top:1px solid var(--muted);padding-top:13px;margin-top:25px}.spinner{display:inline-block;border:2px solid var(--bg);border-right-color:var(--cyan);width:12px;height:12px;border-radius:50%;animation:spin .6s linear infinite;margin-right:7px}@keyframes spin{to{transform:rotate(360deg)}}details{margin-top:16px;font-size:12px}summary{cursor:pointer;color:var(--text);font-weight:700}ul{padding-left:18px}.warning-list li{margin:10px 0}.warning-list small{display:block;color:var(--muted)}[hidden]{display:none!important}@media(prefers-reduced-motion:reduce){.spinner{animation:none}}
+</style></head><body><div class="brand">TASTE CALI<small>HERRAMIENTAS DE CURADURÍA</small></div><span class="pill" id="demo-label">PREPARAR PARA REVISIÓN</span><h1>¿Terminaste<br>de editar?</h1><p class="muted">Prepara tus cambios para que José revise la nueva agenda.</p><button id="prepare" class="primary">Preparar actualización</button><p class="caption">No publica nada. José conserva la revisión y el merge final.</p><div role="status" aria-live="polite" aria-atomic="true" id="result" hidden></div><ol class="steps"><li><span>01</span><div><b>Revisar la planilla</b><br>Lee las dos pestañas y sus campos públicos.</div></li><li><span>02</span><div><b>Comprobar los cambios</b><br>Aprobaciones, IDs, fechas y acciones.</div></li><li><span>03</span><div><b>Preparar la revisión</b><br>Resumen de novedades y versión EN/ES.</div></li></ol><p class="fine">Se prepara un borrador. La agenda pública sólo cambia después de la aprobación y el merge de José.</p><script>
+const button=document.getElementById('prepare'),box=document.getElementById('result');
+const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let polling=null,requestId=null,attempts=0;
+function call(name,args,done){google.script.run.withSuccessHandler(done).withFailureHandler(e=>display({status:'blocked',message:e.message}))[name](...args);}
+function display(result){
+ box.hidden=false;box.className='summary'+(result.status==='blocked'?' error':'');
+ button.disabled=false;button.textContent='Volver a comprobar';
+ if(result.status==='pending'){
+  requestId=result.requestId||requestId;
+  box.innerHTML='<h2>Preparando la revisión</h2><p class="status-note">'+escapeHtml(result.message)+'</p><p class="status-note">La agenda pública no cambia.</p>';
+  if(result.runUrl)box.innerHTML+='<a class="link" target="_blank" rel="noopener" href="'+escapeHtml(result.runUrl)+'">Ver progreso ↗</a>';
+  if(requestId&&attempts++<72)polling=setTimeout(()=>call('checkTasteCaliUpdate',[requestId],display),10000);
+  return;
+ }
+ clearTimeout(polling);
+ if(result.status==='unchanged')box.innerHTML='<h2>Todo está al día</h2><p class="status-note">No hay cambios de contenido. No se crea otro PR.</p>';
+ else if(result.status==='blocked')box.innerHTML='<h2>Preparación por revisar</h2><p class="status-note">'+escapeHtml(result.message)+'</p><p class="status-note">La agenda no se ha publicado. Revisa el motivo antes de volver a preparar.</p>';
+ else if(result.status==='prepared'){
+  box.innerHTML='<h2>'+(result.reused?'Ya estaba preparada':'Preparada para revisión')+'</h2><p class="status-note">'+escapeHtml(result.message)+'</p><div class="counts">'+[['added','Nuevas'],['changed','Con cambios'],['removed','Retiradas']].map(([k,label])=>'<div class="count"><strong>'+Number(result.counts?.[k]||0)+'</strong><small>'+label+'</small></div>').join('')+'</div><p class="status-note">El PR permanece en borrador. José revisa y hace el merge.</p>';
+  if(result.prUrl)box.innerHTML+='<a class="link" target="_blank" rel="noopener" href="'+escapeHtml(result.prUrl)+'">Ver borrador de actualización ↗</a>';
+  if(result.runUrl)box.innerHTML+='<a class="link" target="_blank" rel="noopener" href="'+escapeHtml(result.runUrl)+'">Ver comprobaciones y paquete local ↗</a>';
+  const w=result.warnings;
+  if(w&&Object.values(w).some(Number))box.innerHTML+='<details><summary>Datos por confirmar</summary><p class="status-note">Horarios: '+Number(w.scheduleConflicts||0)+' · Categorías: '+Number(w.unclassified||0)+' · Ubicaciones: '+Number(w.locations||0)+'. Se conservan las reglas de datos pendientes; no se inventa información.</p></details>';
+ }else box.innerHTML='<h2>Resultado sin confirmar</h2><p class="status-note">No se pudo comprobar la preparación. La agenda pública no cambia.</p>';
+}
+button.addEventListener('click',()=>{
+ clearTimeout(polling);attempts=0;
+ button.disabled=true;button.innerHTML='<span class="spinner" aria-hidden="true"></span>Comprobando…';box.hidden=true;
+ call('prepareTasteCaliUpdate',[],display);
+});
+</script></body></html>
