@@ -1,6 +1,10 @@
 (function () {
   "use strict";
   const TIME_ZONE = "America/Bogota";
+  const languageApi = typeof module === "object" && module.exports && typeof require === "function"
+    ? require("./agenda-language.js") : globalThis.TasteCaliLanguage;
+  let language = "en";
+  const translate = (value, locale = language) => languageApi?.translate(value, locale) ?? value;
   // School closure confirmed by José for these two dates only.
   const SCHOOL_CLOSED_DATES = new Set(["2026-12-07", "2026-12-08"]);
   function closedClassDate(event,date=event?.date) {
@@ -13,7 +17,10 @@
   const CLASS_LEVELS=['Absolute beginner','Basic','Intermediate','Advanced'];
   const CLASS_FILTERS={school:['School','All schools'],level:['Level','All levels'],style:['Salsa style','All salsa styles']};
   const filters={view:'events',mode:'all',date:'',category:'all',school:'all',level:'all',style:'all'};
-  const dayFormatter = new Intl.DateTimeFormat("en",{weekday:"short",timeZone:TIME_ZONE});
+  const dayFormatters = {
+    en: new Intl.DateTimeFormat("en",{weekday:"short",timeZone:TIME_ZONE}),
+    es: new Intl.DateTimeFormat("es-CO",{weekday:"short",timeZone:TIME_ZONE}),
+  };
   const dateFormatter = new Intl.DateTimeFormat("en",{day:"numeric",month:"short",year:"numeric",timeZone:TIME_ZONE});
   function validDate(value) {
     if (typeof value!=="string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -1370,18 +1377,20 @@ function findDestination(event, records) {
     return calendarDraft(event,selection).reason??null;
   }
   function calendarLink(event,selection={}) {
-    return calendarDraftLink(calendarDraft(event,selection));
+    return calendarDraftLink(calendarDraft(event,selection), selection.language || "en");
   }
-  function calendarDraftLink({occurrence:event,dates,note,reason}) {
+  function calendarDraftLink({occurrence:event,dates,note,reason}, locale) {
     if(reason)return null;
     const locationConfirmed=event.locationVerified===true&&validDate(event.locationCheckedAt)&&event.venue&&event.address;
     const booking=httpsUrl(event.bookingUrl);
-    const description=[note,event.summary,!locationConfirmed&&'Venue: '+(event.venue||'To be confirmed')+' · Location to be confirmed',event.price&&"Price: "+event.price,event.priceDetails,event.specialRemarks,
-      booking&&"Booking: "+booking,"Times are local to Cali, Colombia.",
-      "Check Taste Cali for changes before you go. A saved Calendar event does not update automatically."]
+    const localize = value => translate(value, locale);
+    const description=[localize(note),localize(event.summary),!locationConfirmed&&localize("Venue")+": "+localize(event.venue||'To be confirmed')+" · "+localize("Location to be confirmed"),
+      event.price&&localize("Price")+": "+localize(event.price),localize(event.priceDetails),localize(event.specialRemarks),
+      booking&&localize("Booking")+": "+booking,localize("Times are local to Cali, Colombia."),
+      localize("Check Taste Cali for changes before you go. A saved Calendar event does not update automatically.")]
       .filter(Boolean).join("\n\n");
     const url=new URL("https://calendar.google.com/calendar/r/eventedit");
-    url.search=new URLSearchParams({action:"TEMPLATE",text:event.title,dates,stz:TIME_ZONE,etz:TIME_ZONE,
+    url.search=new URLSearchParams({action:"TEMPLATE",text:localize(event.title),dates,stz:TIME_ZONE,etz:TIME_ZONE,
       location:locationConfirmed?[event.venue,event.address].join(", "):'',details:description}).toString();
     return url.href;
   }
@@ -1408,7 +1417,7 @@ function findDestination(event, records) {
     fact.append(mark,tag("span","",text));
     return fact;
   }
-  function scheduleNote(label,event) {
+  function scheduleNote(label,event,localize = value => value) {
     return (label||"").split(/\s*·\s*|\n/).map(line=>line.trim()).filter(line=>{
       if(!line||/^(?:time\s+)?(?:to (?:be )?confirm(?:ed)?|tbc)[:.]?$/i.test(line))return false;
       if(/^(?:end|closing) time (?:to (?:be )?)?confirm(?:ed)?[.]?$/i.test(line))return false;
@@ -1420,7 +1429,7 @@ function findDestination(event, records) {
         return String(h).padStart(2,"0")+":"+minute;
       };
       return normalize(times[1])!==event.startTime||(times[2]&&normalize(times[2])!==event.endTime);
-    }).join(" · ");
+    }).map(localize).join(" · ");
   }
   function pricePresentation(event) {
     const raw=String(event.price||'').trim();
@@ -1454,6 +1463,8 @@ function findDestination(event, records) {
     return {summary,details};
   }
   function eventCard(event,selection={}) {
+    const locale = selection.language || "en";
+    const localize = value => translate(value, locale);
     const item=tag("li","event");
     item.dataset.kind=KINDS.has(event.kind)?event.kind:"other";
     item.dataset.category=String(event.category||"").trim().toLowerCase();
@@ -1463,12 +1474,12 @@ function findDestination(event, records) {
     item.id=event.weekly&&validDate(event.date)?event.id+'-'+event.date:event.id;
     const date=tag(validDate(event.date)?"time":"div","event-date");
     const hasDate=validDate(event.date);
-    const weekday=hasDate?dayFormatter.format(caliInstant(event.date,"12:00")):"";
+    const weekday=hasDate?dayFormatters[locale].format(caliInstant(event.date,"12:00")):"";
     if(hasDate) {
       date.dateTime=event.date;
-      date.append(tag("span","",weekday),tag("strong","",String(Number(event.date.slice(-2)))),tag("span","",event.date.slice(5,7)==="11"?"Nov":"Dec"));
+      date.append(tag("span","",weekday),tag("strong","",String(Number(event.date.slice(-2)))),tag("span","",localize(event.date.slice(5,7)==="11"?"Nov":"Dec")));
     } else {
-      date.append(tag("span","",event.weekly?"Every":"Date"),tag("strong","",event.weekly?event.weekday.slice(0,3):"TBC"));
+      date.append(tag("span","",localize(event.weekly?"Every":"Date")),tag("strong","",event.weekly?event.weekday.slice(0,3):localize("TBC")));
     }
 
     const panel=tag("div","event-content"),copy=tag("div","event-copy");
@@ -1477,19 +1488,20 @@ function findDestination(event, records) {
     const sourceTime=event.timeLabel||"Time to be confirmed";
     const extraDays=hasDate&&validDate(event.endDate)
       ?(Date.parse(event.endDate)-Date.parse(event.date))/86_400_000:0;
-    const durationNote=extraDays>0?" (+"+extraDays+(extraDays===1?" day)":" days)"):"";
+    const durationNote=extraDays>0?" (+"+extraDays+" "+localize(extraDays===1?"day":"days")+")":"";
     const shortTime=hasTimeRange
-      ?event.startTime+"–"+event.endTime+durationNote+(event.weekly?" usual":"")
+      ?event.startTime+"–"+event.endTime+durationNote+(event.weekly?" "+localize("usual"):"")
       :event.weekly
-        ?sourceTime.split("\n",1)[0]
+        ?localize(sourceTime.split("\n",1)[0])
         :event.startTime
-          ?event.startTime+" · End time to be confirmed"
-          :event.endTime?"Start time to be confirmed":"Time to be confirmed";
+          ?event.startTime+" · "+localize("End time to be confirmed")
+          :localize(event.endTime?"Start time to be confirmed":"Time to be confirmed");
     meta.append(eventFact(shortTime,"clock"));
-    const split=event.title.lastIndexOf(" ");
-    const title=tag("h4","event-title",event.title.slice(0,split+1));
-    const tail=tag("span","event-title-tail",event.title.slice(split+1)+" ");
-    const categoryLabel=tag("span","event-kind",CATEGORY_LABELS.get(event.primaryCategory)||event.category);
+    const eventTitle=localize(event.title);
+    const split=eventTitle.lastIndexOf(" ");
+    const title=tag("h4","event-title",eventTitle.slice(0,split+1));
+    const tail=tag("span","event-title-tail",eventTitle.slice(split+1)+" ");
+    const categoryLabel=tag("span","event-kind",localize(CATEGORY_LABELS.get(event.primaryCategory)||event.category));
     tail.append(categoryLabel);
     let feria;
     if(event.officialFeriaEvent===true) {
@@ -1505,18 +1517,18 @@ function findDestination(event, records) {
     }
     title.append(tail);
     if(event.status!=="confirmed"&&!(event.weekly&&event.status==="proposed")) {
-      meta.append(tag("span","event-status",STATUSES.get(event.status)));
+      meta.append(tag("span","event-status",localize(STATUSES.get(event.status))));
     }
-    const venue=event.venue||"Venue to be confirmed";
+    const venue=localize(event.venue||"Venue to be confirmed");
     const pricing=pricePresentation(event);
-    const price=pricing.summary;
+    const price=localize(pricing.summary);
     const facts=tag("div","event-meta event-facts");
     facts.append(eventFact(venue,"pin"),eventFact(price.replace(/^\$\s*/,""),"cost","event-price"));
     copy.append(title,meta,facts);
     if(event.pickOfTheDay===true) {
       item.classList.add("top-pick-ticket");
       const ribbon=tag("div","ticket-ribbon");
-      const label=tag("strong","","Top Pick");
+      const label=tag("strong","",localize("Top Pick"));
       const star=tag("span","","✦");
       star.setAttribute("aria-hidden","true");
       label.prepend(star," ");
@@ -1527,44 +1539,46 @@ function findDestination(event, records) {
     panel.append(copy);
     if(feria&&event.pickOfTheDay!==true)panel.append(feria);
     if(event.status==="cancelled" || event.status==="rescheduled") {
-      panel.append(tag("p","change-notice",event.status==="cancelled"?"This activity has been cancelled.":(event.changeNote||"This activity has been rescheduled. Check the new details before making plans.")));
+      panel.append(tag("p","change-notice",localize(event.status==="cancelled"?"This activity has been cancelled.":(event.changeNote||"This activity has been rescheduled. Check the new details before making plans."))));
     }
 
     const directions=directionsLink(event);
     const search=["cancelled","completed","rescheduled"].includes(event.status)?null:httpsUrl(event.mapsSearchUrl);
     const details=tag("details","event-details");
     const summary=tag("summary","event-control");
-    summary.setAttribute("aria-label","View details");
-    summary.append(tag("span","event-control-label","Details"));
+    summary.setAttribute("aria-label",localize("View details"));
+    summary.append(tag("span","event-control-label",localize("Details")));
     details.append(summary);
     const body=tag("div","detail-body");
     const address=(event.mapsAddress||event.address||"").trim();
-    const description=event.weekly?null:event.summary;
-    const additional=event.weekly?[event.level||event.summary,scheduleNote(event.timeLabel,event)].filter(Boolean).join(" · "):scheduleNote(event.timeLabel,event);
+    const description=event.weekly?null:localize(event.summary);
+    const schedule=scheduleNote(event.timeLabel,event,localize);
+    const additional=event.weekly?[localize(event.level||event.summary),schedule].filter(Boolean).join(" · "):schedule;
     const source=httpsUrl(event.eventSourceUrl)||httpsUrl(event.schoolSourceUrl),organiser=httpsUrl(event.organiserUrl);
     const booking=["cancelled","completed"].includes(event.status)?null:httpsUrl(event.bookingUrl);
     // A fresh empty source cell is authoritative and must not revive an old URL.
     const official=Object.prototype.hasOwnProperty.call(event,'officialUrl')
       ?httpsUrl(event.officialUrl):(source===booking?organiser:null)||source||organiser;
-    const venueAddress=address&&(event.venue&&!address.toLowerCase().includes(event.venue.toLowerCase())?event.venue+" · "+address:address);
+    const venueAddress=address&&(event.venue&&!address.toLowerCase().includes(event.venue.toLowerCase())?venue+" · "+localize(address):localize(address));
     const sections=new Set();
-    for(const content of [description,venueAddress,additional,...pricing.details]) {
+    for(const content of [description,venueAddress,additional,...pricing.details.map(localize)]) {
       if(content&&!sections.has(content)) {
         body.append(tag("p","event-detail",content));
         sections.add(content);
       }
     }
-    if(official)body.append(action("Official link",official));
-    if(booking&&booking!==official)body.append(action("Booking link",booking));
-    if(event.specialRemarks&&!sections.has(event.specialRemarks))body.append(tag("p","event-detail",event.specialRemarks));
-    const copyLink=tag("button","copy-event-link","Copy event link");
+    if(official)body.append(action(localize("Official link"),official));
+    if(booking&&booking!==official)body.append(action(localize("Booking link"),booking));
+    const remarks=localize(event.specialRemarks);
+    if(remarks&&!sections.has(remarks))body.append(tag("p","event-detail",remarks));
+    const copyLink=tag("button","copy-event-link",localize("Copy event link"));
     copyLink.type="button";
     copyLink.addEventListener("click",async()=>{
       try{
         await navigator.clipboard.writeText("https://tastecali.com/#"+encodeURIComponent(item.id));
-        copyLink.textContent="Link copied";
+        copyLink.textContent=localize("Link copied");
       }catch{
-        const link=action("Open event link","https://tastecali.com/#"+encodeURIComponent(item.id),"event-copy-fallback");
+        const link=action(localize("Open event link"),"https://tastecali.com/#"+encodeURIComponent(item.id),"event-copy-fallback");
         copyLink.replaceWith(link);
       }
     });
@@ -1577,13 +1591,13 @@ function findDestination(event, records) {
     const controls=[
       {service:"calendar",label:"Add Calendar",accessible:"Add Calendar in Google Calendar",url:calendar},
       {service:"maps",label:"Open Maps",accessible:directions?"Open Maps for directions":search?"Open Maps to search for the venue":"Open Maps",url:directions||search},
-      {service:"uber",label:"Order Uber",accessible:uber?"Order Uber to "+event.venue:"Order Uber — destination to be confirmed",url:uber},
+      {service:"uber",label:"Order Uber",accessible:uber?localize("Order Uber to")+" "+venue:localize("Order Uber — destination to be confirmed"),url:uber},
     ];
     for(const {service,label,accessible,url} of controls) {
       if(!url && service!=="calendar")continue;
       const control=url?action("",url,"event-control"):tag("button","event-control");
       control.dataset.service=service;
-      control.setAttribute("aria-label",accessible);
+      control.setAttribute("aria-label",localize(accessible));
       const icon=service==="uber"?tag("span","service-mark service-uber"):tag("img","service-mark");
       if(service==="uber") {
         icon.setAttribute("aria-hidden","true");
@@ -1594,8 +1608,9 @@ function findDestination(event, records) {
       }
       const labelText=tag("span","event-control-label");
       const words=tag("span","service-text");
-      const [verb,name]=label.split(" ");
-      words.append(tag("span","service-verb",verb)," ",tag("span","service-name",name));
+      const controlLabel=localize(label);
+      const splitAt=controlLabel.lastIndexOf(" ");
+      words.append(tag("span","service-verb",controlLabel.slice(0,splitAt))," ",tag("span","service-name",controlLabel.slice(splitAt+1)));
       labelText.append(icon,words);
       control.append(labelText);
       if(!url) {
@@ -1616,7 +1631,7 @@ function findDestination(event, records) {
     const choices=[['all',filters.category==='all'?'Activities':'All activities'],...CATEGORIES];
     if(!choices.some(([value])=>value===filters.category))filters.category='all';
     category.replaceChildren(...choices.map(([value,label])=>{
-      const option=tag('option','',label);
+      const option=tag('option','',translate(label));
       option.value=value;
       return option;
     }));
@@ -1631,7 +1646,7 @@ function findDestination(event, records) {
       if(!values.includes(filters[key]))filters[key]='all';
       const options=[['all',filters[key]==='all'?label:allLabel],...values.map(value=>[value,value])];
       select.replaceChildren(...options.map(([value,text])=>{
-        const option=tag('option','',text);
+        const option=tag('option','',translate(text));
         option.value=value;
         return option;
       }));
@@ -1643,13 +1658,15 @@ function findDestination(event, records) {
     const list=document.getElementById("agenda-events"),empty=document.getElementById("agenda-empty");
     const results=document.getElementById('agenda-results');
     document.querySelector('.agenda-meta').append(results);
+    const openCards = new Set([...list.querySelectorAll('.event-details[open]')].map(detail => detail.closest('.event').id));
+    const linkedCard = list.querySelector('.event-linked')?.id;
     list.replaceChildren();empty.hidden=events.length>0;
     const total=activities.length;
     const resultName=classesView?(events.length===1?'class':'classes'):(events.length===1?'Event':'Events');
-    results.textContent=events.length+' '+resultName+(classesView&&active?' matching your filters':'');
+    results.textContent=events.length+' '+translate(resultName)+(classesView&&active?' '+translate('matching your filters'):'');
     const noMatches=classesView?(classes.length?'No classes match your filters':'Weekly salsa schedule is coming'):filters.mode==='day'&&filters.category==='all'?'No activities today':'No activities match your filters';
-    empty.querySelector('h3').textContent=total?noMatches:'December picks are coming';
-    empty.querySelector('p').textContent=classesView?(classes.length?'Try another class filter or clear the date filter.':'Check back for the weekly salsa schedule.'):total?'Choose another activity type or clear the date filter.':'Check this page for the first Taste Cali picks.';
+    empty.querySelector('h3').textContent=translate(total?noMatches:'December picks are coming');
+    empty.querySelector('p').textContent=translate(classesView?(classes.length?'Try another class filter or clear the date filter.':'Check back for the weekly salsa schedule.'):total?'Choose another activity type or clear the date filter.':'Check this page for the first Taste Cali picks.');
     const alerts=events.filter(e=>e.status==="cancelled" || e.status==="rescheduled");
     const groups=alerts.length?[["updates","Changes & cancellations",alerts]]:[];
     const scheduled=events.filter(event=>!alerts.includes(event));
@@ -1663,9 +1680,14 @@ function findDestination(event, records) {
     }
     for(const[key,label,entries]of groups) {
       if(!entries.length && key!=="before")continue;
-      const section=tag("section","period"),heading=tag("h3","period-title",label);
+      const section=tag("section","period"),heading=tag("h3","period-title",translate(label));
       heading.id="period-"+key;section.setAttribute("aria-labelledby",heading.id);
-      const cards=tag("ul","period-list");cards.append(...entries.map(event=>eventCard(event,filters)));
+      const cards=tag("ul","period-list");cards.append(...entries.map(event=>{
+        const card=eventCard(event,{...filters,language});
+        if(openCards.has(card.id))card.querySelector('.event-details').open=true;
+        if(linkedCard===card.id)card.classList.add('event-linked');
+        return card;
+      }));
       if(key==="before") {
         const headingRow=tag("div","period-heading-row");
         headingRow.append(heading,results);
@@ -1699,17 +1721,16 @@ function findDestination(event, records) {
     updateHeaderHeight();
     const todayButton=form.querySelector('[data-date-mode="day"]');
     const weekPicker=document.getElementById('week-filter');
-    const weekFormat=new Intl.DateTimeFormat("en",{month:"short",day:"numeric",timeZone:TIME_ZONE});
     function setWeekOptions(year) {
       const selected=weekPicker.value;
-      const allWeeks=tag('option','','All weeks');allWeeks.value='';
+      const weekFormat=new Intl.DateTimeFormat(language==="es"?"es-CO":"en",{month:"short",day:"numeric",timeZone:TIME_ZONE});
+      const allWeeks=tag('option','',translate('All weeks'));allWeeks.value='';
       weekPicker.replaceChildren(allWeeks);
       for(let monday=weekRange(year+'-12-01').start;monday<=year+'-12-31';) {
         const sunday=weekRange(monday).end;
-        const startText=weekFormat.format(caliInstant(monday,"12:00"));
-        const endText=monday.slice(0,7)===sunday.slice(0,7)
-          ?String(Number(sunday.slice(-2)))
-          :weekFormat.format(caliInstant(sunday,"12:00"));
+        const sameMonth=monday.slice(0,7)===sunday.slice(0,7);
+        const startText=sameMonth&&language==="es"?String(Number(monday.slice(-2))):weekFormat.format(caliInstant(monday,"12:00"));
+        const endText=sameMonth&&language==="en"?String(Number(sunday.slice(-2))):weekFormat.format(caliInstant(sunday,"12:00"));
         const option=tag('option','',startText+'–'+endText);
         option.value=monday;
         weekPicker.append(option);
@@ -1738,6 +1759,11 @@ function findDestination(event, records) {
     explore.type='button';
     linkMessage.append(linkText,explore);
     form.before(linkMessage);
+    let linkStatus="";
+    function setLinkStatus(status) {
+      linkStatus=status;
+      linkText.textContent=translate(status);
+    }
     function clearEventLink() {
       history.replaceState(null,'',location.pathname+location.search);
       linkMessage.hidden=true;
@@ -1760,7 +1786,7 @@ function findDestination(event, records) {
       const target=rows.find(e=>(e.weekly&&validDate(e.date)?e.id+'-'+e.date:e.id)===id);
       linkMessage.hidden=false;
       if(!target){
-        linkText.textContent='This activity is no longer available. Explore the current agenda.';
+        setLinkStatus('This activity is no longer available. Explore the current agenda.');
         form.scrollIntoView({block:'start'});
         return;
       }
@@ -1769,7 +1795,7 @@ function findDestination(event, records) {
       filters.school=filters.level=filters.style='all';
       weekPicker.value='';
       commitFilters();
-      linkText.textContent='You opened a shared activity.';
+      setLinkStatus('You opened a shared activity.');
       const card=document.getElementById(id);
       if(!card)return;
       const details=card.querySelector('details');
@@ -1781,6 +1807,37 @@ function findDestination(event, records) {
       form.setAttribute('data-scroll-hidden','');
     }
     window.addEventListener('hashchange',followEventLink);
+    const languageButtons=[...document.querySelectorAll("[data-language-choice]")];
+    const localText = [...document.querySelectorAll('[data-language-text]')].map(node=>[node,node.textContent]);
+    const localLabels = [...document.querySelectorAll('[data-language-label]')].map(node=>[node,node.getAttribute("aria-label")]);
+    const agendaMessage = document.getElementById('agenda-sync-message');
+    const defaultTitle = document.title;
+    let syncStatus = agendaMessage.textContent;
+    function setSyncStatus(status) {
+      syncStatus=status;
+      agendaMessage.textContent=translate(status);
+    }
+    function applyLanguage(selected) {
+      language=selected==="es"?"es":"en";
+      document.documentElement.lang=language;
+      document.title=language==="es"?translate("Taste Cali · December 2026"):defaultTitle;
+      for(const button of languageButtons)button.setAttribute("aria-pressed",String(button.dataset.languageChoice===language));
+      for(const [node,english] of localText)node.textContent=translate(english);
+      for(const [node,english] of localLabels)node.setAttribute("aria-label",translate(english));
+      explore.textContent=translate("Explore the agenda");
+      setLinkStatus(linkStatus);
+      setSyncStatus(syncStatus);
+      setWeekOptions(initialAgenda?.year||2026);
+      commitFilters();
+    }
+    try {
+      language=localStorage.getItem("taste-cali-language")==="es"?"es":"en";
+    } catch { /* The selector also works when storage is disabled. */ }
+    for(const button of languageButtons)button.addEventListener("click",()=>{
+      if(button.dataset.languageChoice===language)return;
+      applyLanguage(button.dataset.languageChoice);
+      try { localStorage.setItem("taste-cali-language",language); } catch { /* Preference applies in this tab. */ }
+    });
     form.addEventListener('submit',event=>event.preventDefault());
     todayButton.addEventListener('click',()=>{
       weekPicker.value='';
@@ -1830,7 +1887,6 @@ function findDestination(event, records) {
       if(event.key==='Tab')form.removeAttribute('data-scroll-hidden');
     });
     async function loadAgenda() {
-      const message=document.getElementById('agenda-sync-message');
       try {
         const response=await fetch('./agenda-data.json',{cache:'no-store',credentials:'same-origin'});
         if(!response.ok)throw Error('Unavailable');
@@ -1840,17 +1896,16 @@ function findDestination(event, records) {
         globalThis.TASTE_CALI_CONTENT=content;
         setWeekOptions(content.year);
         commitFilters();
-        message.textContent='';
+        setSyncStatus('');
         followEventLink();
 
       } catch {
-        message.textContent=globalThis.TASTE_CALI_CONTENT.events.length?'':'The agenda is temporarily unavailable. Check back shortly.';
+        setSyncStatus(globalThis.TASTE_CALI_CONTENT.events.length?'':'The agenda is temporarily unavailable. Check back shortly.');
       }
     }
     if(initialAgenda) {
-      setWeekOptions(initialAgenda.year);
-      commitFilters();
-      document.getElementById('agenda-sync-message').textContent='';
+      applyLanguage(language);
+      setSyncStatus('');
       followEventLink();
     }
     loadAgenda();

@@ -73,6 +73,14 @@ const noscript=document.querySelector('noscript');
 noscript.innerHTML='<style>.agenda-filters,.copy-event-link,.agenda-updated{display:none!important}</style><p class="noscript">Browse events and salsa classes below. Enable JavaScript to filter the agenda and see updates while you browse.</p>';
 const script=document.querySelector('script[src*="agenda.js"]');
 script.src='./agenda.js?v=seo-'+hash(fs.readFileSync(path.join(root,'agenda.js'))).slice(0,12);
+// Version language and layout assets too, so returning visitors receive the approved UI.
+for(const [selector,attr,file] of [
+ ['script[src*="agenda-language.js"]','src','agenda-language.js'],
+ ['link[href*="brand-v03.css"]','href','brand-v03.css']
+]){
+ const asset=document.querySelector(selector);
+ if(asset)asset.setAttribute(attr,'./'+file+'?v='+hash(fs.readFileSync(path.join(root,file))).slice(0,12));
+}
 fs.writeFileSync(path.join(root,'index.html'),('<!doctype html>\n'+document.documentElement.outerHTML+'\n').replace(/[ \t]+$/gm,''));
 const xml=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 fs.writeFileSync(path.join(root,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+xml(canonical.href)+'</loc><lastmod>'+builtAt.toISOString().slice(0,10)+'</lastmod></url></urlset>\n');
