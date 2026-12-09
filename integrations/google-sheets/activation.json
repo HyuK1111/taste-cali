@@ -1,0 +1,38 @@
+{
+  "sourceSpreadsheet": "1DIkgE3TcIn8df2TVYBbGU433p2RbXkAmmsB5b88kIdE",
+  "boundProject": "1BCwdM2Di0mOVvMdDKcAreBplXKurkmQ9ngyRZ-FY5DmkfXimXCyaexIM",
+  "menu": "Taste Cali → Preparar actualización…",
+  "existingScriptPreserved": true,
+  "workflow": "taste-cali-prepare.yml",
+  "activationRequirements": [
+    "José merges the infrastructure PR; it changes no published agenda data",
+    "Google authorizes this bound script for the current spreadsheet and external requests",
+    "A separate fine-grained GitHub dispatch token, restricted to this repository and Actions write, is configured outside the grid and frontend",
+    "Repository permits GITHUB_TOKEN to open draft pull requests",
+    "Press the real button and verify the completed result/artifact and draft PR without merging it"
+  ],
+  "credentialProperty": "TC_GITHUB_DISPATCH_TOKEN",
+  "credentialWarning": "No credential is included here. Bound-project editors can access script properties. Any credential grant/storage requires the applicable explicit authorization. Prefer limiting the token to the campaign and revoke after use.",
+  "noTimers": true,
+  "noAgents": true,
+  "noAutoMerge": true,
+  "sourceColumnsAllowlisted": true,
+  "heldEventsExcludedBeforeTransmission": true,
+  "localSourceTest": {
+    "sourceRows": 194,
+    "changed": 20,
+    "added": 0,
+    "removed": 0,
+    "datedCards": 219,
+    "calendar": 219,
+    "maps": 200,
+    "uber": 202,
+    "published": false
+  },
+  "knownPending": [
+    "Live Google authorization and GitHub dispatch credential not yet granted",
+    "Workflow has not run remotely before infrastructure merge",
+    "New Spanish editorial text retains source until translated",
+    "New or changed arrival locations require technical review; no location is invented"
+  ]
+}
