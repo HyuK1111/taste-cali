@@ -1575,10 +1575,10 @@ function findDestination(event, records) {
     copyLink.type="button";
     copyLink.addEventListener("click",async()=>{
       try{
-        await navigator.clipboard.writeText("https://tastecali.com/#"+encodeURIComponent(item.id));
+        await navigator.clipboard.writeText(globalThis.TasteCaliSEO?.shareURL(item.id,locale)||"https://tastecali.com/#"+encodeURIComponent(item.id));
         copyLink.textContent=localize("Link copied");
       }catch{
-        const link=action(localize("Open event link"),"https://tastecali.com/#"+encodeURIComponent(item.id),"event-copy-fallback");
+        const link=action(localize("Open event link"),globalThis.TasteCaliSEO?.shareURL(item.id,locale)||"https://tastecali.com/#"+encodeURIComponent(item.id),"event-copy-fallback");
         copyLink.replaceWith(link);
       }
     });
@@ -1710,6 +1710,7 @@ function findDestination(event, records) {
       } catch { return null; }
     }
     const initialAgenda=readInitialAgenda();
+    const pageSEO=globalThis.TasteCaliSEO?.init();
     globalThis.TASTE_CALI_CONTENT=initialAgenda||{year:2026,events:[]};
     const category=document.getElementById('category-filter');
     const form=document.getElementById('agenda-filters');
@@ -1808,8 +1809,8 @@ function findDestination(event, records) {
     }
     window.addEventListener('hashchange',followEventLink);
     const languageButtons=[...document.querySelectorAll("[data-language-choice]")];
-    const localText = [...document.querySelectorAll('[data-language-text]')].map(node=>[node,node.textContent]);
-    const localLabels = [...document.querySelectorAll('[data-language-label]')].map(node=>[node,node.getAttribute("aria-label")]);
+    const localText = [...document.querySelectorAll('[data-language-text]')].map(node=>[node,node.getAttribute('data-language-text')||node.textContent]);
+    const localLabels = [...document.querySelectorAll('[data-language-label]')].map(node=>[node,node.getAttribute("data-language-label")||node.getAttribute("aria-label")]);
     const agendaMessage = document.getElementById('agenda-sync-message');
     const defaultTitle = document.title;
     let syncStatus = agendaMessage.textContent;
@@ -1817,10 +1818,11 @@ function findDestination(event, records) {
       syncStatus=status;
       agendaMessage.textContent=translate(status);
     }
-    function applyLanguage(selected) {
+    function applyLanguage(selected, navigate = false) {
       language=selected==="es"?"es":"en";
       document.documentElement.lang=language;
-      document.title=language==="es"?translate("Taste Cali · December 2026"):defaultTitle;
+      if(pageSEO)pageSEO.apply(language,navigate);
+      else document.title=language==="es"?translate("Taste Cali · December 2026"):defaultTitle;
       for(const button of languageButtons)button.setAttribute("aria-pressed",String(button.dataset.languageChoice===language));
       for(const [node,english] of localText)node.textContent=translate(english);
       for(const [node,english] of localLabels)node.setAttribute("aria-label",translate(english));
@@ -1831,13 +1833,16 @@ function findDestination(event, records) {
       commitFilters();
     }
     try {
-      language=localStorage.getItem("taste-cali-language")==="es"?"es":"en";
-    } catch { /* The selector also works when storage is disabled. */ }
-    for(const button of languageButtons)button.addEventListener("click",()=>{
+      language=pageSEO?.language || (localStorage.getItem("taste-cali-language")==="es"?"es":"en");
+    } catch { language=pageSEO?.language || "en"; /* Explicit URLs work without storage. */ }
+    for(const button of languageButtons)button.addEventListener("click",event=>{
+      if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+      event.preventDefault();
       if(button.dataset.languageChoice===language)return;
-      applyLanguage(button.dataset.languageChoice);
+      applyLanguage(button.dataset.languageChoice,true);
       try { localStorage.setItem("taste-cali-language",language); } catch { /* Preference applies in this tab. */ }
     });
+    window.addEventListener('popstate',()=>{if(pageSEO)applyLanguage(pageSEO.localeFromURL());});
     form.addEventListener('submit',event=>event.preventDefault());
     todayButton.addEventListener('click',()=>{
       weekPicker.value='';
