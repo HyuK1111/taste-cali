@@ -1398,7 +1398,7 @@ function findDestination(event, records) {
   }
   function action(label,url,className) {
     const a=tag("a",className,label);
-    a.href=url; a.target="_blank"; a.rel="noopener noreferrer";
+    a.setAttribute('href',url); a.target="_blank"; a.rel="noopener noreferrer";
     return a;
   }
   function eventFact(text,icon,kind) {
@@ -1676,7 +1676,19 @@ function findDestination(event, records) {
   }
   if(typeof module==="object"&&module.exports)module.exports={eventEndsAt,visibleEvents,calendarLink,periodOf,httpsUrl,validDate,filterEvents,weekRange,caliToday,directionsLink,uberLink,calendarOccurrence,calendarUnavailableReason,pricePresentation,eventCard,isSalsaClass};
   if(typeof document!=="undefined") {
-    globalThis.TASTE_CALI_CONTENT={year:2026,events:[]};
+    // The approved build embeds the same public extract used by the live refresh.
+    // This keeps the agenda usable before the request completes, or if it fails.
+    function readInitialAgenda() {
+      try {
+        const source=document.getElementById('agenda-initial-data');
+        if(!source)return null;
+        const content=JSON.parse(source.textContent);
+        const updatedAt=content.updatedAt??content.syncedAt;
+        return content.year===2026&&Array.isArray(content.events)&&Number.isFinite(Date.parse(updatedAt))?content:null;
+      } catch { return null; }
+    }
+    const initialAgenda=readInitialAgenda();
+    globalThis.TASTE_CALI_CONTENT=initialAgenda||{year:2026,events:[]};
     const category=document.getElementById('category-filter');
     const form=document.getElementById('agenda-filters');
     const stickyHeader=document.querySelector('.concept-header');
@@ -1689,6 +1701,9 @@ function findDestination(event, records) {
     const weekPicker=document.getElementById('week-filter');
     const weekFormat=new Intl.DateTimeFormat("en",{month:"short",day:"numeric",timeZone:TIME_ZONE});
     function setWeekOptions(year) {
+      const selected=weekPicker.value;
+      const allWeeks=tag('option','','All weeks');allWeeks.value='';
+      weekPicker.replaceChildren(allWeeks);
       for(let monday=weekRange(year+'-12-01').start;monday<=year+'-12-31';) {
         const sunday=weekRange(monday).end;
         const startText=weekFormat.format(caliInstant(monday,"12:00"));
@@ -1700,6 +1715,7 @@ function findDestination(event, records) {
         weekPicker.append(option);
         monday=new Date(Date.parse(sunday+'T00:00:00Z')+86_400_000).toISOString().slice(0,10);
       }
+      if(Array.from(weekPicker.options).some(option=>option.value===selected))weekPicker.value=selected;
     }
     const classFilters=document.getElementById('class-filters');
     const viewButtons=form.querySelectorAll('[data-agenda-view]');
@@ -1828,8 +1844,14 @@ function findDestination(event, records) {
         followEventLink();
 
       } catch {
-        message.textContent='The agenda is temporarily unavailable. Check back shortly.';
+        message.textContent=globalThis.TASTE_CALI_CONTENT.events.length?'':'The agenda is temporarily unavailable. Check back shortly.';
       }
+    }
+    if(initialAgenda) {
+      setWeekOptions(initialAgenda.year);
+      commitFilters();
+      document.getElementById('agenda-sync-message').textContent='';
+      followEventLink();
     }
     loadAgenda();
   }

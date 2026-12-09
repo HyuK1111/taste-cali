@@ -1,0 +1,13 @@
+{
+  "name": "taste-cali-agenda",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build:seo": "node scripts/build-seo.cjs --production",
+    "preview:seo": "node scripts/build-seo.cjs",
+    "test:seo": "node --test tests/seo.test.cjs"
+  },
+  "devDependencies": {
+    "linkedom": "0.18.15"
+  }
+}
