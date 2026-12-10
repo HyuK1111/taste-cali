@@ -120,12 +120,16 @@
     return /\bsalsa\b/.test(style)?['Salsa (style not specified)']:[];
   }
   const classValues={school:classSchools,level:classLevels,style:classStyles};
+  function isFeriaProgramme(event) {
+    return event?.weekly!==true && ['Official','Aliado'].includes(event?.feriaProgramme);
+  }
   function filterEvents(content,selection={}) {
     const classesView=selection.view==='classes';
     const range=selection.mode==='week'?weekRange(selection.date):null;
     const category=selection.category||'all';
     return visibleEvents(content).filter(event=>{
       if(isSalsaClass(event)!==classesView)return false;
+      if(selection.view==='feria'&&!isFeriaProgramme(event))return false;
       if(selection.mode==='day'&&(!validDate(selection.date)||event.date!==selection.date))return false;
       if(selection.mode==='week'&&(!range||!validDate(event.date)||event.date<range.start||event.date>range.end))return false;
       if(classesView) {
@@ -1819,7 +1823,7 @@ function findDestination(event, records) {
     const total=activities.length;
     const resultName=classesView?(events.length===1?'class':'classes'):(events.length===1?'Event':'Events');
     results.textContent=events.length+' '+translate(resultName)+(classesView&&active?' '+translate('matching your filters'):'');
-    const noMatches=classesView?(classes.length?'No classes match your filters':'Weekly salsa schedule is coming'):filters.mode==='day'&&filters.category==='all'?'No activities today':'No activities match your filters';
+    const noMatches=filters.view==='feria'?'No Feria events match your filters':classesView?(classes.length?'No classes match your filters':'Weekly salsa schedule is coming'):filters.mode==='day'&&filters.category==='all'?'No activities today':'No activities match your filters';
     empty.querySelector('h3').textContent=translate(total?noMatches:'December picks are coming');
     empty.querySelector('p').textContent=translate(classesView?(classes.length?'Try another class filter or clear the date filter.':'Check back for the weekly salsa schedule.'):total?'Choose another activity type or clear the date filter.':'Check this page for the first Taste Cali picks.');
     const alerts=events.filter(e=>e.status==="cancelled" || e.status==="rescheduled");
@@ -1831,7 +1835,7 @@ function findDestination(event, records) {
     if(classesView) {
       groups.push(['classes','Salsa classes',scheduled.filter(event=>validDate(event.date))]);
     } else {
-      groups.push(["before","December",scheduled]);
+      groups.push(["before",filters.view==='feria'?'Feria de Cali':"December",scheduled]);
     }
     for(const[key,label,entries]of groups) {
       if(!entries.length && key!=="before")continue;
@@ -1851,7 +1855,7 @@ function findDestination(event, records) {
       section.append(cards);list.append(section);
     }
   }
-  if(typeof module==="object"&&module.exports)module.exports={eventEndsAt,visibleEvents,calendarLink,periodOf,httpsUrl,validDate,filterEvents,weekRange,caliToday,directionsLink,uberLink,calendarOccurrence,calendarUnavailableReason,pricePresentation,eventCard,isSalsaClass,classDateAllowed,availableWeeks};
+  if(typeof module==="object"&&module.exports)module.exports={eventEndsAt,visibleEvents,calendarLink,periodOf,httpsUrl,validDate,filterEvents,weekRange,caliToday,directionsLink,uberLink,calendarOccurrence,calendarUnavailableReason,pricePresentation,eventCard,isSalsaClass,classDateAllowed,availableWeeks,isFeriaProgramme};
   if(typeof document!=="undefined") {
     // The approved build embeds the same public extract used by the live refresh.
     // This keeps the agenda usable before the request completes, or if it fails.
@@ -1902,6 +1906,7 @@ function findDestination(event, records) {
       category.hidden=classesView;
       classFilters.hidden=!classesView;
       form.toggleAttribute('data-classes',classesView);
+      form.toggleAttribute('data-feria',filters.view==='feria');
       for(const button of viewButtons)button.setAttribute('aria-pressed',String(button.dataset.agendaView===filters.view));
       todayButton.setAttribute('aria-pressed',String(filters.mode==='day'));
       weekPicker.toggleAttribute('data-selected',filters.mode==='week');
@@ -2017,7 +2022,11 @@ function findDestination(event, records) {
       commitFilters();
     });
     for(const button of viewButtons)button.addEventListener('click',()=>{
-      filters.view=button.dataset.agendaView;
+      const nextView=button.dataset.agendaView;
+      if(nextView!==filters.view&&(nextView==='feria'||filters.view==='feria')) {
+        filters.mode='all';filters.category='all';weekPicker.value='';
+      }
+      filters.view=nextView;
       commitFilters();
     });
     document.addEventListener('visibilitychange',()=>{

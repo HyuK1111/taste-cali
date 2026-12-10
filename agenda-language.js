@@ -16,6 +16,7 @@
     "Events": "Eventos",
     "Event": "Evento",
     "Salsa Classes": "Clases de salsa",
+    "No Feria events match your filters": "No hay eventos de la Feria con estos filtros",
     "Salsa classes": "Clases de salsa",
     "Today": "Hoy",
     "Week": "Semana",
