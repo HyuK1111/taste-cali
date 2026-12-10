@@ -41,3 +41,34 @@ test('read timestamps alone do not create changes and missing hours keep Calenda
  assert.equal(makeCandidate(s,first.data,[]).unchanged,true);
  assert.equal(new URL(api.calendarLink(first.data.events[0])).searchParams.get('dates'),'20261212/20261213');
 });
+
+
+test('Sheets preparation authenticates the public baseline read when anonymous requests are rate limited',()=>{
+ const vm=require('node:vm'),fs=require('node:fs');
+ const calls=[],fixture=source(),credential='fixture-not-a-real-token';
+ const response=(status,data)=>({getResponseCode:()=>status,getContentText:()=>JSON.stringify(data)});
+ const context={
+  LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})},
+  PropertiesService:{getScriptProperties:()=>({getProperty:()=>credential,setProperty(){}})},
+  Utilities:{Charset:{UTF_8:'utf8'},DigestAlgorithm:{SHA_256:'sha256'},
+   computeDigest:(_,value)=>[...createHash('sha256').update(value).digest()],
+   newBlob:value=>value,gzip:value=>({getBytes:()=>gzipSync(Buffer.from(value))}),
+   base64Encode:value=>Buffer.from(value).toString('base64')},
+  UrlFetchApp:{fetch:(url,options)=>{
+   calls.push({url,options});
+   if(url.endsWith('/branches/main'))return options.headers.Authorization==='Bearer '+credential?response(200,{commit:{sha:'b'.repeat(40)}}):response(429,{});
+   if(url.includes('/runs?'))return response(200,{workflow_runs:[]});
+   if(url.endsWith('/dispatches'))return response(204,{});
+   return response(200,{});
+  }}
+ };
+ vm.createContext(context);
+ vm.runInContext(fs.readFileSync('integrations/google-sheets/TasteCali.gs','utf8'),context);
+ context.stableTasteCaliCapture_=()=>structuredClone(fixture);
+ const result=context.prepareTasteCaliUpdate();
+ assert.equal(result.status,'pending');assert.equal(result.published,false);
+ const baseline=calls.find(c=>c.url.endsWith('/branches/main'));
+ assert.equal(baseline.options.headers.Authorization,'Bearer '+credential);
+ const dispatch=calls.find(c=>c.url.endsWith('/dispatches'));
+ assert.ok(dispatch);assert.ok(!dispatch.options.payload.includes(credential));
+});

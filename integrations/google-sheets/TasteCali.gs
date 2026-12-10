@@ -53,9 +53,8 @@ function prepareTasteCaliUpdate() {
   // The source stays private until approval/status filtering has completed.
   // The token is never sent to the browser or stored in the spreadsheet grid.
   tcGithub_('/actions/workflows/'+TC_WORKFLOW);
-  var baselineResponse=UrlFetchApp.fetch('https://api.github.com/repos/'+TC_REPOSITORY+'/branches/main',{headers:{Accept:'application/vnd.github+json'},muteHttpExceptions:true});
-  if(baselineResponse.getResponseCode()!==200)throw new Error('No se pudo leer la versión pública de referencia.');
-  var baseline=JSON.parse(baselineResponse.getContentText()).commit.sha;
+  // Reuse the authorized connection to avoid shared anonymous API rate limits.
+  var baseline=tcGithub_('/branches/main').commit.sha;
   var canonical=source.records.map(function(r){var copy=Object.assign({},r);delete copy.row;return copy;}).sort(function(a,b){return a['Taste Cali ID'].localeCompare(b['Taste Cali ID']);});
   var requestId='tc-'+tcSha_(baseline+JSON.stringify(canonical)).slice(0,32);
   var prior=tcStatus_(requestId);
