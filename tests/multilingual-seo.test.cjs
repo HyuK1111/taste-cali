@@ -4,6 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {parseHTML}=require('linkedom');
 const api=require('../agenda.js');
+const {translate}=require('../agenda-language.js');
 const {languageURL,shareURL}=require('../agenda-seo.js');
 const config=require('../seo.config.json');
 const data=require('../agenda-data.json');
@@ -50,7 +51,10 @@ test('Spanish and English initial HTML contain the same source records and exact
  assert.deepEqual(JSON.parse(es.getElementById('agenda-initial-data').textContent),data);
  assert.deepEqual([...es.querySelectorAll('.event')].map(e=>e.id),[...en.querySelectorAll('.event')].map(e=>e.id));
  assert.equal(es.querySelectorAll('.event').length,report.cards);
- assert.equal(es.querySelector('.event-kind').textContent,'Música y espectáculos');
+ for(const card of en.querySelectorAll('.event')) {
+  const english=card.querySelector('.event-kind').textContent;
+  assert.equal(es.getElementById(card.id).querySelector('.event-kind').textContent,translate(english,'es'));
+ }
  assert.equal(es.querySelector('.event-control-label').textContent,'Detalles');
  assert.equal(es.querySelector('[data-service="calendar"] .service-text').textContent,'Añadir al calendario');
 });
