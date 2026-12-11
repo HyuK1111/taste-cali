@@ -81,7 +81,7 @@ for(const [locale,entry] of Object.entries(languages)){
  document.head.append(tag('script',{type:'application/json',id:'agenda-seo-config'},embedded({languages,brandUrl:config.brandUrl})));
  const list=document.getElementById('agenda-events');list.replaceChildren();
  for(const [id,label,classes]of [['before','December',false],['classes','Salsa classes',true]]){
-  const rows=activities.filter(e=>api.isSalsaClass(e)===classes);
+  const rows=activities.filter(e=>api.isSalsaClass(e)===classes&&e.dateStatus!=='to-be-confirmed');
   if(!rows.length)continue;
   const section=tag('section',{class:'period','aria-labelledby':'period-'+id});
   section.append(tag('h3',{class:'period-title',id:'period-'+id},localize(label)));

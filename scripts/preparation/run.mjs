@@ -64,6 +64,8 @@ try{
   'Este PR es un borrador. José revisa la versión y realiza el merge manual. El botón no publica, no aprueba ni fusiona.',
   'Las ubicaciones nuevas no verificadas conservan Calendar y requieren comprobación técnica para Maps/Uber. Las traducciones nuevas conservan el original hasta revisión editorial.',
   'Paquete de vista previa local en los artefactos de la ejecución: preparado con noindex. No es un enlace público de agenda ni un alojamiento privado permanente.',
+  ...candidate.audit.excluded.map(e=>'- Pendiente de fecha: '+clean(e.title)+' · '+e.id),
+  ...(candidate.audit.preservedFromLegacySnapshot?.length?['La versión anterior del botón omite los cinco conciertos de TC-C31. Se conserva su última ficha pública hasta actualizar el botón.']:[]),
   '', '## Altas',...candidate.diff.added.map(e=>'- '+clean(e.date)+' · '+clean(e.title)+' · '+e.id),
   '', '## Cambios',...candidate.diff.changed.map(e=>'- '+clean(e.title)+' · '+e.id+' · '+e.fields.join(', ')),
   '', '## Retiros',...candidate.diff.removed.map(e=>'- '+clean(e.title)+' · '+e.id),

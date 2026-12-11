@@ -30,9 +30,9 @@ test('La escuela de Baile has only its four explicitly approved dates, including
  }
 });
 
-test('the editorial holds stay excluded and approved unclassified events remain visible',()=>{
- const held=['tc-0ab24f5e-615c-413e-a1b2-17b130cd432f','tc-66cedcab-fc85-43b6-a5bb-13650b68f5f5','tc-71cc08e3-b4ee-4a1e-88f9-569baf23b112','tc-5e6a49d8-89ba-4d41-b759-1cc10183200a','tc-612085d3-58d3-49f0-b7d3-dfd2cfea5992'];
- assert.ok(held.every(id=>!data.events.some(e=>e.id===id)));
+test('the five released TibiriTabara concerts and approved unclassified events remain visible',()=>{
+ const released=['tc-0ab24f5e-615c-413e-a1b2-17b130cd432f','tc-66cedcab-fc85-43b6-a5bb-13650b68f5f5','tc-71cc08e3-b4ee-4a1e-88f9-569baf23b112','tc-5e6a49d8-89ba-4d41-b759-1cc10183200a','tc-612085d3-58d3-49f0-b7d3-dfd2cfea5992'];
+ assert.ok(released.every(id=>rows.some(e=>e.id===id&&e.feriaProgramme==='Indep.'&&e.officialFeriaEvent===false)));
  assert.ok(!data.events.some(e=>/Fruko en La Linterna/i.test(e.title)));
  assert.equal(rows.filter(e=>e.primaryCategory===null).length,8);
  assert.equal(rows.filter(e=>e.primaryCategory==='culture').length,5);

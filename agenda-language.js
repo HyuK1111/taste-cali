@@ -1,6 +1,7 @@
 (function () {
   "use strict";
   const spanish = {
+    "Dates to be confirmed": "Fechas por confirmar",
     "Taste Cali · December 2026": "Taste Cali · Diciembre de 2026",
     "Cali plans,": "Planes en Cali,",
     "as organised": "organizados, pero",
