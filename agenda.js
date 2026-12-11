@@ -55,6 +55,10 @@
     }
     return new Date(caliInstant(endDate,"00:00").getTime()+86_400_000);
   }
+  function pendingFeriaDate(event) {
+    return event?.dateStatus==='to-be-confirmed' && !event.date && event.approvedForPublication===true &&
+      typeof event.title==='string' && event.title.trim()!=='' && event.status==='confirmed' && isFeriaProgramme(event);
+  }
   function visibleEvents(content,now=new Date()) {
     if (content?.year!==2026 || !Array.isArray(content.events)) return [];
     return content.events.flatMap(expandWeeklyClass).filter(e=>!closedClassDate(e) && isApproved(e,content.year) && classDateAllowed(e,e.date) && e.status!=="completed" && (!eventEndsAt(e)||eventEndsAt(e)>now))
@@ -121,14 +125,19 @@
   }
   const classValues={school:classSchools,level:classLevels,style:classStyles};
   function isFeriaProgramme(event) {
-    return event?.weekly!==true && ['Official','Aliado'].includes(event?.feriaProgramme);
+    return event?.weekly!==true && String(event?.feriaProgramme ?? '').trim()!=='';
   }
   function filterEvents(content,selection={}) {
     const classesView=selection.view==='classes';
     const range=selection.mode==='week'?weekRange(selection.date):null;
     const category=selection.category||'all';
-    return visibleEvents(content).filter(event=>{
+    const events=visibleEvents(content);
+    if(selection.view==='feria'&&selection.mode!=='day'&&selection.mode!=='week'&&content?.year===2026&&Array.isArray(content.events)) {
+      events.push(...content.events.filter(pendingFeriaDate));
+    }
+    return events.filter(event=>{
       if(isSalsaClass(event)!==classesView)return false;
+      if(pendingFeriaDate(event)&&(selection.view!=='feria'||selection.mode==='day'||selection.mode==='week'))return false;
       if(selection.view==='feria'&&!isFeriaProgramme(event))return false;
       if(selection.mode==='day'&&(!validDate(selection.date)||event.date!==selection.date))return false;
       if(selection.mode==='week'&&(!range||!validDate(event.date)||event.date<range.start||event.date>range.end))return false;
@@ -1437,6 +1446,55 @@
     "address": "Av. Colombia #2-72, Cali, Valle del Cauca",
     "checkedAt": "2026-12-09",
     "mapsVerified": true
+  },
+  {
+    "key": "Corito Salsero",
+    "venue": "Corito Salsero",
+    "address": "Calle 9 #4-39, piso 4, San Pedro, Cali",
+    "source": "https://www.teleantioquia.co/colaboraciones/de-dia-se-disfruta-y-de-noche-se-baila-los-lugares-de-cali-que-deberia-incluir-en-su-proximo-viaje-con-la-ruta-del-guaro-por-colombia-631678",
+    "checkedAt": "2026-12-11",
+    "mapsVerified": true,
+    "drop": {
+      "addressLine1": "Corito Salsero",
+      "addressLine2": "Cl. 9 #4-39 Piso 4, San Pedro, Cali, Valle del Cauca",
+      "id": "ChIJ5XdriBinMI4RusogCCsbnjI",
+      "source": "SEARCH",
+      "latitude": 3.4508142,
+      "longitude": -76.53425880000002,
+      "provider": "google_places"
+    },
+    "ids": [
+      "tc-8053ba23-738e-490a-af9a-29283b97c159",
+      "tc-0c911d95-07a1-4292-a0dd-c2d0e3fd8a46",
+      "tc-3c23f9af-1a7e-41f3-a622-b2407818ad94",
+      "tc-2bf31f35-4f5d-44e8-bbe9-d34659fceee3",
+      "tc-a260531c-9530-454d-bce3-043c6f21b626",
+      "tc-cd2dc53d-ab00-4496-97d7-34de0bb455df"
+    ]
+  },
+  {
+    "key": "TibiriTabara · Menga",
+    "venue": "TibiriTabara",
+    "address": "Carrera 40 #11-81, Menga, Yumbo",
+    "source": "https://www.instagram.com/tibiritabaraclub/",
+    "checkedAt": "2026-12-11",
+    "mapsVerified": true,
+    "drop": {
+      "addressLine1": "Tibiri Tabara Cali",
+      "addressLine2": "Cra. 40 #11-81, Acopi, Yumbo, Valle del Cauca",
+      "id": "ChIJO_0hp7epMI4RfDGnX8niwzA",
+      "source": "SEARCH",
+      "latitude": 3.4939386,
+      "longitude": -76.5193634,
+      "provider": "google_places"
+    },
+    "ids": [
+      "tc-0ab24f5e-615c-413e-a1b2-17b130cd432f",
+      "tc-66cedcab-fc85-43b6-a5bb-13650b68f5f5",
+      "tc-71cc08e3-b4ee-4a1e-88f9-569baf23b112",
+      "tc-5e6a49d8-89ba-4d41-b759-1cc10183200a",
+      "tc-612085d3-58d3-49f0-b7d3-dfd2cfea5992"
+    ]
   }
 ];
 // Shared by the browser and source projector. A new approved row at a known
@@ -1753,7 +1811,7 @@ function findDestination(event, records) {
       {service:"uber",label:"Order Uber",accessible:uber?localize("Order Uber to")+" "+venue:localize("Order Uber — destination to be confirmed"),url:uber},
     ];
     for(const {service,label,accessible,url} of controls) {
-      if(!url && service!=="calendar")continue;
+      if(!url && (service!=="calendar" || pendingFeriaDate(event)))continue;
       const control=url?action("",url,"event-control"):tag("button","event-control");
       control.dataset.service=service;
       control.setAttribute("aria-label",localize(accessible));
@@ -1835,7 +1893,9 @@ function findDestination(event, records) {
     if(classesView) {
       groups.push(['classes','Salsa classes',scheduled.filter(event=>validDate(event.date))]);
     } else {
-      groups.push(["before",filters.view==='feria'?'Feria de Cali':"December",scheduled]);
+      const undated=scheduled.filter(pendingFeriaDate);
+      groups.push(["before",filters.view==='feria'?'Feria de Cali':"December",scheduled.filter(event=>!pendingFeriaDate(event))]);
+      if(undated.length)groups.push(['undated','Dates to be confirmed',undated]);
     }
     for(const[key,label,entries]of groups) {
       if(!entries.length && key!=="before")continue;

@@ -7,20 +7,22 @@ const content=require('../agenda-data.json');
 const event=(id,extra={})=>({id,title:'Example '+id,approvedForPublication:true,status:'confirmed',date:'2026-12-26',startTime:'18:00',endTime:'20:00',kind:'party',primaryCategory:'dancing',...extra});
 const official=event('official',{feriaProgramme:'Official',officialFeriaEvent:true});
 const ally=event('ally',{feriaProgramme:'Aliado',officialFeriaEvent:false});
-const independent=event('independent',{officialFeriaEvent:true});
+const independent=event('independent',{feriaProgramme:' Indep. ',officialFeriaEvent:false});
+const blank=event('blank',{feriaProgramme:'   ',officialFeriaEvent:true});
 const workshop=event('workshop',{feriaProgramme:'Aliado',kind:'class',primaryCategory:'classes'});
 const regular=event('regular',{weekly:true,weekday:'Saturday',date:'2026-12-12',regularEndDate:'2026-12-19',feriaProgramme:'Official'});
-const fixture={year:2026,events:[official,ally,independent,workshop,regular]};
+const fixture={year:2026,events:[official,ally,independent,blank,workshop,regular]};
 
-test('Feria view includes Official and Aliado including dated workshops, independently of logo',()=>{
- assert.deepEqual(api.filterEvents(fixture,{view:'feria'}).map(e=>e.id).sort(),['ally','official','workshop']);
- assert.equal(api.isFeriaProgramme(independent),false);
+test('Feria view uses the nonblank source marker and excludes weekly classes regardless of the logo',()=>{
+ assert.deepEqual(api.filterEvents(fixture,{view:'feria'}).map(e=>e.id).sort(),['ally','independent','official','workshop']);
+ assert.equal(api.isFeriaProgramme(independent),true);
+ assert.equal(api.isFeriaProgramme(blank),false);
  assert.equal(api.isFeriaProgramme(regular),false);
 });
 test('Feria combines with concrete day, Monday-to-Sunday week and activity category',()=>{
- assert.equal(api.filterEvents(fixture,{view:'feria',mode:'day',date:'2026-12-26'}).length,3);
+ assert.equal(api.filterEvents(fixture,{view:'feria',mode:'day',date:'2026-12-26'}).length,4);
  assert.equal(api.filterEvents(fixture,{view:'feria',mode:'day',date:'2026-12-27'}).length,0);
- assert.equal(api.filterEvents(fixture,{view:'feria',mode:'week',date:'2026-12-21'}).length,3);
+ assert.equal(api.filterEvents(fixture,{view:'feria',mode:'week',date:'2026-12-21'}).length,4);
  assert.equal(api.filterEvents(fixture,{view:'feria',mode:'week',date:'2026-12-28'}).length,0);
  assert.deepEqual(api.filterEvents(fixture,{view:'feria',category:'classes'}).map(e=>e.id),['workshop']);
 });

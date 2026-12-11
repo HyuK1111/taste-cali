@@ -2,7 +2,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {gzipSync}=require('node:zlib');
 const {createHash}=require('node:crypto');
-const {SOURCE_ID,HEADERS,HOLD_IDS}=require('../scripts/preparation/contract.cjs');
+const {SOURCE_ID,HEADERS,TC_C31_RELEASED_IDS,EDITORIAL_SNAPSHOT_VERSION}=require('../scripts/preparation/contract.cjs');
 function source(){
  const r=Object.fromEntries(HEADERS.Agenda_2026.map(k=>[k,'']));
  Object.assign(r,{sheet:'Agenda_2026',row:3,Date:'12/12/2026','Event Title':'Example salsa event',Venue:'La Topa Tolondra',Address:'Calle 5 #13-27','Type of Event':'Dancing & parties','Estado de la actividad':'Confirmada','Decisión de Yvonne':'Aprobada','Taste Cali ID':'tc-11111111-1111-4111-8111-111111111111','Start time · Cali':'21:00','End time · Cali':'03:00'});
@@ -15,13 +15,23 @@ test('a valid public snapshot is accepted and a tampered or stale packet is reje
  const bad=payload(s);bad.digest='0'.repeat(64);assert.throws(()=>decodeEnvelope(bad),/huella/);
  s.readAt='2020-01-01T00:00:00Z';assert.throws(()=>decodeEnvelope(payload(s)),/reciente/);
 });
-test('unknown/private fields, unapproved rows, retained events and duplicate IDs fail before projection',async()=>{
+test('unknown/private fields, unapproved rows, invalid IDs and duplicate IDs fail before projection',async()=>{
  const {validateSource}=await import('../scripts/preparation/receiver.mjs');
- for(const change of [s=>s.records[0]['Booking / contact']='PRIVATE',s=>s.records[0]['Decisión de Yvonne']='Pendiente',s=>s.records[0]['Taste Cali ID']=HOLD_IDS[0],s=>s.records.push(structuredClone(s.records[0]))]){
+ for(const change of [s=>s.records[0]['Booking / contact']='PRIVATE',s=>s.records[0]['Decisión de Yvonne']='Pendiente',s=>s.records[0]['Taste Cali ID']='invalid',s=>s.records.push(structuredClone(s.records[0]))]){
   const s=source();change(s);assert.throws(()=>validateSource(s));
  }
  const s=source();s.completeRead=false;assert.throws(()=>validateSource(s),/incompleta/);
 });
+test('legacy Sheets snapshots cannot withdraw concerts released from TC-C31',async()=>{
+ const {makeCandidate}=await import('../scripts/preparation/receiver.mjs');
+ const s=source();
+ const released={id:TC_C31_RELEASED_IDS[0],title:'Released event'};
+ const baseline={year:2026,events:[released]};
+ assert.ok(makeCandidate(s,baseline,[]).data.events.some(e=>e.id===released.id));
+ s.editorialSnapshotVersion=EDITORIAL_SNAPSHOT_VERSION;
+ assert.ok(!makeCandidate(s,baseline,[]).data.events.some(e=>e.id===released.id));
+});
+
 test('a changed end time produces a candidate and Calendar uses the next-day end',async()=>{
  const {makeCandidate,validateOccurrenceActions}=await import('../scripts/preparation/receiver.mjs');
  const api=require('../agenda.js');

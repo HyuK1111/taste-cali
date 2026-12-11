@@ -4,7 +4,7 @@ import {createRequire} from 'node:module';
 import {projectSnapshot} from './projector.mjs';
 import {compareContent,contentHash} from './comparison.mjs';
 const require=createRequire(import.meta.url);
-const {SOURCE_ID,HEADERS,HOLD_IDS}=require('./contract.cjs');
+const {SOURCE_ID,HEADERS,HOLD_IDS,TC_C31_RELEASED_IDS,EDITORIAL_SNAPSHOT_VERSION}=require('./contract.cjs');
 export const sha256=value=>createHash('sha256').update(value).digest('hex');
 export function validateSource(source,now=Date.now()){
  if(source?.spreadsheetId!==SOURCE_ID||source.completeRead!==true||!Array.isArray(source.records)||!Array.isArray(source.sheets)||source.sheets.length!==2||source.sheets.some((s,i)=>s!==Object.keys(HEADERS)[i]))throw Error('Lectura incompleta o fuente incorrecta.');
@@ -37,6 +37,14 @@ export function makeCandidate(source,baseline,destinations,now=Date.now()){
  validateSource(source,now);
  const technical=destinations.filter(d=>d.mapsAddress);
  const {data,audit}=projectSnapshot(source,baseline,destinations,technical);
+ // The installed v1 button suppresses the five TC-C31 rows before sending.
+ // Do not mistake its omission for a withdrawal from the public agenda.
+ if(source.editorialSnapshotVersion!==EDITORIAL_SNAPSHOT_VERSION) {
+  const included=new Set(data.events.map(event=>event.id));
+  const legacyRows=baseline.events.filter(event=>TC_C31_RELEASED_IDS.includes(event.id)&&!included.has(event.id));
+  data.events.push(...legacyRows);
+  audit.preservedFromLegacySnapshot=legacyRows.map(({id,title})=>({id,title}));
+ }
  const diff=compareContent(baseline,data);
  return {data,audit,diff,unchanged:contentHash(data)===contentHash(baseline),fingerprint:contentHash(data)};
 }
