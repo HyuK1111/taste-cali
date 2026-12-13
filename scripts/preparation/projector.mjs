@@ -7,7 +7,7 @@ export function projectSnapshot(source,base,destinations,technical=[]) {
  const old=new Map(base.events.map(e=>[e.id,e]));
 const hold=new Set(HOLD_IDS);
 const text=(r,h)=>String(r[h]??'').trim();
-function date(v){const m=String(v??'').match(/^(\d{1,2})[/.](\d{1,2})[/.](2026)$/);return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):null;}
+function date(v){const m=String(v??'').trim().match(/^(\d{1,2})[/.](\d{1,2})[/.](2026)(?:\s+\d{1,2}:\d{2}(?::\d{2})?)?$/);return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):null;}
 // Agenda_2026 can display a real December date with the year hidden.
 const editionDate=value=>date(String(value??'').trim().replace(/^(\d{1,2})\.12\.$/, '$1.12.2026'));
 const time=v=>/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(v)?v:null;
@@ -42,6 +42,12 @@ for(const row of source.records){
     e.startTime=null;e.endTime=null;e.timeLabel='Time to be confirmed';
    }
    e.regularEndDate=e.classDates.at(-1);
+  }
+  // Explicit dated timetables take precedence over the usual weekly hours.
+  const sessions=[...e.specialRemarks.matchAll(/^\s*(\d{1,2})\s+Dec:\s*((?:[01]\d|2[0-3]):[0-5]\d)\s*[–—-]\s*((?:[01]\d|2[0-3]):[0-5]\d)\s*$/gmi)];
+  if(sessions.length){
+   e.classSchedule=Object.fromEntries(sessions.map(([,day,startTime,endTime])=>['2026-12-'+day.padStart(2,'0'),{startTime,endTime}]));
+   e.classDates=Object.keys(e.classSchedule).sort();e.regularEndDate=e.classDates.at(-1);
   }
  }else{
   const keepsApprovedPendingDate=previous?.dateStatus==='to-be-confirmed'&&!text(row,'Date')&&Boolean(text(row,'Feria Events'));

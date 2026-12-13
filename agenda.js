@@ -1495,6 +1495,201 @@
       "tc-5e6a49d8-89ba-4d41-b759-1cc10183200a",
       "tc-612085d3-58d3-49f0-b7d3-dfd2cfea5992"
     ]
+  },
+  {
+    "key": "Punto Baré Salsa Club",
+    "venue": "Punto Baré Salsa Club",
+    "address": "Calle 5 #13-15, Cali",
+    "source": "https://www.vivecali.com/lugar/punto-bare-salsa-club-cali/",
+    "drop": {
+      "addressLine1": "Punto Baré",
+      "addressLine2": "Cl. 5 #13-15, COMUNA 3, Cali, Valle del Cauca",
+      "id": "ChIJy1Y1sGKmMI4Ryyi5ARoHpTc",
+      "source": "SEARCH",
+      "latitude": 3.4443433,
+      "longitude": -76.5364701,
+      "provider": "google_places"
+    },
+    "checkedAt": "2026-12-11",
+    "mapsVerified": true,
+    "ids": [
+      "tc-f82aa43a-88ed-403b-b8ac-7941705c6969"
+    ]
+  },
+  {
+    "key": "Lulito · 8N-55",
+    "venue": "Lulito",
+    "address": "Calle 15 Norte #8N-55, Granada, Cali",
+    "source": "https://www.vivecali.com/event/fiesta-navidena-a-lo-caleno-en-lulito-granada/",
+    "drop": {
+      "addressLine1": "Cl. 15 Nte. #8 Norte-55",
+      "addressLine2": "Santa Monica Residential, Cali, Valle del Cauca",
+      "id": "ElJDbC4gMTUgTnRlLiAjOCBOb3J0ZS01NSwgU2FudGEgTW9uaWNhIFJlc2lkZW50aWFsLCBDYWxpLCBWYWxsZSBkZWwgQ2F1Y2EsIENvbG9tYmlhIjASLgoUChIJz1H8MWymMI4RKgRCcmDEf5QQNyoUChIJx0UPIWymMI4R_tIfAbVrpY8",
+      "source": "SEARCH",
+      "latitude": 3.4590036,
+      "longitude": -76.53397830000002,
+      "provider": "google_places"
+    },
+    "checkedAt": "2026-12-11",
+    "mapsVerified": true,
+    "ids": [
+      "tc-155f8ec2-fb04-4548-9b41-6823a52d689c",
+      "tc-f9e09a4d-8814-47ad-a635-5c49b3495210",
+      "tc-db55b81f-b16f-4bbc-b859-7a6f682933b9"
+    ]
+  },
+  {
+    "key": "La Linterna Cali",
+    "venue": "La Linterna",
+    "address": "Carrera 5 #2-70, San Antonio, Cali",
+    "source": "https://lalinternacali.com/contacto/",
+    "drop": {
+      "addressLine1": "La Linterna Cali",
+      "addressLine2": "Carrera 5 #2-70 San Antonio - Cali Calle 12 # 2 - 71 La Candelaria - Bogotá, COMUNA 3, Cali, Valle del Cauca",
+      "id": "ChIJn6HMkXymMI4R6PB_CgOZSpU",
+      "source": "SEARCH",
+      "latitude": 3.4478182000000004,
+      "longitude": -76.5393624,
+      "provider": "google_places"
+    },
+    "checkedAt": "2026-12-11",
+    "mapsVerified": true,
+    "ids": [
+      "tc-a6781eeb-cda1-466f-bdc7-4f07b11d5b18"
+    ]
+  },
+  {
+    "key": "Viche Positivo La Alameda",
+    "venue": "Viche Positivo · La Vichería",
+    "address": "Carrera 25 #7-57, La Alameda, Cali",
+    "source": "https://vichepositivo.com/gastrobar.html",
+    "drop": {
+      "addressLine1": "Viche Positivo",
+      "addressLine2": "Cra. 25 #7-57, La Alameda, Cali, Valle del Cauca",
+      "id": "ChIJBfL4cU6nMI4R4s3OKtxfMqA",
+      "source": "SEARCH",
+      "latitude": 3.4351875,
+      "longitude": -76.5367564,
+      "provider": "google_places"
+    },
+    "checkedAt": "2026-12-11",
+    "mapsVerified": true,
+    "ids": [
+      "tc-ff8dc625-9626-4f56-9979-5b6850b2ee61"
+    ]
+  },
+  {
+    "key": "Vibrando · Terraza",
+    "venue": "Terraza Pal’ Bailador (Sede Vibrando)",
+    "address": "Diagonal 23 #12-25, Colseguros, Cali",
+    "source": "https://stiloysabor.com/la-escuela/",
+    "drop": {
+      "latitude": 3.4312049,
+      "longitude": -76.5294909,
+      "addressLine1": "Cl. 12 #2490",
+      "addressLine2": "Junin, Cali, Valle del Cauca",
+      "id": "ChIJ2dEXs5OmMI4RMsfBVcyPNHw",
+      "provider": "google_places",
+      "source": "MANUAL"
+    },
+    "mapsPlaceId": "ChIJ2dEXs5OmMI4RMsfBVcyPNHw",
+    "checkedAt": "2026-12-11",
+    "mapsVerified": true,
+    "ids": [
+      "tc-bf1af755-1049-49ef-bc1c-c4e4425fb61f"
+    ]
+  },
+  {
+    "key": "Cali Vynil Records",
+    "venue": "Cali Vynil Records · Terrace",
+    "address": "Calle 22A #11B-21, Barrio Obrero, Cali (terrace)",
+    "source": "https://www.instagram.com/p/Dg3bCyQBsVo/",
+    "checkedAt": "2026-12-13",
+    "mapsVerified": true,
+    "drop": {
+      "addressLine1": "Cali Vynil Records",
+      "addressLine2": "Cl. 22a #11B - 21, Cali, Valle del Cauca",
+      "id": "ChIJr8hVJSanMI4R8giRjoiHACs",
+      "source": "SEARCH",
+      "latitude": 3.4478743,
+      "longitude": -76.5206582,
+      "provider": "google_places"
+    }
+  },
+  {
+    "key": "Living Club Menga",
+    "venue": "Living Club",
+    "address": "Carrera 40 #11-81, Menga, Yumbo",
+    "source": "https://www.vivecali.com/lugar/living-club-cali/",
+    "checkedAt": "2026-12-13",
+    "mapsVerified": true,
+    "drop": {
+      "addressLine1": "Living Night Club",
+      "addressLine2": "Cra. 40 #11-81, Acopi, Yumbo, Valle del Cauca",
+      "id": "ChIJYXUrtJCoMI4RDwD5zqUpzMY",
+      "source": "SEARCH",
+      "latitude": 3.4938749999999996,
+      "longitude": -76.519577,
+      "provider": "google_places"
+    }
+  },
+  {
+    "key": "Tienda Vieja Cali",
+    "venue": "Tienda Vieja",
+    "address": "Calle 10 #42-84, Cali",
+    "source": "https://pulepapp.mincultura.gov.co/Informespublicos/EventoFichap/290178",
+    "checkedAt": "2026-12-13",
+    "mapsVerified": true,
+    "drop": {
+      "addressLine1": "Tienda Vieja",
+      "addressLine2": "Cl. 10 #42-84, Los Cambulos, Cali, Valle del Cauca",
+      "id": "ChIJPyxC1rqmMI4RuKvcOyOl0Ho",
+      "source": "SEARCH",
+      "latitude": 3.4169365999999997,
+      "longitude": -76.5370425,
+      "provider": "google_places"
+    }
+  },
+  {
+    "venue": "Hotel Intercontinental",
+    "mapsAddress": "Av. Colombia #2-72, Cali, Valle del Cauca",
+    "source": "https://www.google.com/maps/search/?api=1&query=Hotel%20Intercontinental%20Cali",
+    "drop": {
+      "addressLine1": "Hotel Intercontinental Cali",
+      "addressLine2": "Av. Colombia #2-72, Normandia Sebastian de Belalcazar, Cali, Valle del Cauca",
+      "id": "ChIJZxAIMGWmMI4R2MhaO9g-jJQ",
+      "source": "SEARCH",
+      "latitude": 3.4500876,
+      "longitude": -76.539202,
+      "provider": "google_places"
+    },
+    "key": "Hotel Intercontinental",
+    "address": "Av. Colombia #2-72, Cali, Valle del Cauca",
+    "checkedAt": "2026-12-09",
+    "mapsVerified": true
+  },
+  {
+    "key": "SaBaKi",
+    "venue": "SaBaki · La Escuela de Baile",
+    "address": "Calle 5 #12-40, San Cayetano, Cali",
+    "latitude": 3.4451545,
+    "longitude": -76.5367411,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.google.com/maps?cid=2367905163866534310",
+    "mapsVerified": true,
+    "drop": {
+      "latitude": 3.4451544999999997,
+      "longitude": -76.5367411,
+      "addressLine1": "Cl. 5 #12-40",
+      "addressLine2": "COMUNA 3, Cali, Valle del Cauca",
+      "id": "ChIJI5scyWKmMI4Rj6S4ucrXPCc",
+      "provider": "google_places",
+      "source": "SEARCH"
+    },
+    "ids": [
+      "tc-3e8988e7-931c-46e1-81b6-aa9818415a1a",
+      "tc-1e363bb3-cc70-444d-ada3-e56283da07f8"
+    ]
   }
 ];
 // Shared by the browser and source projector. A new approved row at a known
@@ -1547,9 +1742,11 @@ function findDestination(event, records) {
     if(!validDate(start)||weekday<0)return null;
     for(let day=start;day<=end;day=cursor.toISOString().slice(0,10)) {
       if(!closedClassDate(event,day)&&day>='2026-12-01'&&day<='2026-12-31'&&classDateAllowed(event,day)&&(Array.isArray(event.classDates)&&event.classDates.length||cursor.getUTCDay()===weekday)) {
-        const endDate=event.startTime&&event.endTime&&event.endTime<event.startTime
+        const session=event.classSchedule?.[day];
+        const startTime=session?.startTime??event.startTime,endTime=session?.endTime??event.endTime;
+        const endDate=startTime&&endTime&&endTime<startTime
           ?new Date(Date.parse(day+'T12:00:00Z')+86_400_000).toISOString().slice(0,10):day;
-        return {...event,date:day,endDate};
+        return {...event,date:day,endDate,startTime,endTime,...(session?{timeLabel:startTime+'–'+endTime}:{})};
       }
       cursor.setUTCDate(cursor.getUTCDate()+1);
     }
