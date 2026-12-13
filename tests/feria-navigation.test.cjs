@@ -10,7 +10,7 @@ const ally=event('ally',{feriaProgramme:'Aliado',officialFeriaEvent:false});
 const independent=event('independent',{feriaProgramme:' Indep. ',officialFeriaEvent:false});
 const blank=event('blank',{feriaProgramme:'   ',officialFeriaEvent:true});
 const workshop=event('workshop',{feriaProgramme:'Aliado',kind:'class',primaryCategory:'classes'});
-const regular=event('regular',{weekly:true,weekday:'Saturday',date:'2026-12-12',regularEndDate:'2026-12-19',feriaProgramme:'Official'});
+const regular=event('regular',{weekly:true,weekday:'Thursday',date:'2026-12-31',regularEndDate:'2026-12-31',feriaProgramme:'Official'});
 const fixture={year:2026,events:[official,ally,independent,blank,workshop,regular]};
 
 test('Feria view uses the nonblank source marker and excludes weekly classes regardless of the logo',()=>{

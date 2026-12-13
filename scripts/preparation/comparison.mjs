@@ -1,7 +1,7 @@
 import {createHash} from 'node:crypto';
 import {projectSnapshot} from './projector.mjs';
 
-const PUBLIC_FIELDS=['id','status','approvedForPublication','title','venue','address','officialUrl','date','kind','category','summary','startTime','endTime','endDate','timeLabel','price','priceDetails','specialRemarks','checkedAt','primaryCategory','officialFeriaEvent','pickOfTheDay','weekly','weekday','school','level','schoolSourceUrl','bookingUrl','eventSourceUrl','feriaProgramme','regularEndDate','classDates'];
+const PUBLIC_FIELDS=['id','status','approvedForPublication','title','venue','address','officialUrl','date','kind','category','summary','startTime','endTime','endDate','timeLabel','price','priceDetails','specialRemarks','checkedAt','primaryCategory','officialFeriaEvent','pickOfTheDay','weekly','weekday','school','level','schoolSourceUrl','bookingUrl','eventSourceUrl','feriaProgramme','regularEndDate','classDates','classSchedule'];
 const normalized=value=>typeof value==='string'?value.trim():value;
 function publicRow(event){return Object.fromEntries(PUBLIC_FIELDS.filter(k=>event[k]!==undefined).sort().map(k=>[k,normalized(event[k])]));}
 export function contentHash(content){

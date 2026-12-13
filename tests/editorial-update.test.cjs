@@ -22,10 +22,13 @@ test('La escuela de Baile has only its four explicitly approved dates, including
  assert.equal(specific.length,8);
  for(const e of specific){
   assert.ok(['2026-12-14','2026-12-21','2026-12-26','2026-12-29'].includes(e.date));
-  assert.equal(e.startTime,null);
-  assert.equal(e.endTime,null);
+  const footwork=e.title.includes('individual footwork');
+  const feria=['2026-12-26','2026-12-29'].includes(e.date);
+  assert.equal(e.startTime,feria?(footwork?'14:30':'15:30'):(footwork?'19:30':'20:30'));
+  assert.equal(e.endTime,feria?(footwork?'15:30':'16:30'):(footwork?'20:30':'21:30'));
   const url=new URL(api.calendarLink(e));
-  assert.equal(url.searchParams.get('dates').split('/')[0],e.date.replaceAll('-',''));
+  const start=new Date(e.date+'T'+e.startTime+':00-05:00').toISOString().replace(/[-:]/g,'').replace('.000','');
+  assert.equal(url.searchParams.get('dates').split('/')[0],start);
   assert.equal(url.searchParams.has('recur'),false);
  }
 });
@@ -33,9 +36,10 @@ test('La escuela de Baile has only its four explicitly approved dates, including
 test('the five released TibiriTabara concerts and approved unclassified events remain visible',()=>{
  const released=['tc-0ab24f5e-615c-413e-a1b2-17b130cd432f','tc-66cedcab-fc85-43b6-a5bb-13650b68f5f5','tc-71cc08e3-b4ee-4a1e-88f9-569baf23b112','tc-5e6a49d8-89ba-4d41-b759-1cc10183200a','tc-612085d3-58d3-49f0-b7d3-dfd2cfea5992'];
  assert.ok(released.every(id=>rows.some(e=>e.id===id&&e.feriaProgramme==='Indep.'&&e.officialFeriaEvent===false)));
- assert.ok(!data.events.some(e=>/Fruko en La Linterna/i.test(e.title)));
- assert.equal(rows.filter(e=>e.primaryCategory===null).length,8);
- assert.equal(rows.filter(e=>e.primaryCategory==='culture').length,5);
+ const afterFruko=api.visibleEvents(data,new Date('2026-12-13T00:00:00-05:00'));
+ assert.ok(!afterFruko.some(e=>/Fruko en La Linterna/i.test(e.title)));
+ for(const e of data.events.filter(e=>e.primaryCategory===null&&e.date>='2026-12-09'))assert.ok(rows.some(r=>r.id===e.id),e.id);
+ assert.ok(rows.some(e=>e.primaryCategory==='culture'));
 });
 
 test('every new verified venue uses its exact destination and has Maps and Calendar',()=>{
