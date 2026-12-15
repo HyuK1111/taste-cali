@@ -1891,7 +1891,8 @@ function findDestination(event, records) {
   function openPlanShare(button,title,id,es) {
     const label=(en,spanish)=>es?spanish:en;
     const origin=new URL(document.baseURI);
-    const url=new URL("share/"+(es?"es/":"en/")+encodeURIComponent(id)+"/",origin).href;
+    const relative=globalThis.TasteCaliSEO?.shortSharePath(id,es?"es":"en");
+    const url=new URL(relative||"share/"+(es?"es/":"en/")+encodeURIComponent(id)+"/",origin).href;
     const text=label("Want to go to "+title+"?","¿Vamos a "+title+"?")+"\n"+url;
     const dialog=tag("dialog","share-plan-dialog");
     const header=tag("div","share-plan-dialog-header");

@@ -8,6 +8,13 @@
     const base = language === "es" ? config.languages?.es?.canonicalUrl : config.brandUrl;
     return new URL("#" + encodeURIComponent(id), base || "https://tastecali.com/").href;
   }
+  function shortSharePath(occurrenceId, language) {
+    const parts = /^tc-([0-9a-f]{8})-([0-9a-f]{4})-(?:[0-9a-f]{4}-){2}[0-9a-f]{12}(?:-20(\d{2})-(\d{2})-(\d{2}))?$/.exec(occurrenceId);
+    if (!parts) return null;
+    const [, first, second, year, month, day] = parts;
+    const slug = first + second + (year ? '-' + year + month + day : '');
+    return "p/" + (language === "es" ? "es" : "en") + "/" + slug + "/";
+  }
   function init() {
     const source = document.getElementById("agenda-seo-config");
     if (!source) return null;
@@ -55,7 +62,7 @@
     }
     return {language: localeFromURL(), localeFromURL, apply};
   }
-  const api = {languageURL, shareURL, init};
+  const api = {languageURL, shareURL, shortSharePath, init};
   if (typeof module === "object" && module.exports) module.exports = api;
   else globalThis.TasteCaliSEO = api;
 })();

@@ -39,7 +39,7 @@ try{
  fs.writeFileSync('agenda-data.json',JSON.stringify(candidate.data)+'\n');
  const api=require(path.join(root,'agenda.js'));
  const actions=validateOccurrenceActions(api,candidate.data);
- const previousShareFiles=git('ls-files','--','share/').split('\n').filter(isSharePage);
+ const previousShareFiles=git('ls-files','--','share/','p/').split('\n').filter(isSharePage);
  run('scripts/build-seo.cjs','--production');
  const {sharePages}=JSON.parse(fs.readFileSync('seo-build-report.json','utf8'));
  if(!Array.isArray(sharePages)||sharePages.some(file=>!isSharePage(file)))throw Error('Enlaces para compartir fuera del alcance de la agenda.');
@@ -50,7 +50,7 @@ try{
  if(remote){
   git('fetch','origin','refs/heads/'+branch+':refs/remotes/origin/'+branch);
   const files=git('diff','--name-only','HEAD','origin/'+branch).split('\n').filter(Boolean);
-  if(files.some(f=>!stagedFiles.includes(f))||stagedFiles.some(f=>fs.existsSync(f) ? git('show','origin/'+branch+':'+f)!==fs.readFileSync(f,'utf8').trim() : git('ls-tree','origin/'+branch,'--',f)!==''))throw Error('La rama existente no coincide con la preparación comprobada. No se sobrescribe.');
+  if(files.some(f=>!stagedFiles.includes(f))||stagedFiles.some(f=>fs.existsSync(f) ? git('rev-parse','origin/'+branch+':'+f)!==git('hash-object',f) : git('ls-tree','origin/'+branch,'--',f)!==''))throw Error('La rama existente no coincide con la preparación comprobada. No se sobrescribe.');
  }else{
  git('switch','-c',branch);
  git('config','user.name','github-actions[bot]');git('config','user.email','41898282+github-actions[bot]@users.noreply.github.com');
@@ -84,6 +84,7 @@ try{
  }
  fs.cpSync('assets',path.join(review,'assets'),{recursive:true});
  fs.cpSync('share',path.join(review,'share'),{recursive:true});
+ fs.cpSync('p',path.join(review,'p'),{recursive:true});
  save({status:'prepared',requestId:event.inputs.request_id,counts:count(candidate.diff),actions,prUrl:pr.html_url,remoteSubmitted:true,reviewRequired:true,published:false,
   warnings:{scheduleConflicts:candidate.audit.scheduleConflicts.length,unclassified:candidate.audit.unclassified.length,locations:candidate.audit.pendingLocations.length},message:'Borrador preparado. José debe revisar y hacer el merge.'});
 }catch(e){save({status:'blocked',message:e.message,published:false,prUrl:null});console.error(e.message);process.exitCode=1;}
