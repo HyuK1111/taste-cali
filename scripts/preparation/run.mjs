@@ -7,6 +7,7 @@ const require=createRequire(import.meta.url),root=process.cwd();
 const resultPath=path.join(root,'preparation-result.json');
 const repository='HyuK1111/taste-cali';
 const permittedFiles=['agenda-data.json','index.html','es/index.html','sitemap.xml'];
+const {isSharePage}=require('./../build-share.cjs');
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
 const run=(...args)=>execFileSync(process.execPath,args,{stdio:'inherit'});
 const save=r=>fs.writeFileSync(resultPath,JSON.stringify(r,null,2)+'\n');
@@ -38,20 +39,24 @@ try{
  fs.writeFileSync('agenda-data.json',JSON.stringify(candidate.data)+'\n');
  const api=require(path.join(root,'agenda.js'));
  const actions=validateOccurrenceActions(api,candidate.data);
+ const previousShareFiles=git('ls-files','--','share/').split('\n').filter(isSharePage);
  run('scripts/build-seo.cjs','--production');
+ const {sharePages}=JSON.parse(fs.readFileSync('seo-build-report.json','utf8'));
+ if(!Array.isArray(sharePages)||sharePages.some(file=>!isSharePage(file)))throw Error('Enlaces para compartir fuera del alcance de la agenda.');
+ const stagedFiles=[...new Set([...permittedFiles,...previousShareFiles,...sharePages])];
  run('scripts/preparation/verify.cjs');
  if(dryRun){save({status:'verified-local',counts:count(candidate.diff),actions,requestId:event.inputs.request_id,published:false,prUrl:null});process.exit(0);}
  const latest=await github('/branches/main');if(latest.commit.sha!==baselineSha)throw Error('Main cambió durante las comprobaciones. Volver a preparar.');
  if(remote){
   git('fetch','origin','refs/heads/'+branch+':refs/remotes/origin/'+branch);
   const files=git('diff','--name-only','HEAD','origin/'+branch).split('\n').filter(Boolean);
-  if(files.some(f=>!permittedFiles.includes(f))||permittedFiles.some(f=>git('show','origin/'+branch+':'+f)!==fs.readFileSync(f,'utf8').trim()))throw Error('La rama existente no coincide con la preparación comprobada. No se sobrescribe.');
+  if(files.some(f=>!stagedFiles.includes(f))||stagedFiles.some(f=>fs.existsSync(f) ? git('show','origin/'+branch+':'+f)!==fs.readFileSync(f,'utf8').trim() : git('ls-tree','origin/'+branch,'--',f)!==''))throw Error('La rama existente no coincide con la preparación comprobada. No se sobrescribe.');
  }else{
  git('switch','-c',branch);
  git('config','user.name','github-actions[bot]');git('config','user.email','41898282+github-actions[bot]@users.noreply.github.com');
- git('add','--',...permittedFiles);git('diff','--cached','--check');
+ git('add','--',...stagedFiles);git('diff','--cached','--check');
  const staged=git('diff','--cached','--name-only').split('\n').filter(Boolean);
- if(staged.some(f=>!permittedFiles.includes(f)))throw Error('La preparación intentó incluir archivos fuera de la agenda.');
+ if(staged.some(f=>!stagedFiles.includes(f)))throw Error('La preparación intentó incluir archivos fuera de la agenda.');
  git('commit','-m','Prepare approved Taste Cali editorial update');
  if(git('branch','--show-current')!==branch)throw Error('Rama de destino incorrecta.');
  // Explicit destination is always a new codex branch; never main or a force push.
@@ -74,10 +79,11 @@ try{
  run('scripts/build-seo.cjs');
  // The local preview package contains only approved traveller-facing files.
  const review=path.join(root,'preparation-review');fs.mkdirSync(review,{recursive:true});
- for(const file of ['index.html','es/index.html','agenda-data.json','agenda.js','agenda-language.js','agenda-seo.js','brand-v03.css','styles.css']){
+ for(const file of ['index.html','es/index.html','agenda-data.json','agenda.js','agenda-language.js','agenda-seo.js','brand-v03.css','styles.css','share-plan.css']){
   fs.mkdirSync(path.dirname(path.join(review,file)),{recursive:true});fs.copyFileSync(file,path.join(review,file));
  }
  fs.cpSync('assets',path.join(review,'assets'),{recursive:true});
+ fs.cpSync('share',path.join(review,'share'),{recursive:true});
  save({status:'prepared',requestId:event.inputs.request_id,counts:count(candidate.diff),actions,prUrl:pr.html_url,remoteSubmitted:true,reviewRequired:true,published:false,
   warnings:{scheduleConflicts:candidate.audit.scheduleConflicts.length,unclassified:candidate.audit.unclassified.length,locations:candidate.audit.pendingLocations.length},message:'Borrador preparado. José debe revisar y hacer el merge.'});
 }catch(e){save({status:'blocked',message:e.message,published:false,prUrl:null});console.error(e.message);process.exitCode=1;}

@@ -378,3 +378,67 @@ body { background:var(--white); }
 .agenda-filters .agenda-views button[data-agenda-view="feria"][aria-pressed="true"] { background:var(--brand-ink); border-color:var(--pink); box-shadow:none; }
 .agenda-views [data-agenda-view="feria"] img { display:block; width:72px; max-width:100%; height:auto; }
 @media(max-width:400px) { .agenda-filters .agenda-views button { font-size:.875rem; line-height:1.15; } }
+
+/* A full-width 33px bar with a 44px target above the three service controls. */
+.event-toolbar .event-details { grid-row:1; }
+.event-toolbar > [data-service] { grid-row:3; }
+.share-plan-button {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:.4rem;
+  position:relative;
+  isolation:isolate;
+  grid-column:1 / -1;
+  grid-row:2;
+  min-height:44px;
+  margin:.125rem 0 .45rem;
+  padding:0 .6rem;
+  border:0;
+  background:transparent;
+  color:var(--brand-ink);
+  font:750 .8125rem/1.2 system-ui,sans-serif;
+  cursor:pointer;
+}
+.share-plan-button::before { content:""; position:absolute; inset:5.5px 0; z-index:-1; border-radius:.4rem; background:var(--pink); }
+.share-plan-button:hover { text-decoration:underline; text-underline-offset:.15em; }
+.top-pick-ticket .share-plan-button { color:var(--paper); }
+.top-pick-ticket .share-plan-button::before { background:var(--brand-ink); }
+.top-pick-ticket .share-plan-icon { color:var(--pink); }
+.share-plan-icon { display:block; width:16px; height:16px; background:currentColor; mask:url("./assets/share-plan.svg") center / contain no-repeat; }
+@media (min-width:501px) { .event-toolbar { grid-template-columns:repeat(3,max-content) minmax(0,1fr); } }
+
+.share-plan-dialog {
+  width:min(440px,calc(100% - 24px));
+  max-height:85dvh;
+  padding:1.1rem;
+  border:1px solid var(--muted);
+  border-radius:1.15rem;
+  background:var(--panel);
+  color:var(--paper);
+}
+.share-plan-dialog::backdrop { background:var(--brand-ink); }
+.share-plan-dialog-header { display:flex; justify-content:space-between; align-items:center; gap:.75rem; }
+.share-plan-dialog-header h2 { margin:0; font-size:1.35rem; }
+.share-plan-close { width:44px; height:44px; border:0; background:transparent; color:var(--paper); font-size:1.75rem; cursor:pointer; }
+.share-plan-summary { margin:.7rem 0 1rem; padding-inline-start:.7rem; border-inline-start:3px solid var(--pink); }
+.share-plan-option,.share-plan-whatsapp {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-height:48px;
+  margin-top:.55rem;
+  border:1px solid var(--muted);
+  border-radius:.55rem;
+  background:var(--brand-ink);
+  color:var(--paper);
+  text-decoration:none;
+  font:700 1rem system-ui,sans-serif;
+  cursor:pointer;
+}
+.share-plan-whatsapp { background:var(--pink); color:var(--brand-ink); border-color:var(--pink); }
+.share-plan-status { margin:.55rem 0 0; font-size:.875rem; color:var(--lime); }
+.share-plan-status:empty { display:none; }
+.share-plan-copy-field { width:100%; }
+@media (max-width:600px) { .share-plan-dialog { margin:auto auto 12px; } }

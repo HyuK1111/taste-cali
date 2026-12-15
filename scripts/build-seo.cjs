@@ -5,6 +5,7 @@ const crypto=require('node:crypto');
 const {parseHTML}=require('linkedom');
 const config=require('../seo.config.json');
 const api=require('../agenda.js');
+const {buildSharePages}=require('./build-share.cjs');
 const {translate}=require('../agenda-language.js');
 const root=path.resolve(__dirname,'..');
 const dataBytes=fs.readFileSync(path.join(root,'agenda-data.json'));
@@ -108,6 +109,7 @@ for(const [locale,entry] of Object.entries(languages)){
 const xml=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 const urls=Object.values(languages).map(e=>e.canonicalUrl);
 fs.writeFileSync(path.join(root,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(url=>'<url><loc>'+xml(url)+'</loc><lastmod>'+builtAt.toISOString().slice(0,10)+'</lastmod></url>').join('')+'</urlset>\n');
-const report={mode:production?'production-candidate':'local-review-noindex',builtAt:builtAt.toISOString(),canonical:canonical.href,brandEntry:config.brandUrl,inputUpdatedAt:content.updatedAt,dataSha256:hash(dataBytes),sourceRows:content.events.length,cards:activities.length,events:activities.filter(e=>!api.isSalsaClass(e)).length,classes:activities.filter(api.isSalsaClass).length,withCalendar:activities.filter(e=>api.calendarLink(e)).length,withMaps:activities.filter(e=>api.directionsLink(e)||api.httpsUrl(e.mapsSearchUrl)).length,withUber:activities.filter(e=>api.uberLink(e)).length,pages,sitemapUrls:urls,languages:['en','es'],eventRichResults:'Not claimed: these are language versions of one agenda, not individual event pages.',domainDependency:'tastecali.com currently redirects to GitHub Pages; language paths use the final hosting address. No DNS or redirect changes performed.',robotsDependency:'No project robots.txt: host-root configuration is outside this project.',regeneration:'Run this build whenever approved data or presentation changes; both language versions use the same input.'};
+const sharePages=buildSharePages({root,content,api,config,canonical,now:builtAt});
+const report={sharePages,mode:production?'production-candidate':'local-review-noindex',builtAt:builtAt.toISOString(),canonical:canonical.href,brandEntry:config.brandUrl,inputUpdatedAt:content.updatedAt,dataSha256:hash(dataBytes),sourceRows:content.events.length,cards:activities.length,events:activities.filter(e=>!api.isSalsaClass(e)).length,classes:activities.filter(api.isSalsaClass).length,withCalendar:activities.filter(e=>api.calendarLink(e)).length,withMaps:activities.filter(e=>api.directionsLink(e)||api.httpsUrl(e.mapsSearchUrl)).length,withUber:activities.filter(e=>api.uberLink(e)).length,pages,sitemapUrls:urls,languages:['en','es'],eventRichResults:'Not claimed: these are language versions of one agenda, not individual event pages.',domainDependency:'tastecali.com currently redirects to GitHub Pages; language paths use the final hosting address. No DNS or redirect changes performed.',robotsDependency:'No project robots.txt: host-root configuration is outside this project.',regeneration:'Run this build whenever approved data or presentation changes; both language versions use the same input.'};
 fs.writeFileSync(path.join(root,'seo-build-report.json'),JSON.stringify(report,null,2)+'\n');
-console.log(JSON.stringify(report,null,2));
+console.log(JSON.stringify({...report,sharePages:sharePages.length},null,2));

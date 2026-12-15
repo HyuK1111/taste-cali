@@ -1,0 +1,31 @@
+:root {
+  color-scheme:dark;
+  --carbon:#171218;
+  --panel:#252126;
+  --paper:#FFF8F0;
+  --muted:#C7BEC9;
+  --pink:#FF2E88;
+  background:var(--carbon);
+  color:var(--paper);
+  font:16px/1.4 system-ui,sans-serif;
+}
+* { box-sizing:border-box; }
+body { margin:0; }
+main { width:min(100%,460px); margin:auto; padding:20px 16px 32px; }
+.invitation { border-radius:.65rem; overflow:hidden; background:var(--panel); border:1px solid var(--panel); }
+.poster { min-height:160px; display:grid; grid-template-columns:24% minmax(0,1fr); border-top:4px solid var(--pink); background:var(--carbon); }
+.date { display:flex; flex-direction:column; justify-content:center; align-items:center; background:var(--category); color:var(--carbon); font-size:.8125rem; font-weight:800; text-transform:uppercase; }
+.date strong { font:900 clamp(2rem,10vw,3.2rem)/1.1 Impact,"Arial Narrow Bold",system-ui,sans-serif; }
+.poster-copy { padding:.65rem .7rem; min-width:0; }
+.poster-header { display:flex; gap:.5rem; align-items:center; justify-content:space-between; }
+.category { color:var(--category); font-size:.6875rem; font-weight:850; letter-spacing:.08em; text-transform:uppercase; }
+.logo-link { display:inline-flex; flex:none; align-items:center; justify-content:center; gap:.2rem; min-height:44px; min-width:58px; padding:.2rem .3rem; border:1px solid var(--muted); border-radius:.35rem; color:var(--paper); text-decoration:none; font-size:.7rem; }
+.logo-link img { width:39px; height:auto; }
+.logo-link:hover { border-color:var(--pink); }
+h1 { margin:.38rem 0 .22rem; color:var(--paper); font:900 clamp(1.3rem,6.2vw,1.95rem)/1.03 Impact,Haettenschweiler,"Arial Narrow Bold",system-ui,sans-serif; text-transform:uppercase; overflow-wrap:anywhere; }
+.poster-copy p { margin:.25rem 0 0; font-size:.75rem; }
+.invitation-details { padding:.75rem; display:grid; gap:.5rem; }
+.invitation-details p { margin:0 0 .25rem; color:var(--muted); font-size:.875rem; }
+.invitation-details a { display:grid; place-items:center; min-height:44px; padding:.55rem; border:1px solid var(--muted); border-radius:.35rem; color:var(--paper); font-weight:750; text-decoration:none; }
+.invitation-details .ticket-link { background:var(--pink); border-color:var(--pink); color:var(--carbon); }
+a:focus-visible { outline:2px solid #00CCFF; outline-offset:3px; }
