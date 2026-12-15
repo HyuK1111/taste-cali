@@ -8,6 +8,7 @@
     "test:seo": "node --test tests/*.test.cjs"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
     "linkedom": "0.18.15"
   }
 }
