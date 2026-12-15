@@ -1876,6 +1876,74 @@ function findDestination(event, records) {
     }
     return {summary,details};
   }
+  function sharePlanButton(title,id,locale) {
+    const es=locale==="es";
+    const label=es?"Compartir plan":"Share this plan";
+    const button=tag("button","share-plan-button");
+    button.type="button";
+    button.setAttribute("aria-label", (es?"Compartir ":"Share ")+title);
+    const icon=tag("span","share-plan-icon");
+    icon.setAttribute("aria-hidden","true");
+    button.append(icon,tag("span","",label));
+    button.addEventListener("click",()=>openPlanShare(button,title,id,es));
+    return button;
+  }
+  function openPlanShare(button,title,id,es) {
+    const label=(en,spanish)=>es?spanish:en;
+    const origin=new URL(document.baseURI);
+    const url=new URL("share/"+(es?"es/":"en/")+encodeURIComponent(id)+"/",origin).href;
+    const text=label("Want to go to "+title+"?","¿Vamos a "+title+"?")+"\n"+url;
+    const dialog=tag("dialog","share-plan-dialog");
+    const header=tag("div","share-plan-dialog-header");
+    const heading=tag("h2","",""+label("Share this plan","Compartir plan"));
+    heading.id="share-plan-dialog-title";
+    dialog.setAttribute("aria-labelledby",heading.id);
+    const close=tag("button","share-plan-close","×");
+    close.type="button";
+    close.setAttribute("aria-label",label("Close","Cerrar"));
+    close.addEventListener("click",()=>dialog.close());
+    header.append(heading,close);
+    dialog.append(header,tag("p","share-plan-summary",title));
+    dialog.append(action("WhatsApp ↗","https://wa.me/?text="+encodeURIComponent(text),"share-plan-whatsapp"));
+    const copy=tag("button","share-plan-option",label("Copy link","Copiar enlace"));
+    copy.type="button";
+    const status=tag("p","share-plan-status");
+    status.setAttribute("role","status");
+    copy.addEventListener("click",async()=>{
+      try {
+        await navigator.clipboard.writeText(url);
+        status.textContent=label("Link copied","Enlace copiado");
+      } catch {
+        const field=tag("input","share-plan-copy-field");
+        field.value=url;
+        field.readOnly=true;
+        field.setAttribute("aria-label",label("Plan link","Enlace del plan"));
+        status.replaceChildren(field);
+        field.select();
+      }
+    });
+    dialog.append(copy);
+    if(typeof navigator.share==="function") {
+      const more=tag("button","share-plan-option",label("More sharing options","Más opciones para compartir"));
+      more.type="button";
+      more.addEventListener("click",async()=>{
+        try {
+          await navigator.share({text});
+          dialog.close();
+        } catch(error) {
+          if(error.name!=="AbortError")status.textContent=label("Use WhatsApp or copy the link.","Usa WhatsApp o copia el enlace.");
+        }
+      });
+      dialog.append(more);
+    }
+    dialog.append(status);
+    dialog.addEventListener("close",()=>{
+      dialog.remove();
+      button.focus();
+    });
+    document.body.append(dialog);
+    dialog.showModal();
+  }
   function eventCard(event,selection={}) {
     const locale = selection.language || "en";
     const localize = value => translate(value, locale);
@@ -1985,18 +2053,6 @@ function findDestination(event, records) {
     if(booking&&booking!==official)body.append(action(localize("Booking link"),booking));
     const remarks=localize(event.specialRemarks);
     if(remarks&&!sections.has(remarks))body.append(tag("p","event-detail",remarks));
-    const copyLink=tag("button","copy-event-link",localize("Copy event link"));
-    copyLink.type="button";
-    copyLink.addEventListener("click",async()=>{
-      try{
-        await navigator.clipboard.writeText(globalThis.TasteCaliSEO?.shareURL(item.id,locale)||"https://tastecali.com/#"+encodeURIComponent(item.id));
-        copyLink.textContent=localize("Link copied");
-      }catch{
-        const link=action(localize("Open event link"),globalThis.TasteCaliSEO?.shareURL(item.id,locale)||"https://tastecali.com/#"+encodeURIComponent(item.id),"event-copy-fallback");
-        copyLink.replaceWith(link);
-      }
-    });
-    body.append(copyLink);
     if(!body.childElementCount)details.hidden=true;
     details.append(body);
     const calendar=calendarLink(event,selection);
@@ -2033,6 +2089,7 @@ function findDestination(event, records) {
       toolbar.append(control);
     }
     toolbar.prepend(details);
+    toolbar.insertBefore(sharePlanButton(eventTitle, item.id, locale), details.nextSibling);
     panel.append(toolbar);
     item.append(date);
     item.append(panel);
