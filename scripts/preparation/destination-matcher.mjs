@@ -6,7 +6,7 @@ export function findDestination(event, records) {
   const address=value=>{
     const raw=normalize(value).replace(/\b(?:cra|cr|kr)\.?\s*/g,'carrera ').replace(/\bcl\.?\s*/g,'calle ').replace(/\bdg\.?\s*/g,'diagonal ');
     const street=raw.match(/\b(?:calle|carrera|diagonal|avenida)\s+[^,·]*#[^,·]+/);
-    return (street?street[0]:raw).replace(/\s+/g,'').replace(/\./g,'');
+    return (street?street[0]:raw).replace(/[–—−]/g,'-').replace(/\s+/g,'').replace(/\./g,'');
   };
   if(!/^tc-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(event.id||''))return null;
   const candidates=records.filter(r=>venue(r.venue)===venue(event.venue)&&address(r.address)===address(event.address));
