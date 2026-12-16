@@ -382,6 +382,22 @@
     const translated = Object.hasOwn(spanish, normalized) ? spanish[normalized] : editorialUpdates[normalized] ?? editorial[normalized];
     return (typeof translated === "string" ? translated : value).replace(/\b(COP\s+\d{1,3}(?:,\d{3})+)\b/g, amount => amount.replaceAll(",", "."));
   }
+  Object.assign(editorialUpdates, {
+    "Prices vary by section. Check official tickets.": "Precio según sector. Consulta la boletería oficial.",
+    "From COP 115,000 through 20 December": "Desde COP 115.000 hasta el 20 de diciembre",
+    "Stage III: from COP 115,000 including service fees, through 20 December or until sold out. Full-price stage: from COP 128,000 from 21 December. Prices vary by section; check the booking link for availability.": "Etapa III desde COP 115.000 con servicio incluido, hasta el 20 de diciembre o agotar existencias. Desde el 21 de diciembre, tarifa plena desde COP 128.000. Los precios varían según sector. Consulta la disponibilidad en el enlace de compra.",
+    "Thursday night · Show starts at midnight (00:00 Friday, 18 December). Doors to be confirmed.": "Noche del jueves. El show empieza a medianoche (00:00 del viernes 18 de diciembre). Apertura de puertas por confirmar.",
+    "16 Dec: 20:30–21:30. Feria time on 23 Dec: 20:00–21:00.": "16 de diciembre de 20:30 a 21:30. Horario de Feria el 23 de diciembre de 20:00 a 21:00.",
+    "Salsa Nights at La Caldera del Diablo": "Noches de salsa en La Caldera del Diablo",
+    "Feria Guided Tours · Museo de la Salsa": "Visitas guiadas de Feria · Museo de la Salsa",
+    "Feria Salsa Class · Salsa Caleña": "Clase de salsa caleña · Feria",
+    "Feria Salsa Class · El Manicero": "Clase de salsa de Feria · El Manicero",
+    "Feria Bachata Workshop": "Taller de bachata · Feria",
+    "Feria Workshop · Iniciación y Línea": "Taller de Feria · Iniciación y línea",
+    "Feria price not confirmed. Check with the school.": "Tarifa de Feria por confirmar. Consulta con la escuela.",
+    "Salsa caleña (1hr) + another rhythm (30 min)": "Salsa caleña (1 h) + otro ritmo (30 min)",
+    "Bailadores Póker · Dance Competition Final": "Bailadores Póker · Final del concurso de baile"
+  });
   const languageApi = {translate};
   if (typeof module === "object" && module.exports) module.exports = languageApi;
   else globalThis.TasteCaliLanguage = languageApi;

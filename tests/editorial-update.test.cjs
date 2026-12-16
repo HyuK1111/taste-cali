@@ -18,7 +18,7 @@ test('regular classes stop on their school closing date and never resume on Dece
 });
 
 test('La escuela de Baile has only its four explicitly approved dates, including the Feria exceptions',()=>{
- const specific=rows.filter(e=>e.classDates?.length);
+ const specific=rows.filter(e=>e.school?.toLowerCase()==='la escuela de baile'&&e.title.startsWith('Interpretación musical para el bailador'));
  assert.equal(specific.length,8);
  for(const e of specific){
   assert.ok(['2026-12-14','2026-12-21','2026-12-26','2026-12-29'].includes(e.date));

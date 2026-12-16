@@ -1700,7 +1700,7 @@ function findDestination(event, records) {
   const address=value=>{
     const raw=normalize(value).replace(/\b(?:cra|cr|kr)\.?\s*/g,'carrera ').replace(/\bcl\.?\s*/g,'calle ').replace(/\bdg\.?\s*/g,'diagonal ');
     const street=raw.match(/\b(?:calle|carrera|diagonal|avenida)\s+[^,·]*#[^,·]+/);
-    return (street?street[0]:raw).replace(/\s+/g,'').replace(/\./g,'');
+    return (street?street[0]:raw).replace(/[–—−]/g,'-').replace(/\s+/g,'').replace(/\./g,'');
   };
   if(!/^tc-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(event.id||''))return null;
   const candidates=records.filter(r=>venue(r.venue)===venue(event.venue)&&address(r.address)===address(event.address));
@@ -1857,7 +1857,8 @@ function findDestination(event, records) {
     // Keep the full source intact; only its presentation is split.
     // Never present a subscription or a pack as an individual class price.
     let summary=missing,remaining=raw;
-    if(first&&!packageOnly&&!uncertain&&(free||amounts.length===1)) {
+    const sectionPricing=first==="Prices vary by section. Check official tickets.";
+    if(first&&!packageOnly&&!uncertain&&(free||amounts.length===1||sectionPricing)) {
       summary=first.replace(/^\$\s*/,'').replace(/^free\b/i,'Free');
       remaining=raw.slice(first.length).replace(/^[;\s]+/,'');
     }
