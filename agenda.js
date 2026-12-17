@@ -1889,6 +1889,19 @@ function findDestination(event, records) {
     button.addEventListener("click",()=>openPlanShare(button,title,id,es));
     return button;
   }
+  const PLAN_LINK_ICONS = {
+    official: '<path d="M14 4h6v6m0-6-8 8"/><path d="M11 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-6"/>',
+    booking: '<path d="M21 8V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v2a4 4 0 0 1 0 8v2a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-2a4 4 0 0 1 0-8Z"/><path d="M14 8h.01M14 12h.01M14 16h.01"/>'
+  };
+  function planLink(type,label,url) {
+    const link=action('',url,'plan-secondary');
+    const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    icon.setAttribute('viewBox','0 0 24 24');
+    icon.setAttribute('aria-hidden','true');
+    icon.innerHTML=PLAN_LINK_ICONS[type];
+    link.append(icon,tag('span','',label));
+    return link;
+  }
   function openPlanShare(button,title,id,es) {
     const label=(en,spanish)=>es?spanish:en;
     const origin=new URL(document.baseURI);
@@ -2051,8 +2064,6 @@ function findDestination(event, records) {
         sections.add(content);
       }
     }
-    if(official)body.append(action(localize("Official link"),official));
-    if(booking&&booking!==official)body.append(action(localize("Booking link"),booking));
     const remarks=localize(event.specialRemarks);
     if(remarks&&!sections.has(remarks))body.append(tag("p","event-detail",remarks));
     if(!body.childElementCount)details.hidden=true;
@@ -2091,7 +2102,11 @@ function findDestination(event, records) {
       toolbar.append(control);
     }
     toolbar.prepend(details);
-    toolbar.insertBefore(sharePlanButton(eventTitle, item.id, locale), details.nextSibling);
+    const planActions=tag('div','plan-actions');
+    if(official&&official!==booking)planActions.append(planLink('official',localize('Official link'),official));
+    if(booking)planActions.append(planLink('booking',localize('Booking link'),booking));
+    planActions.append(sharePlanButton(eventTitle,item.id,locale));
+    toolbar.insertBefore(planActions,details.nextSibling);
     panel.append(toolbar);
     item.append(date);
     item.append(panel);
