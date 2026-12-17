@@ -62,5 +62,21 @@ globalThis.TasteShareReview = [
       "agenda": "./es/#tc-748de3f6-79ca-4229-b5e6-4d22e4b22007",
       "alt": "Súper Concierto · 27 de diciembre · 17:00–03:00 · Estadio Olímpico Pascual Guerrero"
     }
+  },
+  {
+    "en": {
+      "title": "Salsa Nights at La Caldera del Diablo",
+      "cover": null,
+      "fallback": "p/en/6168b1f9c5f5/social.png",
+      "agenda": "./#tc-6168b1f9-c5f5-422f-8919-8eff94bb9414",
+      "alt": "Salsa Nights at La Caldera del Diablo · 17 December · 20:30–03:00"
+    },
+    "es": {
+      "title": "Noches de salsa en La Caldera del Diablo",
+      "cover": null,
+      "fallback": "p/es/6168b1f9c5f5/social.png",
+      "agenda": "./es/#tc-6168b1f9-c5f5-422f-8919-8eff94bb9414",
+      "alt": "Noches de salsa en La Caldera del Diablo · 17 de diciembre · 20:30–03:00"
+    }
   }
 ];
