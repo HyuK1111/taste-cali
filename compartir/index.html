@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<base href="../">
+<title>Taste Cali · Vistas de Compartir</title>
+<link rel="stylesheet" href="compartir/vistas-compartir.css">
+<script src="agenda-seo.js" defer></script>
+<script src="compartir/prueba-compartir-datos.js" defer></script>
+<script src="compartir/vistas-compartir.js" defer></script>
+</head>
+<body>
+<main>
+<header class="page-header"><img src="assets/logo-warm.svg" alt="Taste Cali"><h1 data-copy="title">Vistas de Compartir</h1></header>
+<div class="controls">
+  <nav class="choices languages" aria-label="Idioma"><button type="button" data-language="es" aria-pressed="true">Español</button><button type="button" data-language="en" aria-pressed="false">English</button></nav>
+  <label for="plan"><span data-copy="plan">Plan de ejemplo</span>
+    <select id="plan">
+      <option value="0">Salsódromo</option>
+      <option value="3">Súper Concierto</option>
+      <option value="2" data-copy="className">El Manicero · 18 dic</option>
+      <option value="1">Hotel Intercontinental</option>
+    </select>
+  </label>
+</div>
+<nav class="choices channels" aria-label="Vista">
+  <button type="button" data-view="menu" data-copy="menu">Menú Compartir</button>
+  <button type="button" data-view="whatsapp">WhatsApp</button>
+  <button type="button" data-view="copy" data-copy="copy">Copiar enlace</button>
+  <button type="button" data-view="native" data-copy="nativeShort">Menú del teléfono</button>
+  <button type="button" data-view="instagram">Instagram</button>
+</nav>
+
+<section class="view" id="menu" aria-labelledby="menu-heading">
+  <div class="surface">
+    <h2 id="menu-heading" data-copy="share">Compartir plan</h2>
+    <p data-plan-title></p>
+    <div class="menu-options">
+      <button type="button" data-view="whatsapp" class="primary">WhatsApp</button>
+      <button type="button" data-view="copy" data-copy="copy">Copiar enlace</button>
+      <button type="button" data-view="native" data-copy="native">Más opciones para compartir</button>
+    </div>
+  </div>
+  <p class="note" data-copy="menuNote">La última opción aparece en dispositivos compatibles.</p>
+</section>
+
+<section class="view" id="whatsapp" aria-labelledby="whatsapp-heading" hidden>
+  <h2 id="whatsapp-heading">WhatsApp</h2>
+  <p class="note" data-copy="whatsappNote">Simulación de la tarjeta. WhatsApp decide cómo muestra el enlace y la imagen.</p>
+  <div class="surface">
+    <img class="art" alt="" data-art referrerpolicy="no-referrer">
+    <a class="plan-cta" data-agenda><span class="logo" aria-hidden="true"></span><span data-copy="cta">Ver en Taste Cali</span></a>
+  </div>
+  <details><summary data-copy="seeMessage">Ver el mensaje que prepara el botón</summary><pre data-message></pre></details>
+</section>
+
+<section class="view" id="copy" aria-labelledby="copy-heading" hidden>
+  <h2 id="copy-heading" data-copy="copy">Copiar enlace</h2>
+  <div class="surface">
+    <p data-plan-title></p>
+    <p class="note" data-copy="copyNote">Copia la URL de la ficha en el idioma elegido, lista para pegar en otra app.</p>
+    <button class="primary" id="copy-button" type="button" data-copy="copy">Copiar enlace</button>
+    <p id="copy-status" role="status"></p>
+  </div>
+</section>
+
+<section class="view" id="native" aria-labelledby="native-heading" hidden>
+  <h2 id="native-heading" data-copy="native">Más opciones para compartir</h2>
+  <div class="surface">
+    <p data-plan-title></p>
+    <p data-copy="nativeNote">El teléfono recibe la pregunta y el enlace, y muestra las apps disponibles en ese dispositivo.</p>
+    <details><summary data-copy="seeMessage">Ver el mensaje que prepara el botón</summary><pre data-message></pre></details>
+  </div>
+</section>
+
+<section class="view" id="instagram" aria-labelledby="instagram-heading" hidden>
+  <h2 id="instagram-heading" data-copy="story">Historia de Instagram</h2>
+  <p class="note" data-copy="instagramNote">Maqueta de una historia. El enlace se pega en el sticker Enlace usando Copiar enlace.</p>
+  <div class="surface story">
+    <img class="story-brand" src="assets/logo-warm.svg" alt="Taste Cali">
+    <img class="art" alt="" data-art referrerpolicy="no-referrer">
+    <a class="plan-cta" data-agenda><span class="logo" aria-hidden="true"></span><span data-copy="cta">Ver en Taste Cali</span></a>
+  </div>
+</section>
+</main>
+</body>
+</html>

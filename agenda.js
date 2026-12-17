@@ -1904,10 +1904,9 @@ function findDestination(event, records) {
   }
   function openPlanShare(button,title,id,es) {
     const label=(en,spanish)=>es?spanish:en;
-    const origin=new URL(document.baseURI);
-    const relative=globalThis.TasteCaliSEO?.shortSharePath(id,es?"es":"en");
-    const url=new URL(relative||"share/"+(es?"es/":"en/")+encodeURIComponent(id)+"/",origin).href;
-    const text=label("Want to go to "+title+"?","¿Vamos a "+title+"?")+"\n"+url;
+    const message=globalThis.TasteCaliSEO?.shareMessage(title,id,es?"es":"en",document.baseURI);
+    if(!message)return;
+    const {url,text}=message;
     const dialog=tag("dialog","share-plan-dialog");
     const header=tag("div","share-plan-dialog-header");
     const heading=tag("h2","",""+label("Share this plan","Compartir plan"));
