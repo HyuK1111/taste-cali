@@ -34,7 +34,7 @@ test('the five source-corrected allies remain in Feria without the official logo
  for(const id of ['tc-5b2f093c-266f-4e68-ae53-e8688c40a68b','tc-748de3f6-79ca-4229-b5e6-4d22e4b22007','tc-20e4a7ab-ccf5-42f4-a444-f59c9f034209','tc-47e0ef33-5433-4d74-b5a1-854328c8b9a9','tc-80a6ac6b-5f7c-41ce-9b83-d34f91a4a009']){
   const item=content.events.find(e=>e.id===id);assert.ok(item,id);assert.equal(item.officialFeriaEvent,false);assert.equal(item.feriaProgramme,'Aliado');assert.ok(api.isFeriaProgramme(item));
  }
- const parade=content.events.find(e=>/Salsódromo.*Street Parade/.test(e.title));
+ const parade=content.events.find(e=>e.id==='tc-be680662-c87d-461a-92c0-0dc692ba1d89');
  assert.ok(parade);assert.equal(parade.officialFeriaEvent,true);assert.ok(api.isFeriaProgramme(parade));
 });
 test('the Feria button exists in both initial language pages with the canonical logo and an accessible name',()=>{
