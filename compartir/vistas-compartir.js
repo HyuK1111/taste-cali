@@ -37,7 +37,7 @@ function selectedPlan() {
 }
 function preparedShare(plan) {
   const id = plan.agenda.split('#')[1];
-  return globalThis.TasteCaliSEO.shareMessage(plan.title, id, locale, document.baseURI);
+  return globalThis.TasteCaliSEO.shareMessage(plan.title, id, locale);
 }
 function selectView(view) {
   active = view;

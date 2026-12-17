@@ -19,13 +19,15 @@
     const locale = language === "es" ? "es" : "en";
     const path = shortSharePath(occurrenceId, locale);
     if (!path) return null;
-    const url = new URL(path, base).href;
+    const settings = base ? null : JSON.parse(document.getElementById("agenda-seo-config")?.textContent || "{}");
+    const url = new URL(path, base || settings.brandUrl).href;
     const manicero = /^tc-(?:d3c66c34-2008-49d3-8a37-0e3a5d8c7112|92fb4050-ad7d-44de-8eab-11218f122102)-20\d{2}-\d{2}-\d{2}$/.test(occurrenceId);
     const name = title.replace(/\s+/g, " ").trim();
     const question = locale === "es" ? "¿Vamos a " + name + "?"
       : manicero ? "Want to join for a Salsa Caleña class at El Manicero?"
       : "Want to go to " + name + "?";
-    return {url, text: question + "\n" + url};
+    const invitation = locale === "es" ? "Mira el plan en Taste Cali: " : "Here’s the plan on Taste Cali: ";
+    return {url, text: question + "\n" + invitation + url};
   }
   function init() {
     const source = document.getElementById("agenda-seo-config");

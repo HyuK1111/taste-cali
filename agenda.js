@@ -1904,7 +1904,7 @@ function findDestination(event, records) {
   }
   function openPlanShare(button,title,id,es) {
     const label=(en,spanish)=>es?spanish:en;
-    const message=globalThis.TasteCaliSEO?.shareMessage(title,id,es?"es":"en",document.baseURI);
+    const message=globalThis.TasteCaliSEO?.shareMessage(title,id,es?"es":"en");
     if(!message)return;
     const {url,text}=message;
     const dialog=tag("dialog","share-plan-dialog");
