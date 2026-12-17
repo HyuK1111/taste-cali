@@ -16,8 +16,10 @@ const escape = value => String(value).replace(/[&<>"']/g, c => ({
 function publishedCheckout(event, summary, api, now) {
   // A published reservation link may be a phone, enquiry or form. Only promote
   // known ticket-office pages from the public source for confirmed paid plans.
-  const price = /^COP\s+([\d.,]+)/i.exec(summary);
-  if (event.status !== 'confirmed' || !price || Number(price[1].replace(/[,.]/g,'')) <= 0) return null;
+  const price = /^(?:From\s+)?COP\s+([\d.,]+)/i.exec(summary);
+  const tieredTickets = /^Prices vary by section\. Check official tickets\.$/i.test(summary);
+  const paid = tieredTickets || (price && Number(price[1].replace(/[,.]/g,'')) > 0);
+  if (event.status !== 'confirmed' || !paid) return null;
   const end = api.eventEndsAt(event);
   if (!end || now >= end) return null;
   const link = api.httpsUrl(event.bookingUrl);
@@ -25,6 +27,7 @@ function publishedCheckout(event, summary, api, now) {
   const {hostname, pathname, searchParams} = new URL(link);
   const checkout = {
     'masboleteria.com': /^\/event\/[^/]+\/register\/?$/,
+    'www.masboleteria.com': /^\/event\/[^/]+\/register\/?$/,
     'fanki.co': /^\/col\/checkout\/publication\//,
     'boletaenlinea.co': /^\/los-eventos\/[^/]+\/?$/,
     'www.taquillalive.com': /^\/book-performance\//,
@@ -73,7 +76,7 @@ function buildSharePages({root, content, api, config, canonical, now}) {
       const colors = {classes:'#CEFF00',dancing:'#C058FF',music:'#00CCFF',beyond:'#FF2E88',culture:'#FF4500'};
       const accent = colors[event.primaryCategory] || '#FF2E88';
       const buy = publishedCheckout(event, price, api, now);
-      const copy = [facts,local('Cali time','Hora de Cali'),translate(price,locale)].filter(Boolean).join(' · ');
+      const posterAlt = [name, facts, translate(price,locale)].filter(Boolean).join(' · ');
       const assetPrefix = '../../../';
       const agendaPath = assetPrefix + config.languages[locale].path + '#' + id;
       const image = renderImage({
@@ -82,6 +85,12 @@ function buildSharePages({root, content, api, config, canonical, now}) {
       });
       const imageURL = new URL(imageFile,canonical);
       imageURL.searchParams.set('v',createHash('sha256').update(image).digest('hex').slice(0,10));
+      const fallbackArt = assetPrefix + imageFile;
+      const cover = api.httpsUrl(config.officialPlanCovers?.[event.id]);
+      const socialImage = cover || imageURL.href;
+      const artFallback = cover
+        ? ` data-fallback="${escape(fallbackArt)}" onerror="this.onerror=null;this.src=this.dataset.fallback"`
+        : '';
       const html = `<!doctype html>
 <html lang="${locale}">
 <head>
@@ -89,30 +98,26 @@ function buildSharePages({root, content, api, config, canonical, now}) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,follow">
 <title>${escape(name)} | Taste Cali</title>
+<link rel="canonical" href="${escape(openURL)}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Taste Cali">
 <meta property="og:title" content="${escape(name)}">
 <meta property="og:description" content="${escape(facts)}">
 <meta property="og:url" content="${escape(openURL)}">
 <meta property="og:locale" content="${config.languages[locale].ogLocale}">
-<meta property="og:image" content="${escape(imageURL.href)}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${escape(name)}">
+<meta property="og:image" content="${escape(socialImage)}">
+${cover ? '' : '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">'}
+<meta property="og:image:alt" content="${escape(posterAlt)}">
 <link rel="icon" href="${assetPrefix}assets/logo-fucsia.svg">
 <link rel="stylesheet" href="${assetPrefix}share-plan.css">
 </head>
 <body><main>
-<article class="invitation" style="--category:${accent}">
-<div class="poster">
-<div class="date"><span>${escape(format({weekday:'short'}))}</span><strong>${escape(day)}</strong><span>${escape(format({month:'short'}))}</span></div>
-<div class="poster-copy">
-<div class="poster-header"><span class="category">${escape(category)}</span><a class="logo-link" href="${escape(config.brandUrl)}" aria-label="${local('Open tastecali.com','Abrir tastecali.com')}"><img src="${assetPrefix}assets/logo-warm.svg" width="39" height="29" alt="Taste Cali"><span aria-hidden="true">↗</span></a></div>
-<h1>${escape(name)}</h1><p>${escape([event.startTime,venue].filter(Boolean).join(' · '))}</p>
-</div></div>
-<div class="invitation-details"><p>${escape(copy)}</p>
+<article class="invitation">
+<img class="plan-art" src="${escape(cover || fallbackArt)}" alt="${escape(posterAlt)}" referrerpolicy="no-referrer"${artFallback}>
+<div class="invitation-details">
+${notice ? '<p class="plan-notice">'+escape(notice)+'</p>' : ''}
 ${buy ? '<a class="ticket-link" href="'+escape(buy)+'">'+local('Buy tickets','Comprar entradas')+' ↗</a>' : ''}
-<a class="agenda-link" href="${escape(agendaPath)}">${local('View plan in the agenda','Ver el plan en la agenda')}</a>
+<a class="agenda-link" href="${escape(agendaPath)}"><img src="${assetPrefix}assets/logo-warm.svg" width="42" height="31" alt="">${local('View on Taste Cali','Ver en Taste Cali')}</a>
 </div></article>
 </main></body></html>
 `;
