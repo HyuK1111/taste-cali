@@ -411,6 +411,7 @@
 });
   Object.assign(editorialUpdates, {"Cali Flow Latino live":"Cali Flow Latino en vivo", "set time to be announced.":"hora de presentación por anunciar.", "Free entry 20:00–21:00":"Entrada gratis de 20:00 a 21:00", "COP 30.000 · Free entry 20:00–21:00":"COP 30.000 · Entrada gratis de 20:00 a 21:00"});
   Object.assign(editorialUpdates, {"Estimated cover. Free entry 20:00–21:00.":"Entrada estimada. Entrada gratis de 20:00 a 21:00."});
+  Object.assign(editorialUpdates, {"From COP 171,000": "Desde COP 171.000", "Final sales phase. Price includes service. Prices vary by section. Boxes for 10 available. See booking link.": "Etapa final de venta. El precio incluye servicio y varía según el sector. Hay palcos para 10 personas. Consulta el enlace de compra."});
   const languageApi = {translate};
   if (typeof module === "object" && module.exports) module.exports = languageApi;
   else globalThis.TasteCaliLanguage = languageApi;
