@@ -398,6 +398,19 @@
     "Salsa caleña (1hr) + another rhythm (30 min)": "Salsa caleña (1 h) + otro ritmo (30 min)",
     "Bailadores Póker · Dance Competition Final": "Bailadores Póker · Final del concurso de baile"
   });
+  Object.assign(editorialUpdates, {
+  "An open-air market with over 150 local businesses, food and a live performance by Cali Flow Latino.": "Un mercado al aire libre con más de 150 emprendimientos locales, gastronomía y una presentación en vivo de Cali Flow Latino.",
+  "Cali Flow Latino live · set time to be announced.": "Cali Flow Latino en vivo · hora de presentación por anunciar.",
+  "Calle 9 between Carrera 62 Bis and Carrera 66, Cali": "Calle 9 entre carrera 62 Bis y carrera 66, Cali",
+  "Friday nights bring locals and internationals together for guaguancó, timba, montuno and descarga. A good vibe and reasonable prices make it easy to settle in for the night. Extended opening hours, dance until 05:00.": "Los viernes se encuentran caleños y extranjeros al ritmo de guaguancó, timba, montuno y descarga. Buen ambiente y precios que invitan a quedarse. Horario extendido: baila hasta las 05:00.",
+  "Inbetween 20:30 - 21:00 start of salsa class.": "La clase de salsa empieza entre las 20:30 y las 21:00.",
+  "Salsa bassist Bobby Valentín performs live with his orchestra at La Topa Tolondra for the second of two Feria concerts. Both dates are sold out.": "El bajista salsero Bobby Valentín toca con su orquesta en La Topa Tolondra en el segundo de sus dos conciertos de Feria. Las entradas para ambas fechas están agotadas.",
+  "Sold out": "Agotado",
+  "Officially sold out.": "Entradas oficialmente agotadas.",
+  "The Stage III starting price includes service fees and applies through 20 December or until sold out. Full-price stage: from COP 128.000 from 21 December. Prices vary by section. Check the booking link for availability.": "El precio inicial de la etapa III incluye servicio y aplica hasta el 20 de diciembre o agotar existencias. Desde el 21 de diciembre, tarifa plena desde COP 128.000. Los precios varían según sector. Consulta la disponibilidad en el enlace de compra."
+});
+  Object.assign(editorialUpdates, {"Cali Flow Latino live":"Cali Flow Latino en vivo", "set time to be announced.":"hora de presentación por anunciar.", "Free entry 20:00–21:00":"Entrada gratis de 20:00 a 21:00", "COP 30.000 · Free entry 20:00–21:00":"COP 30.000 · Entrada gratis de 20:00 a 21:00"});
+  Object.assign(editorialUpdates, {"Estimated cover. Free entry 20:00–21:00.":"Entrada estimada. Entrada gratis de 20:00 a 21:00."});
   const languageApi = {translate};
   if (typeof module === "object" && module.exports) module.exports = languageApi;
   else globalThis.TasteCaliLanguage = languageApi;
