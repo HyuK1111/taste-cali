@@ -1690,6 +1690,26 @@
       "tc-3e8988e7-931c-46e1-81b6-aa9818415a1a",
       "tc-1e363bb3-cc70-444d-ada3-e56283da07f8"
     ]
+  },
+  {
+    "key": "La Novena · Calle 9 con Carrera 66",
+    "venue": "La Novena",
+    "address": "Calle 9 between Carrera 62 Bis and Carrera 66, Cali",
+    "latitude": 3.3982422,
+    "longitude": -76.544634,
+    "checkedAt": "2026-12-18",
+    "source": "https://90minutos.co/cali/nueva-edicion-de-borondo-donde-y-cuando-sera-14-12-2026/amp/",
+    "mapsVerified": true,
+    "drop": {
+      "addressLine1": "Calle 9  Carrera 66",
+      "addressLine2": "Cl. 9  Cra. 66, Gran Limonar, Cali, Valle del Cauca",
+      "id": "Ej5DbC4gOSAmIENyYS4gNjYsIEdyYW4gTGltb25hciwgQ2FsaSwgVmFsbGUgZGVsIENhdWNhLCBDb2xvbWJpYSJmImQKFAoSCYXF2OpWoTCOEdtdf6SEGoYwEhQKEgmFxdjqVqEwjhHbXX-khBqGMBoUChIJDUgiZqOmMI4R26E24BDUOk8aFAoSCZEsHgZRoTCOEdJr6US-aRoeIgoN1ocGAhU8N2DS",
+      "source": "SEARCH",
+      "latitude": 3.3982422,
+      "longitude": -76.544634,
+      "provider": "google_places"
+    },
+    "arrivalNote": "Public street junction at one end of the published route. Not a confirmed event entrance."
   }
 ];
 // Shared by the browser and source projector. A new approved row at a known
@@ -1858,7 +1878,8 @@ function findDestination(event, records) {
     // Never present a subscription or a pack as an individual class price.
     let summary=missing,remaining=raw;
     const sectionPricing=first==="Prices vary by section. Check official tickets.";
-    if(first&&!packageOnly&&!uncertain&&(free||amounts.length===1||sectionPricing)) {
+    const soldOut=/^sold out[.!]?$/i.test(first);
+    if(first&&!packageOnly&&!uncertain&&(free||amounts.length===1||sectionPricing||soldOut)) {
       summary=first.replace(/^\$\s*/,'').replace(/^free\b/i,'Free');
       remaining=raw.slice(first.length).replace(/^[;\s]+/,'');
     }
