@@ -379,7 +379,14 @@
   function translate(value, language) {
     if (!value || language !== "es") return value;
     const normalized = String(value).trim().replace(/\s*\n\s*/g, " · ").replace(/\s+/g, " ");
-    const translated = Object.hasOwn(spanish, normalized) ? spanish[normalized] : editorialUpdates[normalized] ?? editorial[normalized];
+    let translated = Object.hasOwn(spanish, normalized) ? spanish[normalized] : editorialUpdates[normalized] ?? editorial[normalized];
+    if(typeof translated!=='string'){
+      const key=normalized.toLocaleLowerCase('en');
+      const matches=Object.entries({...editorial,...editorialUpdates,...spanish}).filter(([source])=>source.toLocaleLowerCase('en')===key).map(([,target])=>target);
+      if(new Set(matches).size===1)translated=matches[0];
+    }
+    if(typeof translated!=='string'&&/^From COP [\d.,]+$/.test(normalized))translated=normalized.replace(/^From /,'Desde ');
+    if(typeof translated!=='string'&&/ · last published tier$/.test(normalized))translated=normalized.replace(/ · last published tier$/,' · última etapa publicada');
     return (typeof translated === "string" ? translated : value).replace(/\b(COP\s+\d{1,3}(?:,\d{3})+)\b/g, amount => amount.replaceAll(",", "."));
   }
   Object.assign(editorialUpdates, {
@@ -412,6 +419,61 @@
   Object.assign(editorialUpdates, {"Cali Flow Latino live":"Cali Flow Latino en vivo", "set time to be announced.":"hora de presentación por anunciar.", "Free entry 20:00–21:00":"Entrada gratis de 20:00 a 21:00", "COP 30.000 · Free entry 20:00–21:00":"COP 30.000 · Entrada gratis de 20:00 a 21:00"});
   Object.assign(editorialUpdates, {"Estimated cover. Free entry 20:00–21:00.":"Entrada estimada. Entrada gratis de 20:00 a 21:00."});
   Object.assign(editorialUpdates, {"From COP 171,000": "Desde COP 171.000", "Final sales phase. Price includes service. Prices vary by section. Boxes for 10 available. See booking link.": "Etapa final de venta. El precio incluye servicio y varía según el sector. Hay palcos para 10 personas. Consulta el enlace de compra."});
+  Object.assign(editorialUpdates, {
+"A neighbourhood market with local businesses and food in La Roosevelt.":"Un mercado de barrio con emprendimientos locales y comida en La Roosevelt.",
+"Novena with Los Nichesitos":"Novena con Los Nichesitos",
+"A Christmas novena at Plazoleta Jairo Varela with Los Nichesitos, the Museo Jairo Varela’s youth music group.":"Una novena navideña en la Plazoleta Jairo Varela con Los Nichesitos, la agrupación juvenil del Museo Jairo Varela.",
+"The listed price is the starting price. Ticket prices vary by section. Check the official ticket seller for current availability and prices.":"La tarifa publicada es el precio desde. El precio cambia según la localidad. Consulta precios y disponibilidad actuales en la boletería oficial.",
+"Online tickets must be exchanged for physical tickets before the stadium show. Collection points: Licores Junior North (Avenida 6 Norte #15N-87), Licores Junior South (Calle 13 #66-10) or Centro de Eventos 128 (Calle 18 #128-135, next to Rancho Cañas Gordas). Check collection hours with Más Boletería on WhatsApp at +57 310 394 5511.":"Antes del show en el estadio, las entradas compradas por internet deben canjearse por boletas físicas. Puntos de entrega: Licores Junior Norte (avenida 6 Norte #15N-87), Licores Junior Sur (calle 13 #66-10) o Centro de Eventos 128 (calle 18 #128-135, junto a Rancho Cañas Gordas). Consulta los horarios de entrega con Más Boletería por WhatsApp al +57 310 394 5511.",
+"Ticketed Feria partner event at Parque de la Retreta. The daily music and events programme is still to be confirmed.":"Evento aliado de Feria con entrada paga en el Parque de la Retreta. La programación diaria de música y actividades está por confirmar.",
+"Optional TaDa presale bundle: COP 29.000 for one day’s admission and six beers, subject to availability.":"Paquete opcional de preventa TaDa: COP 29.000 por la entrada de un día y seis cervezas, sujeto a disponibilidad.",
+"Ages 18+. Official photo ID required. Finishes at 03:00 the following day.":"Para mayores de 18 años. Se exige documento oficial con foto. Termina a las 03:00 del día siguiente.",
+"Dance schools meet for a Feria salsa celebration at Bailatino Menga, separate from the official parade.":"Encuentro de escuelas de baile para celebrar la Feria con salsa en Bailatino Menga, independiente del desfile oficial.",
+"Feria at Cardinals · Live salsa and DJs":"Feria en Cardinals · Salsa en vivo y DJs",
+"A rooftop Feria party with salsa shows, live musicians and crossover DJs.":"Una fiesta de Feria en una terraza, con shows de salsa, músicos en vivo y DJs crossover.",
+"The opening night of Andrés Carne de Res in Cali features a live salsa choke performance from Cali Flow Latino.":"La noche de apertura de Andrés Carne de Res en Cali presenta a Cali Flow Latino con salsa choke en vivo.",
+"Phase 1 ends 24 December or when sold out. Phase 2: COP 169.700; extra payment-processing fees may apply. Check availability.":"La fase 1 termina el 24 de diciembre o al agotar entradas. Fase 2: COP 169.700; pueden aplicar cargos adicionales por procesamiento del pago. Consulta disponibilidad.",
+"Ages 18+":"Para mayores de 18 años",
+"Las Compiladas · Missaleta Selector and DJ Anacondx":"Las Compiladas · Missaleta Selector y DJ Anacondx",
+"An eclectic music and vinyl session with Missaleta Selector, DJ Anacondx and guests Amparo Arrebato and Claumar.":"Una sesión de música y vinilos con Missaleta Selector, DJ Anacondx y las invitadas Amparo Arrebato y Claumar.",
+"Presale through 24 December; COP 20.000 at the door.":"Preventa hasta el 24 de diciembre; COP 20.000 en la puerta.",
+"Salsa Rosa Night · Jam López":"Noche Salsa Rosa · Jam López",
+"A Feria evening of live salsa romántica with Jam López.":"Una noche de Feria con salsa romántica en vivo de Jam López.",
+"Feria at Lulito · DJ and timbal show":"Feria en Lulito · DJ y show de timbal",
+"A DJ set and live timbal performance at Lulito during Feria.":"Una sesión de DJ y timbal en vivo en Lulito durante la Feria.",
+"Live dance and music from Swing Latino in El Mulato Cabaret’s main show venue during Feria.":"Baile y música en vivo de Swing Latino en la sala principal de El Mulato Cabaret durante la Feria.",
+"Published categories range from COP 230.000 to COP 350.000; confirm individual price and availability when booking.":"Las categorías publicadas van de COP 230.000 a COP 350.000; confirma la tarifa individual y la disponibilidad al reservar.",
+"An outdoor street party with Compañía Artística Swing Latino in front of El Mulato Cabaret during Feria.":"Una fiesta de calle con la Compañía Artística Swing Latino frente a El Mulato Cabaret durante la Feria.",
+"Ages 18+. Limited capacity; organiser lists accessible area.":"Para mayores de 18 años. Cupo limitado; el organizador indica que hay zona accesible.",
+"Fiesta Roja · Red Carpet with Luisito Carrión":"Fiesta Roja · Alfombra roja con Luisito Carrión",
+"Luisito Carrión brings live salsa to Fiesta Roja, with DJ Carmona, a live orchestra and carnival and cantina shows.":"Luisito Carrión lleva su salsa en vivo a Fiesta Roja, con DJ Carmona, orquesta en vivo y shows de carnaval y cantina.",
+"Ticket Company advertises individual Platino admission from COP 300.000. Check the final price and availability when booking.":"Ticket Company anuncia entradas individuales Platino desde COP 300.000. Consulta el precio final y la disponibilidad al reservar.",
+"Ages 18+. Dress code: red.":"Para mayores de 18 años. Código de vestuario: rojo.",
+"A day of salsa heritage, workshops, exhibitions, shared listening and music selection, including Memorias de Grupo Niche.":"Un día de memoria salsera, talleres, exposiciones, escucha compartida y selección musical, incluyendo Memorias de Grupo Niche.",
+"Free entry to the house. Some activities require advance registration. The organiser’s date-specific Instagram highlight contains the sign-up links.":"La entrada a la casa es gratis. Algunas actividades requieren inscripción previa. Los enlaces están en la historia destacada de Instagram del organizador para cada fecha.",
+"A dedicated salsa DJ festival led by DJ Holmes, with multiple guest DJs.":"Un festival de DJs de salsa encabezado por DJ Holmes, con varios DJs invitados.",
+"Tables and zones sold as groups; check official ticketing for prices and availability.":"Las mesas y zonas se venden por grupos; consulta precios y disponibilidad en la boletería oficial.",
+"Only table bookings":"Solo reservas de mesas",
+"Entre el Visaje y la Esencia · Two-day intensive workshop":"Entre el Visaje y la Esencia · Taller intensivo de dos días",
+"A two-day salsa caleña intensive delivered by livestream, with musicality, chachachá, partnerwork and salsa with boogaloo. All levels are welcome. The recommended level is Basic 2 to intermediate.":"Un intensivo de salsa caleña de dos días por transmisión en vivo, con musicalidad, chachachá, baile en pareja y salsa con boogaloo. Se reciben todos los niveles; se recomienda desde básico 2 hasta intermedio.",
+"One livestream pass covers both days. The access link is sent by email.":"Un pase de transmisión cubre los dos días. El enlace de acceso se envía por correo.",
+"Livestream only. In-person tickets are sold out.":"Solo por transmisión en vivo. Las entradas presenciales están agotadas.",
+"The starting price is for general admission. VIP COP 90.000 per person. Diamante table for four COP 520.000. Listed prices include service fees.":"El precio desde corresponde a entrada general. VIP: COP 90.000 por persona. Mesa Diamante para cuatro: COP 520.000. Los precios publicados incluyen servicio.",
+"A Feria salsa social at Séptimo Cielo for local dancers and visitors from around the world.":"Una noche de baile salsero de Feria en Séptimo Cielo para bailarines locales y visitantes de todo el mundo.",
+"Feria series cover varies. Confirm this night’s cover with the venue.":"La entrada varía durante la programación de Feria. Confirma la tarifa de esta noche con la sede.",
+"Luis Alberto Posada performs música popular live at the Viejoteca, with crossover music as part of the venue’s La Experiencia series.":"Luis Alberto Posada presenta música popular en vivo en la Viejoteca, con música crossover como parte de la serie La Experiencia.",
+"Reserved tables are listed at COP 130.000. Confirm availability and any fees with the venue when booking.":"Las mesas reservadas figuran a COP 130.000. Confirma la disponibilidad y los cargos con la sede al reservar.",
+"Ages 18+.":"Para mayores de 18 años.",
+"A day of salsa heritage and music at Casa Obeso Mejía, with workshops, exhibitions, discussions and salsa DJ selections.":"Un día de memoria salsera y música en Casa Obeso Mejía, con talleres, exposiciones, conversatorios y selecciones de DJs de salsa.",
+"Ñejo performs outdoors in Barrio Obrero. The concert is visible from the public street; access to the event area is subject to the organiser’s eligibility, security and capacity rules.":"Ñejo se presenta al aire libre en el Barrio Obrero. El concierto se puede ver desde la calle; el acceso a la zona del evento depende de las condiciones de ingreso, seguridad y aforo del organizador.",
+"Free entry to eligible attendees in order of arrival, subject to capacity. No purchase required for the concert.":"Entrada gratis para quienes cumplan las condiciones de ingreso, por orden de llegada y hasta completar el aforo. No se exige compra para el concierto.",
+"Papo Sánchez headlines a night of salsa romántica and dancing at Bailatino Menga.":"Papo Sánchez encabeza una noche de salsa romántica y baile en Bailatino Menga.",
+"Tables and zones sold as groups. Confirm current prices and availability in official ticketing.":"Las mesas y zonas se venden por grupos. Confirma precios actuales y disponibilidad en la boletería oficial.",
+"Salsa caleña masterclass · Juan Camilo Diago":"Clase magistral de salsa caleña · Juan Camilo Diago",
+"Open basic-to-intermediate salsa caleña masterclass with world champion Juan Camilo Diago, offered by Rumba Experience / Tumbao.":"Clase magistral abierta de salsa caleña, de nivel básico a intermedio, con el campeón mundial Juan Camilo Diago, organizada por Rumba Experience / Tumbao.",
+"USD 30 or COP 100.000; maximum 15 participants. Book via organiser’s WhatsApp.":"USD 30 o COP 100.000; máximo 15 participantes. Reserva por el WhatsApp del organizador."
+});
+  Object.assign(editorialUpdates, {"Calle 5 outside Mallplaza":"Calle 5 frente a Mallplaza", "Salsa and social dancing.":"Salsa y baile social."});
   const languageApi = {translate};
   if (typeof module === "object" && module.exports) module.exports = languageApi;
   else globalThis.TasteCaliLanguage = languageApi;

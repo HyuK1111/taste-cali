@@ -1710,6 +1710,147 @@
       "provider": "google_places"
     },
     "arrivalNote": "Public street junction at one end of the published route. Not a confirmed event entrance."
+  },
+  {
+    "venue": "Bailatino Menga",
+    "drop": {
+      "addressLine1": "Bailatino Menga | Discoteca Cali",
+      "addressLine2": "Cra. 32 #10-59, Arroyo Hondo, Yumbo, Valle del Cauca",
+      "id": "ChIJz148Q9WpMI4RlM0datFY2xY",
+      "source": "SEARCH",
+      "latitude": 3.5105865,
+      "longitude": -76.51835799999999,
+      "provider": "google_places"
+    },
+    "key": "Bailatino Menga · Dec23",
+    "address": "Carrera 32 #10-59, Menga, Yumbo",
+    "checkedAt": "2026-12-23",
+    "source": "https://m.uber.com/go/pickup?drop%5B0%5D=%7B%22addressLine1%22%3A%22Bailatino+Menga+%7C+Discoteca+Cali%22%2C%22addressLine2%22%3A%22Cra.+32+%2310-59%2C+Arroyo+Hondo%2C+Yumbo%2C+Valle+del+Cauca%22%2C%22id%22%3A%22ChIJz148Q9WpMI4RlM0datFY2xY%22%2C%22source%22%3A%22SEARCH%22%2C%22latitude%22%3A3.5105865%2C%22longitude%22%3A-76.51835799999999%2C%22provider%22%3A%22google_places%22%7D",
+    "mapsVerified": true
+  },
+  {
+    "venue": "Casa Obeso Mejía",
+    "drop": {
+      "addressLine1": "Casa Obeso Mejía",
+      "addressLine2": "Av. 4 Oe. #4-59, Normandia Sebastian de Belalcazar, Cali, Valle del Cauca",
+      "id": "ChIJpZ2Pr3mmMI4Ri1moM1wlbmI",
+      "source": "SEARCH",
+      "latitude": 3.4514948,
+      "longitude": -76.5453476,
+      "provider": "google_places"
+    },
+    "key": "Casa Obeso Mejía · Dec23",
+    "address": "Avenida 4 Oeste #4-59, Normandía, Cali",
+    "checkedAt": "2026-12-23",
+    "source": "https://m.uber.com/go/pickup?drop%5B0%5D=%7B%22addressLine1%22%3A%22Casa+Obeso+Mej%C3%ADa%22%2C%22addressLine2%22%3A%22Av.+4+Oe.+%234-59%2C+Normandia+Sebastian+de+Belalcazar%2C+Cali%2C+Valle+del+Cauca%22%2C%22id%22%3A%22ChIJpZ2Pr3mmMI4Ri1moM1wlbmI%22%2C%22source%22%3A%22SEARCH%22%2C%22latitude%22%3A3.4514948%2C%22longitude%22%3A-76.5453476%2C%22provider%22%3A%22google_places%22%7D",
+    "mapsVerified": true
+  },
+  {
+    "venue": "Cardinals",
+    "drop": {
+      "addressLine1": "Cra. 5 #13-5",
+      "addressLine2": "San Pedro, Cali, Valle del Cauca",
+      "id": "ChIJXwGvdGamMI4R4DVsZ1i_USo",
+      "source": "SEARCH",
+      "latitude": 3.4522256,
+      "longitude": -76.5311529,
+      "provider": "google_places"
+    },
+    "key": "Cardinals · Dec23",
+    "address": "Carrera 5 #13-05, city centre, Cali",
+    "checkedAt": "2026-12-23",
+    "source": "https://m.uber.com/go/pickup?drop%5B0%5D=%7B%22addressLine1%22%3A%22Cra.+5+%2313-5%22%2C%22addressLine2%22%3A%22San+Pedro%2C+Cali%2C+Valle+del+Cauca%22%2C%22id%22%3A%22ChIJXwGvdGamMI4R4DVsZ1i_USo%22%2C%22source%22%3A%22SEARCH%22%2C%22latitude%22%3A3.4522256%2C%22longitude%22%3A-76.5311529%2C%22provider%22%3A%22google_places%22%7D",
+    "mapsVerified": true
+  },
+  {
+    "venue": "Andrés Carne de Res Cali",
+    "drop": {
+      "addressLine1": "Premier Limonar Mall",
+      "addressLine2": "Autopista Sur #68-70, Comuna 17, Cali, Valle del Cauca",
+      "id": "ChIJMcxpX1ehMI4Rc0l13C4I_bM",
+      "source": "SEARCH",
+      "latitude": 3.3947822999999997,
+      "longitude": -76.5449321,
+      "provider": "google_places"
+    },
+    "key": "Andrés Carne de Res Cali · Dec23",
+    "address": "Autopista Sur #68-70, Cenco Limonar, third floor, Cali",
+    "checkedAt": "2026-12-23",
+    "source": "https://m.uber.com/go/pickup?drop%5B0%5D=%7B%22addressLine1%22%3A%22Premier+Limonar+Mall%22%2C%22addressLine2%22%3A%22Autopista+Sur+%2368-70%2C+Comuna+17%2C+Cali%2C+Valle+del+Cauca%22%2C%22id%22%3A%22ChIJMcxpX1ehMI4Rc0l13C4I_bM%22%2C%22source%22%3A%22SEARCH%22%2C%22latitude%22%3A3.3947822999999997%2C%22longitude%22%3A-76.5449321%2C%22provider%22%3A%22google_places%22%7D",
+    "mapsVerified": true,
+    "arrivalNote": "Arrival at Cenco Limonar shopping centre. The venue is on the third floor."
+  },
+  {
+    "venue": "Bohío Restaurante",
+    "drop": {
+      "addressLine1": "Bohio Restaurante",
+      "addressLine2": "Av. 9 Nte. #15N-40, Santa Monica Residential, Cali, Valle del Cauca",
+      "id": "ChIJA_-5r0SpMI4R7pYs68Tj9BI",
+      "source": "SEARCH",
+      "latitude": 3.4596492999999997,
+      "longitude": -76.5338668,
+      "provider": "google_places"
+    },
+    "key": "Bohío Restaurante · Dec23",
+    "address": "Avenida 9 Norte #15N-40, Granada, Cali",
+    "checkedAt": "2026-12-23",
+    "source": "https://m.uber.com/go/pickup?drop%5B0%5D=%7B%22addressLine1%22%3A%22Bohio+Restaurante%22%2C%22addressLine2%22%3A%22Av.+9+Nte.+%2315N-40%2C+Santa+Monica+Residential%2C+Cali%2C+Valle+del+Cauca%22%2C%22id%22%3A%22ChIJA_-5r0SpMI4R7pYs68Tj9BI%22%2C%22source%22%3A%22SEARCH%22%2C%22latitude%22%3A3.4596492999999997%2C%22longitude%22%3A-76.5338668%2C%22provider%22%3A%22google_places%22%7D",
+    "mapsVerified": true
+  },
+  {
+    "venue": "Johnny Studio",
+    "drop": {
+      "addressLine1": "Cra. 10 # 2-107",
+      "addressLine2": "COMUNA 3, Cali, Valle del Cauca",
+      "id": "ChIJOWA24XymMI4RItvGxsx-nHA",
+      "source": "SEARCH",
+      "latitude": 3.4465043,
+      "longitude": -76.5389685,
+      "provider": "google_places"
+    },
+    "key": "Johnny Studio · Dec23",
+    "address": "Carrera 10 #2-107, COMUNA 3, Cali, Valle del Cauca",
+    "checkedAt": "2026-12-23",
+    "source": "https://m.uber.com/go/pickup?drop%5B0%5D=%7B%22addressLine1%22%3A%22Cra.+10+%23+2-107%22%2C%22addressLine2%22%3A%22COMUNA+3%2C+Cali%2C+Valle+del+Cauca%22%2C%22id%22%3A%22ChIJOWA24XymMI4RItvGxsx-nHA%22%2C%22source%22%3A%22SEARCH%22%2C%22latitude%22%3A3.4465043%2C%22longitude%22%3A-76.5389685%2C%22provider%22%3A%22google_places%22%7D",
+    "mapsVerified": true
+  },
+  {
+    "key": "Outside El Mulato Cabaret · route",
+    "venue": "Outside El Mulato Cabaret",
+    "address": "Carrera 32 between Calle 7 and Calle 8, El Cedro, Cali",
+    "latitude": 3.428413,
+    "longitude": -76.538077,
+    "checkedAt": "2026-12-02",
+    "source": "https://www.waze.com/live-map/directions?to=place.ChIJP4LM75mmMI4RaE2epq1840Q",
+    "mapsVerified": true,
+    "drop": {
+      "latitude": 3.4284036,
+      "longitude": -76.53808719999999,
+      "addressLine1": "Cra 32 #7-45",
+      "addressLine2": "La Alameda, Cali, Valle del Cauca",
+      "id": "ChIJ5QIj8JmmMI4Rr6ZT6nnYus0",
+      "provider": "google_places",
+      "source": "SEARCH"
+    },
+    "arrivalNote": "Street arrival in front of El Mulato Cabaret on the published route; not a confirmed event entrance."
+  },
+  {
+    "venue": "Barrio Obrero · Carrera 11B",
+    "source": "https://www.google.com/maps/search/?api=1&query=Museo%20de%20la%20Salsa%20Cali",
+    "drop": {
+      "addressLine1": "Museo De La Salsa - Barrio Obrero",
+      "addressLine2": "Cra. 11b #24 - 44, Cali, Valle del Cauca",
+      "id": "ChIJUVBc4FumMI4R25C88ZjLDtc",
+      "source": "SEARCH",
+      "latitude": 3.4484491000000004,
+      "longitude": -76.5185782,
+      "provider": "google_places"
+    },
+    "key": "Barrio Obrero · Carrera 11B · route",
+    "address": "Carrera 11B between Calle 24 and Calle 25, Barrio Obrero, Cali",
+    "checkedAt": "2026-12-09",
+    "mapsVerified": true,
+    "arrivalNote": "Arrival at Museo de la Salsa on the published Carrera 11B route; not a confirmed concert entrance."
   }
 ];
 // Shared by the browser and source projector. A new approved row at a known
@@ -1718,7 +1859,7 @@ function findDestination(event, records) {
   const normalize=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' ');
   const venue=value=>normalize(value).replace(/[^a-z0-9]/g,'');
   const address=value=>{
-    const raw=normalize(value).replace(/\b(?:cra|cr|kr)\.?\s*/g,'carrera ').replace(/\bcl\.?\s*/g,'calle ').replace(/\bdg\.?\s*/g,'diagonal ');
+    const raw=normalize(value).replace(/\b(?:cra|cr|kr)\.?\s*/g,'carrera ').replace(/\bcl\.?\s*/g,'calle ').replace(/\bdg\.?\s*/g,'diagonal ').replace(/\b(?:avda|av)\b\.?\s*/g,'avenida ');
     const street=raw.match(/\b(?:calle|carrera|diagonal|avenida)\s+[^,·]*#[^,·]+/);
     return (street?street[0]:raw).replace(/[–—−]/g,'-').replace(/\s+/g,'').replace(/\./g,'');
   };
@@ -1729,6 +1870,9 @@ function findDestination(event, records) {
   const keyed=candidates.find(r=>r.key===event.uberDestinationKey);
   if(keyed)return keyed;
   if(candidates.length===1)return candidates[0];
+  // Duplicate evidence for one arrival is safe to reuse; distinct arrivals are not.
+  const arrival=r=>r.drop&&JSON.stringify([r.drop.id,r.drop.provider,r.drop.latitude,r.drop.longitude,r.mapsVerified!==false]);
+  if(candidates.length>1&&arrival(candidates[0])&&candidates.every(r=>arrival(r)===arrival(candidates[0])))return candidates[0];
   // The park and its Viejoteca share an address. Do not silently interchange them.
   if(/viejoteca/i.test(event.title+' '+event.venue))return candidates.find(r=>r.key==='Viejoteca')||null;
   if(/acuaparque/i.test(event.venue))return candidates.find(r=>r.key==='Acuaparque')||null;
@@ -1879,9 +2023,16 @@ function findDestination(event, records) {
     let summary=missing,remaining=raw;
     const sectionPricing=first==="Prices vary by section. Check official tickets.";
     const soldOut=/^sold out[.!]?$/i.test(first);
-    if(first&&!packageOnly&&!uncertain&&(free||amounts.length===1||sectionPricing||soldOut)) {
-      summary=first.replace(/^\$\s*/,'').replace(/^free\b/i,'Free');
+    const tableOnly=/^only table bookings$/i.test(first);
+    if(first&&!packageOnly&&!uncertain&&(free||amounts.length===1||sectionPricing||soldOut||tableOnly)) {
+      summary=first.replace(/^\$\s*/,'').replace(/^free\b/i,'Free').replace(/\bCOP\s+(\d{1,3}(?:\.\d{3})+)\b/g,(_,amount)=>'COP '+amount.replaceAll('.',','));
       remaining=raw.slice(first.length).replace(/^[;\s]+/,'');
+    }
+    // Keep the public qualifier from the source beside the amount, including in shares.
+    if(amounts.length===1&&summary!==missing&&!free){
+      const terms=String(event.priceDetails||'');
+      if(/last published.*tier/i.test(terms))summary+=' · last published tier';
+      else if(!/^from\b/i.test(summary)&&/starting price|prices? vary by section|published categories range|individual .*admission from/i.test(terms))summary='From '+summary;
     }
     if(/^(?:single-class )?price to be confirmed[.]?$/i.test(remaining))remaining='';
     const extras=[remaining,String(event.priceDetails||'').trim()];
