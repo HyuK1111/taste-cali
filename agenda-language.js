@@ -474,6 +474,12 @@
 "USD 30 or COP 100.000; maximum 15 participants. Book via organiser’s WhatsApp.":"USD 30 o COP 100.000; máximo 15 participantes. Reserva por el WhatsApp del organizador."
 });
   Object.assign(editorialUpdates, {"Calle 5 outside Mallplaza":"Calle 5 frente a Mallplaza", "Salsa and social dancing.":"Salsa y baile social."});
+  Object.assign(editorialUpdates, {
+  "Willy García joins this free neighbourhood salsa celebration in Barrio Obrero, a historic centre of Cali’s salsa culture.": "Willy García participa en esta celebración salsera gratuita en el Barrio Obrero, un lugar histórico de la cultura salsera de Cali.",
+  "Calle 5, between Carrera 23 and Carrera 30, Cali": "Calle 5, entre las carreras 23 y 30, Cali",
+  "The advertised running order is Óscar D’León, Bobby Cruz and Henry Fiol → Guayacán Orquesta → Tito Nieves → Los Van Van de Cuba → Pipe Bueno and Jessi Uribe → Silvestre Dangond → Fonseca → Celia Cruz tribute. Individual set times have yet to be announced.": "El orden anunciado es Óscar D’León, Bobby Cruz y Henry Fiol → Guayacán Orquesta → Tito Nieves → Los Van Van de Cuba → Pipe Bueno y Jessi Uribe → Silvestre Dangond → Fonseca → tributo a Celia Cruz. Los horarios individuales aún no se han anunciado.",
+  "21:00 Scheduled end of Bobby Valentín’s set. Dancing continues afterwards.": "21:00 Fin programado de la presentación de Bobby Valentín. Después continúa el baile."
+});
   const languageApi = {translate};
   if (typeof module === "object" && module.exports) module.exports = languageApi;
   else globalThis.TasteCaliLanguage = languageApi;
