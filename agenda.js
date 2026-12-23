@@ -629,7 +629,7 @@
   {
     "key": "Salsódromo · llegada Calle 5 y Carrera 24",
     "venue": "Calle 5 · parade route",
-    "address": "Calle 5, carreras 24–36",
+    "address": "Calle 5, between Carrera 23 and Carrera 30, Cali",
     "latitude": 3.4377469,
     "longitude": -76.5387808,
     "checkedAt": "2026-12-02",
@@ -646,7 +646,8 @@
     },
     "ids": [
       "tc-be680662-c87d-461a-92c0-0dc692ba1d89"
-    ]
+    ],
+    "arrivalNote": "Previously verified Calle 5 / Carrera 24 street reference, within the route. Not a confirmed parade entrance or guaranteed vehicle access."
   },
   {
     "key": "Estadio Pascual Guerrero",
