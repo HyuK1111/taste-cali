@@ -1542,6 +1542,7 @@
   {
     "key": "La Linterna Cali",
     "venue": "La Linterna",
+    "aliases": ["La Kaseta · La Linterna"],
     "address": "Carrera 5 #2-70, San Antonio, Cali",
     "source": "https://lalinternacali.com/contacto/",
     "drop": {
@@ -1800,6 +1801,7 @@
   },
   {
     "venue": "Johnny Studio",
+    "aliases": ["San Antonio"],
     "drop": {
       "addressLine1": "Cra. 10 # 2-107",
       "addressLine2": "COMUNA 3, Cali, Valle del Cauca",
@@ -1865,7 +1867,10 @@ function findDestination(event, records) {
     return (street?street[0]:raw).replace(/[–—−]/g,'-').replace(/\s+/g,'').replace(/\./g,'');
   };
   if(!/^tc-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(event.id||''))return null;
-  const candidates=records.filter(r=>venue(r.venue)===venue(event.venue)&&address(r.address)===address(event.address));
+  // A programme or neighbourhood alias is valid only at the full verified address.
+  const candidates=records.filter(r=>
+    (venue(r.venue)===venue(event.venue)&&address(r.address)===address(event.address))||
+    (r.aliases?.includes(event.venue)&&r.address===event.address));
   const exact=candidates.find(r=>r.ids?.includes(event.id));
   if(exact)return exact;
   const keyed=candidates.find(r=>r.key===event.uberDestinationKey);

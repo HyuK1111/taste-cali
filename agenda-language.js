@@ -1,6 +1,8 @@
 (function () {
   "use strict";
   const spanish = {
+    "05:00 (next day) Advertised venue closing. Seasonal hours subject to municipal resolution.": "05:00 (día siguiente) Cierre anunciado por el lugar. Horario de temporada sujeto a resolución municipal.",
+    "23:45 Luis Alberto Posada performs (registered time).": "23:45 Presentación de Luis Alberto Posada (hora registrada).",
     "Guest artist Luis Felipe González is on the lineup for Salsa en el Barrio. Spend the day at the Museo de la Salsa with vinyl collectors, DJs, live music, dancing, karaoke and local food.": "Luis Felipe González es el artista invitado de Salsa en el Barrio. Pasa el día en el Museo de la Salsa entre coleccionistas de vinilos, DJs, música en vivo, baile, karaoke y comida local.",
     "Six women who helped shape Cali’s salsa scene share their stories on the terrace at Cali Vynil Records. A conversation about the dancers, teachers and pioneers who opened the floor for others.": "Seis mujeres que han marcado la escena salsera de Cali comparten sus historias en la terraza de Cali Vynil Records. Una conversación sobre bailarinas, maestras y pioneras que abrieron la pista para otras personas.",
     "Reserve via WhatsApp. Admission price not announced.": "Reserva por WhatsApp. Precio de entrada por anunciar.",
@@ -480,6 +482,23 @@
   "The advertised running order is Óscar D’León, Bobby Cruz and Henry Fiol → Guayacán Orquesta → Tito Nieves → Los Van Van de Cuba → Pipe Bueno and Jessi Uribe → Silvestre Dangond → Fonseca → Celia Cruz tribute. Individual set times have yet to be announced.": "El orden anunciado es Óscar D’León, Bobby Cruz y Henry Fiol → Guayacán Orquesta → Tito Nieves → Los Van Van de Cuba → Pipe Bueno y Jessi Uribe → Silvestre Dangond → Fonseca → tributo a Celia Cruz. Los horarios individuales aún no se han anunciado.",
   "21:00 Scheduled end of Bobby Valentín’s set. Dancing continues afterwards.": "21:00 Fin programado de la presentación de Bobby Valentín. Después continúa el baile."
 });
+  Object.assign(editorialUpdates, {
+    "Salsa caleña masterclass · Juan Camilo Diago": "Clase magistral de salsa caleña · Juan Camilo Diago",
+    "Online booking costs USD 30 by card or COP 105.000 via Bold.": "La reserva en línea cuesta USD 30 con tarjeta o COP 105.000 por Bold.",
+    "Salsa caleña masterclass · Tatán Hernández": "Clase magistral de salsa caleña · Tatán Hernández",
+    "Salsa caleña masterclass · Brando Pérez": "Clase magistral de salsa caleña · Brando Pérez",
+    "Open basic-to-intermediate salsa caleña masterclass with world champion Juan Camilo Diago, offered by Rumba Experience / Tumbao. The class focuses on footwork and musicality and is limited to 15 dancers.": "Clase magistral abierta de salsa caleña, de nivel básico a intermedio, con el campeón mundial Juan Camilo Diago. La organizan Rumba Experience / Tumbao. Se trabajarán pasos y musicalidad. Máximo 15 bailarines.",
+    "Tatán Hernández teaches salsa caleña footwork, pachanga and boogaloo for beginner to intermediate dancers. Maximum 15 dancers.": "Tatán Hernández enseña pasos de salsa caleña, pachanga y boogaloo para niveles básico e intermedio. Máximo 15 bailarines.",
+    "Brando Pérez teaches guaguancó and salsa caleña for all levels. Maximum 15 dancers.": "Brando Pérez enseña guaguancó y salsa caleña para todos los niveles. Máximo 15 bailarines.",
+    "La Linterna launches its Váyalo 2026 salsa poster collection with guest selectors, dancing and coffee outside the print workshop.": "La Linterna presenta su colección de carteles salseros Váyalo 2026, con invitados, baile y café frente al taller de impresión.",
+    "14:00–18:00 Váyalo 2026 salsa poster collection launch, with La Ruda and Claumar invited by Salsa Power.": "14:00–18:00 Váyalo 2026. Lanzamiento de la colección de carteles salseros con La Ruda y Claumar, invitados por Salsa Power.",
+    "Vinyl selectors play salsa and tropical records outside La Linterna’s print workshop, with dancing, posters and coffee.": "Salsa y música tropical en vinilo frente al taller de impresión de La Linterna, con baile, carteles y café.",
+    "14:00–15:00 Dani&Luza. 15:00–16:00 Juan Olmo. 16:00–17:00 Juanito Alimaña. 17:00–18:00 Gabriela Morgan and Cienfuegos.": "14:00–15:00 Dani&Luza. 15:00–16:00 Juan Olmo. 16:00–17:00 Juanito Alimaña. 17:00–18:00 Gabriela Morgan y Cienfuegos.",
+    "14:00–15:00 Pandemic. 15:00–16:00 Anaconda. 16:00–18:00 Miss Aleta.": "14:00–15:00 Pandemic. 15:00–16:00 Anaconda. 16:00–18:00 Miss Aleta.",
+    "14:00–16:00 Jovita DJ Lieb. 16:00–18:00 Robles and Duglas El Timbalero.": "14:00–16:00 Jovita DJ Lieb. 16:00–18:00 Robles y Duglas El Timbalero.",
+    "14:00–15:00 Rosao. 15:00–16:00 Amparo Arrebato. 16:00–18:00 Lorena Contento and Juana Gogo.": "14:00–15:00 Rosao. 15:00–16:00 Amparo Arrebato. 16:00–18:00 Lorena Contento y Juana Gogo.",
+    "14:00–16:00 Buxiracos & Baby. 16:00–17:00 Lluvia con Nieve. 17:00–18:00 Chontadj.": "14:00–16:00 Buxiracos & Baby. 16:00–17:00 Lluvia con Nieve. 17:00–18:00 Chontadj."
+  });
   const languageApi = {translate};
   if (typeof module === "object" && module.exports) module.exports = languageApi;
   else globalThis.TasteCaliLanguage = languageApi;
