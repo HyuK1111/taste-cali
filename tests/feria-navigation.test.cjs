@@ -1,4 +1,4 @@
-const {test}=require('node:test');
+const {test,beforeEach}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const {parseHTML}=require('linkedom');
@@ -12,6 +12,9 @@ const blank=event('blank',{feriaProgramme:'   ',officialFeriaEvent:true});
 const workshop=event('workshop',{feriaProgramme:'Aliado',kind:'class',primaryCategory:'classes'});
 const regular=event('regular',{weekly:true,weekday:'Thursday',date:'2026-12-31',regularEndDate:'2026-12-31',feriaProgramme:'Official'});
 const fixture={year:2026,events:[official,ally,independent,blank,workshop,regular]};
+
+// The Dec 26 sample must still be upcoming when testing the filters.
+beforeEach(t=>t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-12-26T12:00:00-05:00')}));
 
 test('Feria view uses the nonblank source marker and excludes weekly classes regardless of the logo',()=>{
  assert.deepEqual(api.filterEvents(fixture,{view:'feria'}).map(e=>e.id).sort(),['ally','independent','official','workshop']);
