@@ -499,6 +499,17 @@
     "14:00–15:00 Rosao. 15:00–16:00 Amparo Arrebato. 16:00–18:00 Lorena Contento and Juana Gogo.": "14:00–15:00 Rosao. 15:00–16:00 Amparo Arrebato. 16:00–18:00 Lorena Contento y Juana Gogo.",
     "14:00–16:00 Buxiracos & Baby. 16:00–17:00 Lluvia con Nieve. 17:00–18:00 Chontadj.": "14:00–16:00 Buxiracos & Baby. 16:00–17:00 Lluvia con Nieve. 17:00–18:00 Chontadj."
   });
+  Object.assign(editorialUpdates, {
+    "Comunas 10, 21 and 22; La Castilla, La Leonera and Golondrinas": "Comunas 10, 21 y 22; La Castilla, La Leonera y Golondrinas",
+    "18:00 Billboard Blue Carpet.": "18:00 Alfombra azul de Billboard.",
+    "Salsa, vallenato and Latin pop share the stage across eight musical moments. The bill includes Oscar D’León & Bobby Cruz, Fonseca, Silvestre Dangond, Los Van Van de Cuba, Tito Nieves, Guayacán Orquesta, Pipe Bueno and Jessi Uribe, plus a tribute to Celia Cruz.": "Salsa, vallenato y pop latino en un mismo escenario. Ocho momentos musicales, entre ellos un homenaje a Celia Cruz.",
+    "Stage III tickets include service fees and are subject to availability. Full-price stage from COP 128.000. Check the booking link for current prices by section.": "La tarifa de la etapa III incluye el servicio y está sujeta a disponibilidad. Tarifa plena desde COP 128.000. Consulta los precios por sector en el enlace de compra.",
+    "Ages 18+. Tickets are delivered through the Tuboleta Pass app. No parking is available.": "Solo para mayores de 18 años. Ten lista tu boleta en la aplicación TuBoleta Pass. No hay parqueadero.",
+    "A gathering for salsa lovers and record collectors. Come for the music. Leave with a longer list of songs to look up.": "Un encuentro para amantes de la salsa y coleccionistas de discos. Ven por la música y llévate una lista de canciones por descubrir.",
+    "19:30 Concerts start at the other five locations. The earlier start applies to Comuna 14.": "En la comuna 14 el concierto comienza a las 18:15. En las otras cinco sedes empieza a las 19:30.",
+    "19:00 Live salsa orchestras. The programme also includes a dance competition.": "19:00 Orquestas de salsa en vivo. También habrá una competencia de baile.",
+    "Ages 18+. Check the ticket page for accessible seating.": "Solo para mayores de 18 años. Consulta la disponibilidad de asientos accesibles en la página de venta."
+  });
   const languageApi = {translate};
   if (typeof module === "object" && module.exports) module.exports = languageApi;
   else globalThis.TasteCaliLanguage = languageApi;

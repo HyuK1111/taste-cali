@@ -54,8 +54,15 @@ test('every new verified venue uses its exact destination and has Maps and Calen
   }
   assert.equal(ids.size,1,venue);
  }
- const area=rows.find(e=>e.id==='tc-4180293c-082e-4370-a6a6-941af60a4a0b');
- assert.ok(api.calendarLink(area));assert.equal(api.directionsLink(area),null);assert.equal(api.uberLink(area),null);
+ // A confirmed intersection supports Maps without assuming an Uber drop-off.
+ for(const day of ['2026-12-27','2026-12-28']){
+  const area=rows.find(e=>e.date===day&&e.venue==='Barrio Obrero'&&e.address.includes(' con Calle '));
+  assert.ok(area,day);
+  assert.ok(api.calendarLink(area));
+  const destination=new URL(api.directionsLink(area)).searchParams.get('destination');
+  assert.ok(destination.includes(area.address));
+  assert.equal(api.uberLink(area),null);
+ }
 });
 
 test('past weeks disappear at Monday midnight in Cali, while the current week remains available',()=>{
