@@ -447,6 +447,7 @@
   },
   {
     "key": "Plazoleta Jairo Varela",
+    "verifiedAddresses": ["Avenida 2 Norte #10 Norte-1 to 10 Norte-75, Granada, Cali"],
     "venue": "Plazoleta Jairo Varela",
     "address": "Avenida 2 Norte #10N-1, Centenario, Cali · entre calles 10N y 12N, frente al CAM",
     "latitude": 3.4550312,
@@ -1869,7 +1870,7 @@ function findDestination(event, records) {
   if(!/^tc-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(event.id||''))return null;
   // A programme or neighbourhood alias is valid only at the full verified address.
   const candidates=records.filter(r=>
-    (venue(r.venue)===venue(event.venue)&&address(r.address)===address(event.address))||
+    (venue(r.venue)===venue(event.venue)&&(address(r.address)===address(event.address)||r.verifiedAddresses?.includes(event.address)))||
     (r.aliases?.includes(event.venue)&&r.address===event.address));
   const exact=candidates.find(r=>r.ids?.includes(event.id));
   if(exact)return exact;

@@ -510,6 +510,35 @@
     "19:00 Live salsa orchestras. The programme also includes a dance competition.": "19:00 Orquestas de salsa en vivo. También habrá una competencia de baile.",
     "Ages 18+. Check the ticket page for accessible seating.": "Solo para mayores de 18 años. Consulta la disponibilidad de asientos accesibles en la página de venta."
   });
+  Object.assign(editorialUpdates, {
+    "Los Van Van and DJ Carlos Beat are on the bill for this free outdoor celebration in Alameda. Artist set times are to be confirmed.": "Los Van Van y DJ Carlos Beat se presentarán en esta fiesta gratuita al aire libre en Alameda. Los horarios de los artistas están por confirmar.",
+    "A parade celebrating Cali’s heritage with 41 comparsas, floats and historic local characters.": "Un desfile que celebra la historia de Cali con 41 comparsas, carrozas y personajes tradicionales de la ciudad.",
+    "19:30 Concerts start at the other five locations. The earlier start applies to Comuna 15.": "En la comuna 15, el concierto empieza a las 19:00. En las otras cinco sedes, a las 19:30.",
+    "Six locations · see venue details": "Seis sedes · consulta las direcciones en Detalles",
+    "Comuna 5 · Polideportivo Los Almendros, Calle 62 #2B-32. · Comuna 15 · Carrera 32 con Calle 54, opposite Pablospan. · Comuna 19 · Carrera 34 con Calle 3 Oeste. · El Saladito · Plazoleta El Saladito. · El Hormiguero · Cancha principal. · Los Andes · Cancha de Los Andes, in the main village.": "Comuna 5 · Polideportivo Los Almendros, Calle 62 #2B-32. · Comuna 15 · Carrera 32 con Calle 54, frente a Pablospan. · Comuna 19 · Carrera 34 con Calle 3 Oeste. · El Saladito · Plazoleta El Saladito. · El Hormiguero · Cancha principal. · Los Andes · Cancha de Los Andes, en la cabecera.",
+    "Comuna 15 · Carrera 32 con Calle 54, opposite Pablospan.": "Comuna 15 · Carrera 32 con Calle 54, frente a Pablospan.",
+    "Los Andes · Cancha de Los Andes, in the main village.": "Los Andes · Cancha de Los Andes, en la cabecera.",
+    "Comuna 1 · Sector Malvinas. · Comuna 7 · Carrera 7L Bis con Calle 76, Alfonso López. · Comuna 16 · Carrera 46 between Calle 42B and Calle 42C, Mariano Ramos. · Comuna 18 · Carrera 94 at Calle 4 and Calle 4C. · La Buitrera · Plan Cabecera, km 3 on the main road. · Navarro · Cancha La Coquera (main entrance to the corregimiento).": "Comuna 1 · Sector Malvinas. · Comuna 7 · Carrera 7L Bis con Calle 76, Alfonso López. · Comuna 16 · Carrera 46 entre Calle 42B y Calle 42C, Mariano Ramos. · Comuna 18 · Carrera 94 con Calle 4 y Calle 4C. · La Buitrera · Plan Cabecera, km 3 por la vía principal. · Navarro · Cancha La Coquera (entrada principal al corregimiento).",
+    "Comuna 16 · Carrera 46 between Calle 42B and Calle 42C, Mariano Ramos.": "Comuna 16 · Carrera 46 entre Calle 42B y Calle 42C, Mariano Ramos.",
+    "Comuna 18 · Carrera 94 at Calle 4 and Calle 4C.": "Comuna 18 · Carrera 94 con Calle 4 y Calle 4C.",
+    "La Buitrera · Plan Cabecera, km 3 on the main road.": "La Buitrera · Plan Cabecera, km 3 por la vía principal.",
+    "Navarro · Cancha La Coquera (main entrance to the corregimiento).": "Navarro · Cancha La Coquera (entrada principal al corregimiento).",
+    "A free community programme in San Antonio with Jacobo Vélez y La Mambanegra. Artist set times are to be confirmed.": "Jornada gratuita en San Antonio con Jacobo Vélez y La Mambanegra. El horario de los artistas está por confirmar.",
+    "A free Feria community programme with Los Hermanos Lebrón (Ángel Lebrón’s orchestra) and DJ Prilla.": "Jornada gratuita de la Feria con Los Hermanos Lebrón (la orquesta de Ángel Lebrón) y DJ Prilla.",
+    "18:00 Antorcha · 19:00 La Mambanegra · 20:00 Anddy Caicedo · 21:00 Orquesta Canela · 22:00 Javier Vásquez · 23:00 Jimmy Saa · 00:00 Grupo Niche (30 December)": "18:00 Antorcha\n19:00 La Mambanegra\n20:00 Anddy Caicedo\n21:00 Orquesta Canela\n22:00 Javier Vásquez\n23:00 Jimmy Saa\n00:00 Grupo Niche (30 de diciembre)",
+    "00:00 Grupo Niche (30 December)": "00:00 Grupo Niche (30 de diciembre)",
+    "18:00 Orquesta Policía Bogotá · 19:00 Orquesta Salsa en Tacones · 20:00 Hermes Manyoma y su Orquesta La Ley · 21:00 Cali Flow · 22:00 Richie Valdés · 23:00 Yuri Buenaventura · 00:00 Guayacán (31 December)": "18:00 Orquesta Policía Bogotá\n19:00 Orquesta Salsa en Tacones\n20:00 Hermes Manyoma y su Orquesta La Ley\n21:00 Cali Flow\n22:00 Richie Valdés\n23:00 Yuri Buenaventura\n00:00 Guayacán (31 de diciembre)",
+    "00:00 Guayacán (31 December)": "00:00 Guayacán (31 de diciembre)",
+    "A ticket is required. TaDa advertises a COP 29.000 presale bundle with one day’s admission and six beers, subject to availability. Standalone ticket prices are unconfirmed.": "Se requiere boleta. TaDa anuncia un combo de preventa de COP 29.000 que incluye la entrada de un día y seis cervezas, sujeto a disponibilidad. El precio de la entrada individual está por confirmar.",
+    "The Museo Jairo Varela’s youth salsa ensemble performs live in the plaza.": "El semillero de salsa del Museo Jairo Varela se presenta en vivo en la plazoleta.",
+    "Avenida 2 Norte #10 Norte-1 to 10 Norte-75, Granada, Cali": "Avenida 2 Norte #10 Norte-1 a 10 Norte-75, Granada, Cali",
+    "Admission details have not been announced.": "Las condiciones de ingreso están por confirmar.",
+    "18:00 Clandeskina performs live with Harold Aguirre, El Poeta del Barrio.": "18:00 Clandeskina en vivo con Harold Aguirre, El Poeta del Barrio.",
+    "Calle 8 between Carrera 23A and Carrera 26, Alameda, Cali": "Calle 8 entre Carrera 23A y Carrera 26, Alameda, Cali",
+    "Calle 25, between Autopista Suroriental and Carrera 10": "Calle 25, entre Autopista Suroriental y Carrera 10",
+    "Carrera 10 between Calle 1 and Calle 1 Oeste, San Antonio, Cali": "Carrera 10 entre Calle 1 y Calle 1 Oeste, San Antonio, Cali",
+    "Calle 40 between Carrera 41F and Carrera 42A, Unión de Vivienda Popular, Cali": "Calle 40 entre Carrera 41F y Carrera 42A, Unión de Vivienda Popular, Cali"
+  });
   const languageApi = {translate};
   if (typeof module === "object" && module.exports) module.exports = languageApi;
   else globalThis.TasteCaliLanguage = languageApi;
