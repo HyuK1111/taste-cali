@@ -27,8 +27,10 @@ test('English remains default; flag-only language controls identify Colombia and
 });
 
 test('Calendar preserves each occurrence date, Cali timezone and venue in both languages',()=>{
- assert.ok(rows.some(api.isSalsaClass));assert.ok(rows.some(e=>!api.isSalsaClass(e)));
- for(const row of rows){
+ // The live calendar may have no upcoming classes after the school break.
+ const sample=api.visibleEvents(content,new Date('2026-12-14T08:00:00-05:00'));
+ assert.ok(sample.some(api.isSalsaClass));assert.ok(sample.some(e=>!api.isSalsaClass(e)));
+ for(const row of new Set([...sample,...rows])){
   const en=new URL(api.calendarLink(row,{language:'en'}));
   const es=new URL(api.calendarLink(row,{language:'es'}));
   for(const key of ['dates','stz','etz','location'])assert.equal(es.searchParams.get(key),en.searchParams.get(key),row.id+' '+key);

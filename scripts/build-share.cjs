@@ -5,7 +5,7 @@ const {shortSharePath} = require('../agenda-seo.js');
 const {createShareImageRenderer} = require('./share-image.cjs');
 const {createHash} = require('node:crypto');
 
-const idPattern = 'tc-[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}(?:-2026-12-\\d{2})?';
+const idPattern = 'tc-[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}(?:-20\\d{2}-\\d{2}-\\d{2})?';
 const pagePattern = new RegExp('^share/(?:en|es)/' + idPattern + '/index\\.html$');
 const shortPattern = /^p\/(?:en|es)\/[0-9a-f]{12}(?:-\d{6})?\/(?:index\.html|social\.png)$/;
 const isSharePage = file => pagePattern.test(file) || shortPattern.test(file);

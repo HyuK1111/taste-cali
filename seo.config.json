@@ -1,23 +1,23 @@
 {
   "canonicalUrl": "https://tastecali.com/",
   "brandUrl": "https://tastecali.com/",
-  "title": "Feria de Cali 2026 & Salsa Calendar | Taste Cali",
-  "description": "Discover Cali in December 2026: salsa classes, social dancing, live music and Feria events. Check dates, prices and venues, then build your own agenda.",
+  "title": "Cali events, salsa classes and live music | Taste Cali",
+  "description": "Find salsa classes, social dancing, concerts and shows in Cali, Colombia. Check dates, venues, prices and ticket links with Taste Cali.",
   "shareImage": "assets/taste-cali-share.png",
-  "shareImageAlt": "Taste Cali: salsa classes, social dancing and Feria de Cali in December 2026",
+  "shareImageAlt": "Taste Cali · Cali events and salsa classes",
   "languages": {
     "en": {
       "path": "",
-      "title": "Feria de Cali 2026 & Salsa Calendar | Taste Cali",
-      "description": "Discover Cali in December 2026: salsa classes, social dancing, live music and Feria events. Check dates, prices and venues, then build your own agenda.",
-      "shareImageAlt": "Taste Cali: salsa classes, social dancing and Feria de Cali in December 2026",
+      "title": "Cali events, salsa classes and live music | Taste Cali",
+      "description": "Find salsa classes, social dancing, concerts and shows in Cali, Colombia. Check dates, venues, prices and ticket links with Taste Cali.",
+      "shareImageAlt": "Taste Cali · Cali events and salsa classes",
       "ogLocale": "en_GB"
     },
     "es": {
       "path": "es/",
-      "title": "Feria de Cali 2026 y agenda de salsa | Taste Cali",
-      "description": "Descubre los planes de diciembre de 2026 en Cali: clases de salsa, baile social, música en vivo y Feria. Consulta fechas, precios, lugares y entradas.",
-      "shareImageAlt": "Taste Cali: clases de salsa, baile social y Feria de Cali en diciembre de 2026",
+      "title": "Agenda de Cali | Salsa, conciertos y clases | Taste Cali",
+      "description": "Encuentra planes en Cali, desde clases de salsa y fiestas hasta conciertos y espectáculos. Consulta fechas, precios, lugares y entradas.",
+      "shareImageAlt": "Taste Cali · Agenda de eventos y clases de salsa en Cali",
       "ogLocale": "es_CO"
     }
   },

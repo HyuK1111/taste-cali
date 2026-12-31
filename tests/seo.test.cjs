@@ -99,7 +99,7 @@ test('Today, Monday-to-Sunday week, category and school filters constrain the di
  for(const selection of cases){
   const found=after.filterEvents(content,selection);
   for(const row of found){
-   assert.equal(row.weekly===true,selection.view==='classes');
+   assert.equal(after.isSalsaClass(row),selection.view==='classes');
    if(selection.mode==='day')assert.equal(row.date,selection.date);
    if(selection.mode==='week'){
     const day=new Date(selection.date+'T12:00:00Z');day.setUTCDate(day.getUTCDate()-(day.getUTCDay()+6)%7);

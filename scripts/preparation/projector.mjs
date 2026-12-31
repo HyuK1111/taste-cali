@@ -1,4 +1,5 @@
 import contract from './contract.cjs';
+import agenda from '../../agenda.js';
 const {HOLD_IDS}=contract;
 import {findDestination} from './destination-matcher.mjs';
 export function projectSnapshot(source,base,destinations,technical=[]) {
@@ -7,9 +8,22 @@ export function projectSnapshot(source,base,destinations,technical=[]) {
  const old=new Map(base.events.map(e=>[e.id,e]));
 const hold=new Set(HOLD_IDS);
 const text=(r,h)=>String(r[h]??'').trim();
-function date(v){const m=String(v??'').trim().match(/^(\d{1,2})[/.](\d{1,2})[/.](2026)(?:\s+\d{1,2}:\d{2}(?::\d{2})?)?$/);return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):null;}
+function date(v){const m=String(v??'').trim().match(/^(\d{1,2})[/.](\d{1,2})[/.](2026|2027)(?:\s+\d{1,2}:\d{2}(?::\d{2})?)?$/);return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):null;}
 // Agenda_2026 can display a real December date with the year hidden.
 const editionDate=value=>date(String(value??'').trim().replace(/^(\d{1,2})\.12\.$/, '$1.12.2026'));
+// Weekday alone is never evidence that December's timetable resumes.
+// For a confirmed school row, read one complete session per line in the
+// existing public schedule remarks, e.g. 2027-01-04: 18:00–19:30.
+function datedSessions(notes) {
+ const dated=new Map();
+ for(const line of notes.split(/\r?\n/)){
+  if(!/^\s*2027-\d{2}-\d{2}\s*:/.test(line))continue;
+  const m=line.trim().match(/^(2027-\d{2}-\d{2}):\s*((?:[01]\d|2[0-3]):[0-5]\d)\s*[–—-]\s*((?:[01]\d|2[0-3]):[0-5]\d)$/);
+  if(!m||!agenda.validDate(m[1])||m[2]===m[3]||dated.has(m[1]))throw Error('Revisar la sesión de 2027. Usa fecha única y horas válidas: AAAA-MM-DD: HH:mm–HH:mm.');
+  dated.set(m[1],{startTime:m[2],endTime:m[3]});
+ }
+ return dated;
+}
 const time=v=>/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(v)?v:null;
 function price(v,weekly){const s=String(v||'').trim();if(/^free$/i.test(s))return 'Free';return /^\d{1,3}(?:[.,]\d{3})*$/.test(s)?'COP '+Number(s.replace(/[.,]/g,'')).toLocaleString('en-US')+(weekly?' / single class':''):s||(weekly?'Single-class price to be confirmed':'Price to be confirmed');}
 const categoryKeys=new Map([['Classes & workshops','classes'],['Dancing & parties','dancing'],['Salsa dancing','dancing'],['Music & shows','music'],['Live music & shows','music'],['Beyond salsa','beyond'],['Salsa Culture','culture']]);
@@ -49,10 +63,20 @@ for(const row of source.records){
    e.classSchedule=Object.fromEntries(sessions.map(([,day,startTime,endTime])=>['2026-12-'+day.padStart(2,'0'),{startTime,endTime}]));
    e.classDates=Object.keys(e.classSchedule).sort();e.regularEndDate=e.classDates.at(-1);
   }
+  if(e.status==='confirmed'){
+   const dates=datedSessions(e.specialRemarks);
+   if(dates.size){
+    e.classSchedule={...e.classSchedule,...Object.fromEntries(dates)};
+    // Retain the confirmed December dates, never invent a January weekday.
+    const december=e.classDates??agenda.visibleEvents({year:2026,events:[e]},new Date('2026-12-01T00:00:00-05:00')).map(x=>x.date);
+    e.classDates=[...new Set([...december,...dates.keys()])].sort();
+    e.regularEndDate=e.classDates.at(-1);
+   }
+  }
  }else{
   const keepsApprovedPendingDate=previous?.dateStatus==='to-be-confirmed'&&!text(row,'Date')&&Boolean(text(row,'Feria Events'));
   if(keepsApprovedPendingDate)e.dateStatus='to-be-confirmed';
-  else if(!e.date||!/^2026-(?:11-30|12-(?:0[1-9]|[12]\d|3[01]))$/.test(e.date))throw Error('La actividad requiere una fecha válida de la edición: '+id);
+  else if(!agenda.inSeason(e.date))throw Error('La actividad requiere una fecha válida de la edición: '+id);
   Object.assign(e,{eventSourceUrl:e.officialUrl||'',bookingUrl:text(row,'Ticket / booking link'),feriaProgramme:text(row,'Feria Events')});
   if(!category)audit.unclassified.push({id,title:e.title,date:e.date});
   const cutoff=e.priceDetails.match(/\bfree\s+(?:entry\s+)?(?:before|until|after|\d{1,2}:\d{2})[^.;\n]*/i);

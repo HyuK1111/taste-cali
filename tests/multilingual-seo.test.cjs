@@ -55,8 +55,14 @@ test('Spanish and English initial HTML contain the same source records and exact
   const english=card.querySelector('.event-kind').textContent;
   assert.equal(es.getElementById(card.id).querySelector('.event-kind').textContent,translate(english,'es'));
  }
- assert.equal(es.querySelector('.event-control-label').textContent,'Detalles');
- assert.equal(es.querySelector('[data-service="calendar"] .service-text').textContent,'Añadir al calendario');
+ if(report.cards){
+  assert.equal(es.querySelector('.event-control-label').textContent,'Detalles');
+  assert.equal(es.querySelector('[data-service="calendar"] .service-text').textContent,'Añadir al calendario');
+ }else{
+  assert.equal(es.getElementById('agenda-empty').hidden,false);
+  assert.equal(es.querySelector('#agenda-empty h3').textContent,'Pronto habrá más planes');
+  assert.equal(docs.en.querySelector('#agenda-empty h3').textContent,'More plans coming soon');
+ }
 });
 
 test('every static Spanish Calendar date and route destination matches its English occurrence',()=>{
