@@ -13,7 +13,7 @@ const content=JSON.parse(dataBytes);
 const builtAt=new Date();
 const production=process.argv.includes('--production');
 const canonical=new URL(config.canonicalUrl);
-if(content.year!==2026||!Array.isArray(content.events))throw Error('Invalid agenda');
+if(!api.supportedYear(content.year)||!Array.isArray(content.events))throw Error('Invalid agenda');
 if(canonical.protocol!=='https:'||canonical.search||canonical.hash||!canonical.pathname.endsWith('/'))throw Error('Invalid canonical');
 const template=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const activities=api.visibleEvents(content,builtAt);
@@ -81,7 +81,7 @@ for(const [locale,entry] of Object.entries(languages)){
  document.head.append(tag('script',{type:'application/json',id:'agenda-initial-data'},embedded(content)));
  document.head.append(tag('script',{type:'application/json',id:'agenda-seo-config'},embedded({languages,brandUrl:config.brandUrl})));
  const list=document.getElementById('agenda-events');list.replaceChildren();
- for(const [id,label,classes]of [['before','December',false],['classes','Salsa classes',true]]){
+ for(const [id,label,classes]of [['before','Upcoming events',false],['classes','Salsa classes',true]]){
   const rows=activities.filter(e=>api.isSalsaClass(e)===classes&&e.dateStatus!=='to-be-confirmed');
   if(!rows.length)continue;
   const section=tag('section',{class:'period','aria-labelledby':'period-'+id});
@@ -90,6 +90,10 @@ for(const [locale,entry] of Object.entries(languages)){
   for(const event of rows)cards.append(api.eventCard(event,{language:locale,view:classes?'classes':'events',mode:'all'}));
   section.append(cards);list.append(section);
  }
+ const empty=document.getElementById('agenda-empty');
+ empty.toggleAttribute('hidden',activities.length>0);
+ empty.querySelector('h3').textContent=localize('More plans coming soon');
+ empty.querySelector('p').textContent=localize('Check back for new events and classes in Cali.');
  const noscript=document.querySelector('noscript');
  const fallback=locale==='es'?'Consulta los eventos y las clases de salsa abajo. Activa JavaScript para filtrar la agenda y ver actualizaciones mientras navegas.':'Browse events and salsa classes below. Enable JavaScript to filter the agenda and see updates while you browse.';
  noscript.innerHTML='<style>.agenda-filters,.copy-event-link,.agenda-updated{display:none!important}</style><p class="noscript">'+fallback+'</p>';

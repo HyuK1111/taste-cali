@@ -38,14 +38,24 @@
       return u.protocol==="https:" && !u.username && !u.password ? u.href : null;
     } catch { return null; }
   }
+  // Agenda_2026 is still the editorial source across the year boundary.
+  const supportedYear = year => year===2026 || year===2027;
+  const inSeason = date => validDate(date) && date>='2026-11-30' && date<='2027-12-31';
+  const shortMonths = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   function isApproved(event,year) {
     if (event?.approvedForPublication!==true || typeof event.title!=="string" || !event.title.trim() || !STATUSES.has(event.status)) return false;
-    if (event.weekly===true) return typeof event.weekday==="string" && event.weekday.length>0;
-    if (validDate(event.date)) return event.date>=year+"-11-30" && event.date<=year+"-12-31";
+    if (!supportedYear(year)) return false;
+    if (event.weekly===true) return typeof event.weekday==="string" && event.weekday.length>0 &&
+      (!event.date || classDateAllowed(event,event.date));
+    if (validDate(event.date)) return inSeason(event.date) &&
+      (event.date<'2027-01-01' || event.status==='confirmed');
     return event.status==="rescheduled" || event.status==="cancelled";
   }
   function eventEndsAt(event) {
-    if(event.weekly&&!validDate(event.date)) return caliInstant("2027-01-01","00:00");
+    if(event.weekly&&!validDate(event.date)) {
+      const last=expandWeeklyClass(event).at(-1);
+      return last?eventEndsAt(last):null;
+    }
     if(!validDate(event.date)) return null;
     const endDate=validDate(event.endDate)&&event.endDate>=event.date?event.endDate:event.date;
     if(event.allDay!==true&&event.startTime&&event.endTime) {
@@ -60,23 +70,29 @@
       typeof event.title==='string' && event.title.trim()!=='' && event.status==='confirmed' && isFeriaProgramme(event);
   }
   function visibleEvents(content,now=new Date()) {
-    if (content?.year!==2026 || !Array.isArray(content.events)) return [];
+    if (!supportedYear(content?.year) || !Array.isArray(content.events)) return [];
     return content.events.flatMap(expandWeeklyClass).filter(e=>!closedClassDate(e) && isApproved(e,content.year) && classDateAllowed(e,e.date) && e.status!=="completed" && (!eventEndsAt(e)||eventEndsAt(e)>now))
       .sort((a,b)=>(a.date||"9999").localeCompare(b.date||"9999") ||
         (a.startTime||"99:99").localeCompare(b.startTime||"99:99") || a.title.localeCompare(b.title));
   }
   function classDateAllowed(event,date) {
     if(!event?.weekly)return true;
-    if(!validDate(date)||date<'2026-12-01'||date>'2026-12-31')return false;
+    if(!inSeason(date)||date<'2026-12-01')return false;
+    // Only dated, explicitly confirmed sessions can cross the school break.
+    if(date>='2027-01-01')return event.status==='confirmed' && event.approvedForPublication===true &&
+      Array.isArray(event.classDates) && event.classDates.includes(date);
     if(Array.isArray(event.classDates)&&event.classDates.length)return event.classDates.includes(date);
-    const end=validDate(event.regularEndDate)?event.regularEndDate:'2026-12-19';
-    return date<=end&&(date<'2026-12-24'||date>'2026-12-30');
+    const end=validDate(event.regularEndDate)&&event.regularEndDate.startsWith('2026-12-')?event.regularEndDate:'2026-12-19';
+    return date<=end && (date<'2026-12-24'||date>'2026-12-30');
   }
   function expandWeeklyClass(event) {
     if(!event?.weekly||validDate(event.date))return [event];
+    if(!isApproved(event,2026))return [];
     const occurrences=[];
-    for(let day=1;day<=31;day++) {
-      const date='2026-12-'+String(day).padStart(2,'0');
+    const dates=Array.isArray(event.classDates)&&event.classDates.length
+      ? [...new Set(event.classDates.filter(inSeason))].sort()
+      : Array.from({length:31},(_,i)=>'2026-12-'+String(i+1).padStart(2,'0'));
+    for(const date of dates) {
       const occurrence=calendarOccurrence(event,{mode:'day',date});
       if(occurrence)occurrences.push(occurrence);
     }
@@ -93,9 +109,16 @@
     const end=new Date(start);end.setUTCDate(end.getUTCDate()+6);
     return {start:start.toISOString().slice(0,10),end:end.toISOString().slice(0,10)};
   }
-  function availableWeeks(year,today=caliToday()) {
+  function availableWeeks(year,today=caliToday(),events=[]) {
+    if(!supportedYear(year)||!validDate(today))return [];
+    const first=year===2026?'2026-12-01':'2027-01-01';
+    const last=events.reduce((end,e)=>{
+      if(!e.approvedForPublication||e.status!=='confirmed')return end;
+      const dates=e.weekly?(Array.isArray(e.classDates)?e.classDates:[]):[e.date,e.endDate];
+      return dates.reduce((v,d)=>inSeason(d)&&d>v?d:v,end);
+    },year===2026?'2026-12-31':'2027-01-31');
     const weeks=[];
-    for(let monday=weekRange(year+'-12-01').start;monday<=year+'-12-31';) {
+    for(let monday=weekRange(today>first?today:first).start;monday<=last;) {
       const range=weekRange(monday);
       if(range.end>=today)weeks.push(range);
       monday=new Date(Date.parse(range.end+'T00:00:00Z')+86_400_000).toISOString().slice(0,10);
@@ -103,10 +126,12 @@
     return weeks;
   }
   function isSalsaClass(event) {
-    return event.weekly===true;
+    // Dated school sessions are single listings, not weekly rules.
+    return event.weekly===true || (event.kind==="class" && event.date>='2027-01-01' &&
+      !isFeriaProgramme(event) && /\bsalsa\b/i.test(event.title));
   }
   function classSchools(event) {
-    const school=(event.school||(event.weekly?event.venue:'')||'').trim();
+    const school=(event.school||(isSalsaClass(event)?event.venue:'')||'').trim();
     return school?[school]:[];
   }
   function classLevels(event) {
@@ -127,20 +152,22 @@
   function isFeriaProgramme(event) {
     return event?.weekly!==true && String(event?.feriaProgramme ?? '').trim()!=='';
   }
-  function filterEvents(content,selection={}) {
+  function filterEvents(content,selection={},now=new Date()) {
     const classesView=selection.view==='classes';
     const range=selection.mode==='week'?weekRange(selection.date):null;
     const category=selection.category||'all';
-    const events=visibleEvents(content);
-    if(selection.view==='feria'&&selection.mode!=='day'&&selection.mode!=='week'&&content?.year===2026&&Array.isArray(content.events)) {
+    const events=visibleEvents(content,now);
+    const overlaps=(e,start,end)=>validDate(e.date) && e.date<=end &&
+      (e.date>=start || (e.endDate>=start && eventEndsAt(e)>caliInstant(start,'00:00')));
+    if(caliToday(now)<='2026-12-30'&&selection.view==='feria'&&selection.mode!=='day'&&selection.mode!=='week'&&supportedYear(content?.year)&&Array.isArray(content.events)) {
       events.push(...content.events.filter(pendingFeriaDate));
     }
     return events.filter(event=>{
       if(isSalsaClass(event)!==classesView)return false;
       if(pendingFeriaDate(event)&&(selection.view!=='feria'||selection.mode==='day'||selection.mode==='week'))return false;
       if(selection.view==='feria'&&!isFeriaProgramme(event))return false;
-      if(selection.mode==='day'&&(!validDate(selection.date)||event.date!==selection.date))return false;
-      if(selection.mode==='week'&&(!range||!validDate(event.date)||event.date<range.start||event.date>range.end))return false;
+      if(selection.mode==='day'&&(!validDate(selection.date)||!overlaps(event,selection.date,selection.date)))return false;
+      if(selection.mode==='week'&&(!range||!overlaps(event,range.start,range.end)))return false;
       if(classesView) {
         return Object.entries(classValues).every(([key,values])=>!selection[key]||selection[key]==='all'||values(event).includes(selection[key]));
       }
@@ -209,6 +236,9 @@
     },
     "ids": [
       "tc-e6591fd0-8b8b-45f8-9c0c-12db17f46007"
+    ],
+    "aliases": [
+      "Teatro El Mulato Cabaret"
     ]
   },
   {
@@ -279,6 +309,9 @@
       "tc-478cbce3-9df8-4a7a-85e4-2f27a51666e4",
       "tc-68adabe7-b1be-4aca-92c0-19de2fb3b2f5",
       "tc-0c5b29fb-3b9c-4dbc-adbd-b59670a31603"
+    ],
+    "aliases": [
+      "MalaMaña Salsa Bar"
     ]
   },
   {
@@ -447,7 +480,9 @@
   },
   {
     "key": "Plazoleta Jairo Varela",
-    "verifiedAddresses": ["Avenida 2 Norte #10 Norte-1 to 10 Norte-75, Granada, Cali"],
+    "verifiedAddresses": [
+      "Avenida 2 Norte #10 Norte-1 to 10 Norte-75, Granada, Cali"
+    ],
     "venue": "Plazoleta Jairo Varela",
     "address": "Avenida 2 Norte #10N-1, Centenario, Cali · entre calles 10N y 12N, frente al CAM",
     "latitude": 3.4550312,
@@ -697,6 +732,9 @@
       "tc-dad2a472-1ae0-4834-a3ac-821e123d2f39",
       "tc-cd74cc49-7153-498a-a06b-72d70476442f",
       "tc-e6234adc-8812-4714-84e2-db6a4f2a7d2e"
+    ],
+    "verifiedAddresses": [
+      "Calle 18 #128-135, sector Cañasgordas, Cali"
     ]
   },
   {
@@ -1543,7 +1581,9 @@
   {
     "key": "La Linterna Cali",
     "venue": "La Linterna",
-    "aliases": ["La Kaseta · La Linterna"],
+    "aliases": [
+      "La Kaseta · La Linterna"
+    ],
     "address": "Carrera 5 #2-70, San Antonio, Cali",
     "source": "https://lalinternacali.com/contacto/",
     "drop": {
@@ -1784,6 +1824,27 @@
     "arrivalNote": "Arrival at Cenco Limonar shopping centre. The venue is on the third floor."
   },
   {
+    "venue": "Andrés Cali · Cenco Limonar",
+    "drop": {
+      "addressLine1": "Premier Limonar Mall",
+      "addressLine2": "Autopista Sur #68-70, Comuna 17, Cali, Valle del Cauca",
+      "id": "ChIJMcxpX1ehMI4Rc0l13C4I_bM",
+      "source": "SEARCH",
+      "latitude": 3.3947822999999997,
+      "longitude": -76.5449321,
+      "provider": "google_places"
+    },
+    "key": "Andrés Carne de Res Cali · Dec23 · Andrés Cali · Cenco Limonar",
+    "address": "Autopista Sur #68-70, Cenco Limonar, third floor, Comuna 17, Cali",
+    "checkedAt": "2026-12-23",
+    "source": "https://m.uber.com/go/pickup?drop%5B0%5D=%7B%22addressLine1%22%3A%22Premier+Limonar+Mall%22%2C%22addressLine2%22%3A%22Autopista+Sur+%2368-70%2C+Comuna+17%2C+Cali%2C+Valle+del+Cauca%22%2C%22id%22%3A%22ChIJMcxpX1ehMI4Rc0l13C4I_bM%22%2C%22source%22%3A%22SEARCH%22%2C%22latitude%22%3A3.3947822999999997%2C%22longitude%22%3A-76.5449321%2C%22provider%22%3A%22google_places%22%7D",
+    "mapsVerified": true,
+    "arrivalNote": "Arrival at Cenco Limonar shopping centre. The venue is on the third floor.",
+    "ids": [
+      "tc-a054f555-12e9-4b46-b0d2-611ce6ab72d8"
+    ]
+  },
+  {
     "venue": "Bohío Restaurante",
     "drop": {
       "addressLine1": "Bohio Restaurante",
@@ -1802,7 +1863,9 @@
   },
   {
     "venue": "Johnny Studio",
-    "aliases": ["San Antonio"],
+    "aliases": [
+      "San Antonio"
+    ],
     "drop": {
       "addressLine1": "Cra. 10 # 2-107",
       "addressLine2": "COMUNA 3, Cali, Valle del Cauca",
@@ -1906,13 +1969,16 @@ function findDestination(event, records) {
     const selected=validDate(selection.date)?selection.date:today;
     const range=selection.mode==='week'?weekRange(selected):null;
     const start=range?.start||selected;
-    const end=selection.mode==='day'?start:range?.end||'2026-12-31';
+    const last=Array.isArray(event.classDates)&&event.classDates.length
+      ?event.classDates.filter(inSeason).sort().at(-1):'2026-12-31';
+    const end=selection.mode==='day'?start:range?.end||last;
+    if(!end||start<'2026-11-30'||start>'2027-12-31')return null;
     const cursor=new Date(start+'T12:00:00Z');
     const weekdays=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
     const weekday=weekdays.indexOf(String(event.weekday).trim().toLowerCase());
     if(!validDate(start)||weekday<0)return null;
     for(let day=start;day<=end;day=cursor.toISOString().slice(0,10)) {
-      if(!closedClassDate(event,day)&&day>='2026-12-01'&&day<='2026-12-31'&&classDateAllowed(event,day)&&(Array.isArray(event.classDates)&&event.classDates.length||cursor.getUTCDay()===weekday)) {
+      if(!closedClassDate(event,day)&&classDateAllowed(event,day)&&(Array.isArray(event.classDates)&&event.classDates.length||cursor.getUTCDay()===weekday)) {
         const session=event.classSchedule?.[day];
         const startTime=session?.startTime??event.startTime,endTime=session?.endTime??event.endTime;
         const endDate=startTime&&endTime&&endTime<startTime
@@ -1980,6 +2046,7 @@ function findDestination(event, records) {
     return url.href;
   }
   function periodOf(date) {
+    if(date>'2026-12-31')return 'after';
     if(date<'2026-12-25')return 'before';
     const day=Number(date.slice(-2));
     return day<25?"before":day<31?"fair":"year-end";
@@ -2152,7 +2219,7 @@ function findDestination(event, records) {
     const weekday=hasDate?dayFormatters[locale].format(caliInstant(event.date,"12:00")):"";
     if(hasDate) {
       date.dateTime=event.date;
-      date.append(tag("span","",weekday),tag("strong","",String(Number(event.date.slice(-2)))),tag("span","",localize(event.date.slice(5,7)==="11"?"Nov":"Dec")));
+      date.append(tag("span","",weekday),tag("strong","",String(Number(event.date.slice(-2)))),tag("span","",localize(shortMonths[Number(event.date.slice(5,7))-1])));
     } else {
       date.append(tag("span","",localize(event.weekly?"Every":"Date")),tag("strong","",event.weekly?event.weekday.slice(0,3):localize("TBC")));
     }
@@ -2165,7 +2232,7 @@ function findDestination(event, records) {
       ?(Date.parse(event.endDate)-Date.parse(event.date))/86_400_000:0;
     const durationNote=extraDays>0?" (+"+extraDays+" "+localize(extraDays===1?"day":"days")+")":"";
     const shortTime=hasTimeRange
-      ?event.startTime+"–"+event.endTime+durationNote+(event.weekly?" "+localize("usual"):"")
+      ?event.startTime+"–"+event.endTime+durationNote+(event.weekly&&!event.classSchedule?.[event.date]?" "+localize("usual"):"")
       :event.weekly
         ?localize(sourceTime.split("\n",1)[0])
         :event.startTime
@@ -2328,11 +2395,15 @@ function findDestination(event, records) {
     const linkedCard = list.querySelector('.event-linked')?.id;
     list.replaceChildren();empty.hidden=events.length>0;
     const total=activities.length;
+    const pastFeria=filters.view==='feria' && caliToday()>'2026-12-30' && !activities.some(isFeriaProgramme);
     const resultName=classesView?(events.length===1?'class':'classes'):(events.length===1?'Event':'Events');
     results.textContent=events.length+' '+translate(resultName)+(classesView&&active?' '+translate('matching your filters'):'');
     const noMatches=filters.view==='feria'?'No Feria events match your filters':classesView?(classes.length?'No classes match your filters':'Weekly salsa schedule is coming'):filters.mode==='day'&&filters.category==='all'?'No activities today':'No activities match your filters';
-    empty.querySelector('h3').textContent=translate(total?noMatches:'December picks are coming');
-    empty.querySelector('p').textContent=translate(classesView?(classes.length?'Try another class filter or clear the date filter.':'Check back for the weekly salsa schedule.'):total?'Choose another activity type or clear the date filter.':'Check this page for the first Taste Cali picks.');
+    empty.querySelector('h3').textContent=translate(pastFeria?'Feria de Cali 2026 has ended':
+      classesView||total?noMatches:'More plans coming soon');
+    empty.querySelector('p').textContent=translate(pastFeria?'Select Events to see upcoming plans.':
+      classesView?(classes.length?'Try another class filter or clear the date filter.':'Check back for the weekly salsa schedule.'):
+      total?'Choose another activity type or clear the date filter.':'Check back for new events and classes in Cali.');
     const alerts=events.filter(e=>e.status==="cancelled" || e.status==="rescheduled");
     const groups=alerts.length?[["updates","Changes & cancellations",alerts]]:[];
     const scheduled=events.filter(event=>!alerts.includes(event));
@@ -2340,14 +2411,15 @@ function findDestination(event, records) {
       scheduled.sort((a,b)=>Number(b.pickOfTheDay===true)-Number(a.pickOfTheDay===true));
     }
     if(classesView) {
-      groups.push(['classes','Salsa classes',scheduled.filter(event=>validDate(event.date))]);
+      if(scheduled.length)groups.push(['classes','Salsa classes',scheduled.filter(event=>validDate(event.date))]);
     } else {
       const undated=scheduled.filter(pendingFeriaDate);
-      groups.push(["before",filters.view==='feria'?'Feria de Cali':"December",scheduled.filter(event=>!pendingFeriaDate(event))]);
+      const plans=scheduled.filter(event=>!pendingFeriaDate(event));
+      if(plans.length)groups.push(["before",filters.view==='feria'?'Feria de Cali':'Upcoming events',plans]);
       if(undated.length)groups.push(['undated','Dates to be confirmed',undated]);
     }
     for(const[key,label,entries]of groups) {
-      if(!entries.length && key!=="before")continue;
+      if(!entries.length)continue;
       const section=tag("section","period"),heading=tag("h3","period-title",translate(label));
       heading.id="period-"+key;section.setAttribute("aria-labelledby",heading.id);
       const cards=tag("ul","period-list");cards.append(...entries.map(event=>{
@@ -2364,7 +2436,7 @@ function findDestination(event, records) {
       section.append(cards);list.append(section);
     }
   }
-  if(typeof module==="object"&&module.exports)module.exports={eventEndsAt,visibleEvents,calendarLink,periodOf,httpsUrl,validDate,filterEvents,weekRange,caliToday,directionsLink,uberLink,calendarOccurrence,calendarUnavailableReason,pricePresentation,eventCard,isSalsaClass,classDateAllowed,availableWeeks,isFeriaProgramme};
+  if(typeof module==="object"&&module.exports)module.exports={supportedYear,inSeason,eventEndsAt,visibleEvents,calendarLink,periodOf,httpsUrl,validDate,filterEvents,weekRange,caliToday,directionsLink,uberLink,calendarOccurrence,calendarUnavailableReason,pricePresentation,eventCard,isSalsaClass,classDateAllowed,availableWeeks,isFeriaProgramme};
   if(typeof document!=="undefined") {
     // The approved build embeds the same public extract used by the live refresh.
     // This keeps the agenda usable before the request completes, or if it fails.
@@ -2374,7 +2446,7 @@ function findDestination(event, records) {
         if(!source)return null;
         const content=JSON.parse(source.textContent);
         const updatedAt=content.updatedAt??content.syncedAt;
-        return content.year===2026&&Array.isArray(content.events)&&Number.isFinite(Date.parse(updatedAt))?content:null;
+        return supportedYear(content.year)&&Array.isArray(content.events)&&Number.isFinite(Date.parse(updatedAt))?content:null;
       } catch { return null; }
     }
     const initialAgenda=readInitialAgenda();
@@ -2396,7 +2468,7 @@ function findDestination(event, records) {
       const weekFormat=new Intl.DateTimeFormat(language==="es"?"es-CO":"en",{month:"short",day:"numeric",timeZone:TIME_ZONE});
       const allWeeks=tag('option','',translate('All weeks'));allWeeks.value='';
       weekPicker.replaceChildren(allWeeks);
-      for(const {start:monday,end:sunday} of availableWeeks(year)) {
+      for(const {start:monday,end:sunday} of availableWeeks(year,caliToday(),globalThis.TASTE_CALI_CONTENT.events)) {
         const sameMonth=monday.slice(0,7)===sunday.slice(0,7);
         const startText=sameMonth&&language==="es"?String(Number(monday.slice(-2))):weekFormat.format(caliInstant(monday,"12:00"));
         const endText=sameMonth&&language==="en"?String(Number(sunday.slice(-2))):weekFormat.format(caliInstant(sunday,"12:00"));
@@ -2491,14 +2563,14 @@ function findDestination(event, records) {
       language=selected==="es"?"es":"en";
       document.documentElement.lang=language;
       if(pageSEO)pageSEO.apply(language,navigate);
-      else document.title=language==="es"?translate("Taste Cali · December 2026"):defaultTitle;
+      else document.title=language==="es"?translate("Taste Cali · Cali calendar"):defaultTitle;
       for(const button of languageButtons)button.setAttribute("aria-pressed",String(button.dataset.languageChoice===language));
       for(const [node,english] of localText)node.textContent=translate(english);
       for(const [node,english] of localLabels)node.setAttribute("aria-label",translate(english));
       explore.textContent=translate("Explore the agenda");
       setLinkStatus(linkStatus);
       setSyncStatus(syncStatus);
-      setWeekOptions(initialAgenda?.year||2026);
+      setWeekOptions(globalThis.TASTE_CALI_CONTENT.year);
       commitFilters();
     }
     try {
@@ -2539,11 +2611,11 @@ function findDestination(event, records) {
       commitFilters();
     });
     document.addEventListener('visibilitychange',()=>{
-      if (!document.hidden) {setWeekOptions(initialAgenda?.year||2026);commitFilters();}
+      if (!document.hidden) {setWeekOptions(globalThis.TASTE_CALI_CONTENT.year);commitFilters();}
     });
-    window.addEventListener('focus',()=>{setWeekOptions(initialAgenda?.year||2026);commitFilters();});
+    window.addEventListener('focus',()=>{setWeekOptions(globalThis.TASTE_CALI_CONTENT.year);commitFilters();});
     setInterval(()=>{
-      if(!document.hidden){setWeekOptions(initialAgenda?.year||2026);commitFilters();}
+      if(!document.hidden){setWeekOptions(globalThis.TASTE_CALI_CONTENT.year);commitFilters();}
     },60_000);
     function updateCompactHeader() {
       if(window.scrollY>160)stickyHeader.setAttribute('data-compact','');
@@ -2570,7 +2642,7 @@ function findDestination(event, records) {
         if(!response.ok)throw Error('Unavailable');
         const content=await response.json();
         const updatedAt=content.updatedAt??content.syncedAt;
-        if(content.year!==2026 || !Array.isArray(content.events) || !Number.isFinite(Date.parse(updatedAt)))throw Error('Invalid agenda');
+        if(!supportedYear(content.year) || !Array.isArray(content.events) || !Number.isFinite(Date.parse(updatedAt)))throw Error('Invalid agenda');
         globalThis.TASTE_CALI_CONTENT=content;
         setWeekOptions(content.year);
         commitFilters();
