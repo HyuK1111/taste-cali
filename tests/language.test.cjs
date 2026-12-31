@@ -31,6 +31,10 @@ test('Calendar preserves each occurrence date, Cali timezone and venue in both l
  const sample=api.visibleEvents(content,new Date('2026-12-14T08:00:00-05:00'));
  assert.ok(sample.some(api.isSalsaClass));assert.ok(sample.some(e=>!api.isSalsaClass(e)));
  for(const row of new Set([...sample,...rows])){
+  if(row.provisionalNotice || (row.kind==='class' && !row.startTime && row.date>='2027-01-01')){
+   for(const language of ['en','es'])assert.equal(api.calendarLink(row,{language}),null);
+   continue;
+  }
   const en=new URL(api.calendarLink(row,{language:'en'}));
   const es=new URL(api.calendarLink(row,{language:'es'}));
   for(const key of ['dates','stz','etz','location'])assert.equal(es.searchParams.get(key),en.searchParams.get(key),row.id+' '+key);

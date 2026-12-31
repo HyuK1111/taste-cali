@@ -69,6 +69,16 @@ test('every static Spanish Calendar date and route destination matches its Engli
  for(const card of docs.en.querySelectorAll('.event')){
   const es=docs.es.getElementById(card.id);
   for(const service of ['maps','uber'])assert.equal(es.querySelector('[data-service="'+service+'"]')?.getAttribute('href'),card.querySelector('[data-service="'+service+'"]')?.getAttribute('href'),card.id+' '+service);
+  const plan=data.events.find(e=>e.id===card.id);
+  if(plan?.provisionalNotice || (plan?.kind==='class' && !plan.startTime && plan.date>='2027-01-01')){
+   assert.equal(card.querySelector('[data-service="calendar"]'),null);
+   assert.equal(es.querySelector('[data-service="calendar"]'),null);
+   if(plan.provisionalNotice){
+    assert.equal(es.querySelector('.event-status').textContent,'Por confirmar');
+    assert.equal(card.querySelector('.event-status').textContent,'Not confirmed yet');
+   }
+   continue;
+  }
   const enCalendar=new URL(card.querySelector('[data-service="calendar"]').getAttribute('href'));
   const esCalendar=new URL(es.querySelector('[data-service="calendar"]').getAttribute('href'));
   for(const key of ['dates','stz','etz','location'])assert.equal(esCalendar.searchParams.get(key),enCalendar.searchParams.get(key),card.id+' '+key);

@@ -2,6 +2,25 @@ import contract from './contract.cjs';
 import agenda from '../../agenda.js';
 const {HOLD_IDS}=contract;
 import {findDestination} from './destination-matcher.mjs';
+// Editorial exception for the dated January release; pending decisions are still excluded.
+const JANUARY_CANDIDATES=new Set([
+  "tc-56f3ad31-1e24-4f11-bdff-b9806fb99484",
+  "tc-2b92f86f-9024-4f8c-8470-6a89bf857930",
+  "tc-fc466bc7-4a01-426b-a4ff-9d18468dc54a",
+  "tc-2f9bea86-f41a-44de-9544-16d9d85091af",
+  "tc-6da5988a-10ee-427b-b6ce-91dc61e0e822",
+  "tc-ff434fcf-db91-4454-bf28-fe97c7feb12d",
+  "tc-a1848393-2977-493e-80f3-b279fde7bf0e",
+  "tc-b16f1272-a73a-4c15-8ed1-1bf34b791cda",
+  "tc-97d5fbdb-28cf-40fd-ac0e-789d6cf4d6db",
+  "tc-d5ec7da6-b38b-4ff3-a77f-4b5e4816c5b9",
+  "tc-cf936c84-8e2f-474b-9c52-97267993beba",
+  "tc-573a0ccd-85bd-4e03-bc47-c303a19f72f6",
+  "tc-f805f65a-7bf7-479b-bcc1-5b8521129b95",
+  "tc-dc8f12cc-e3af-42f8-a998-cab9b601df97",
+  "tc-9d1cf733-b697-4150-8f8d-eda22e535148",
+  "tc-333f4633-4eae-4cf0-a583-0983f356c82e"
+]);
 export function projectSnapshot(source,base,destinations,technical=[]) {
  if(source?.spreadsheetId!=='1DIkgE3TcIn8df2TVYBbGU433p2RbXkAmmsB5b88kIdE'||source.completeRead!==true||!Array.isArray(source.records))throw Error('Lectura incompleta o fuente incorrecta');
  for(const r of source.records)if(r['Decisión de Yvonne']==='Aprobada'&&!['Confirmada','Por confirmar','Cancelada','Finalizada','Reprogramada'].includes(r['Estado de la actividad']))throw Error('Estado no válido en una actividad aprobada: '+r['Taste Cali ID']);
@@ -30,7 +49,10 @@ const categoryKeys=new Map([['Classes & workshops','classes'],['Dancing & partie
 const events=[],ids=new Set(),audit={readAt:source.readAt,added:[],changed:[],removed:[],retained:[],excluded:[],unclassified:[],pendingLocations:[],scheduleConflicts:[]};
 for(const row of source.records){
  const weekly=row.sheet==='Salsa Classes Schedule',id=text(row,'Taste Cali ID'),decision=text(row,'Decisión de Yvonne'),status=text(row,'Estado de la actividad');
- if(decision!=='Aprobada'||(!weekly&&status!=='Confirmada')||(weekly&&!['Confirmada','Por confirmar'].includes(status)))continue;
+ const candidate=!weekly && status==='Por confirmar' && JANUARY_CANDIDATES.has(id)
+  && editionDate(row.Date)?.startsWith('2027-01-');
+ if(decision!=='Aprobada')continue;
+ if(status!=='Confirmada' && !(weekly && status==='Por confirmar') && !candidate)continue;
  if(!/^tc-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id))throw Error('Falta un ID válido en '+row.sheet+', fila '+row.row+'.');
  if(ids.has(id))throw Error('El ID '+id+' se repite. Revisa '+row.sheet+', fila '+row.row+'.');
  ids.add(id);
@@ -74,6 +96,7 @@ for(const row of source.records){
    }
   }
  }else{
+  if(candidate)e.provisionalNotice=true;
   const keepsApprovedPendingDate=previous?.dateStatus==='to-be-confirmed'&&!text(row,'Date')&&Boolean(text(row,'Feria Events'));
   if(keepsApprovedPendingDate)e.dateStatus='to-be-confirmed';
   else if(!agenda.inSeason(e.date))throw Error('La actividad requiere una fecha válida de la edición: '+id);
@@ -81,6 +104,9 @@ for(const row of source.records){
   if(!category)audit.unclassified.push({id,title:e.title,date:e.date});
   const cutoff=e.priceDetails.match(/\bfree\s+(?:entry\s+)?(?:before|until|after|\d{1,2}:\d{2})[^.;\n]*/i);
   if(cutoff&&e.price!=='Free')e.price+=' · '+cutoff[0];
+  if(e.price==='Free' && e.priceDetails.startsWith('Free with a reserved QR code for entry before 21:00.')){
+   e.price='Free with a reserved QR code before 21:00';
+  }
  }
  e.endDate=e.startTime&&e.endTime&&e.endTime<e.startTime&&e.date?new Date(Date.parse(e.date+'T12:00Z')+86400000).toISOString().slice(0,10):e.date;
  // Technical location evidence is reusable only for the same physical address.

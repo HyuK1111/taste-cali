@@ -66,8 +66,9 @@ function buildSharePages({root, content, api, config, canonical, now}) {
       const date = api.validDate(event.date) ? new Date(event.date+'T12:00:00-05:00') : null;
       const format = opts => date ? new Intl.DateTimeFormat(local('en-GB','es-CO'),{...opts,timeZone:'America/Bogota'}).format(date) : '';
       const day = date ? event.date.slice(-2) : local('TBC','P. C.');
-      const timeLabel = [event.startTime,event.endTime].filter(Boolean).join('–') || local('Time to be confirmed','Horario por confirmar');
-      const price = api.pricePresentation(event).summary;
+      const pending = event.status==='proposed' && event.provisionalNotice;
+      const timeLabel = pending ? local('Not confirmed yet','Por confirmar') : [event.startTime,event.endTime].filter(Boolean).join('–') || local('Time to be confirmed','Horario por confirmar');
+      const price = pending ? '' : api.pricePresentation(event).summary;
       const notice = event.status==='cancelled' ? local('Cancelled','Cancelado') : event.status==='rescheduled' ? local('Rescheduled','Reprogramado') : '';
       const facts = [date ? format({day:'numeric',month:'long'}) : local('Date to be confirmed','Fecha por confirmar'), timeLabel, venue, notice].filter(Boolean).join(' · ');
       const category = event.officialFeriaEvent===true ? 'Feria de Cali' : translate({
