@@ -2113,6 +2113,8 @@ function findDestination(event, records) {
       else if(!/^from\b/i.test(summary)&&/starting price|prices? vary by section|published categories range|individual .*admission from/i.test(terms))summary='From '+summary;
     }
     if(/^(?:single-class )?price to be confirmed[.]?$/i.test(remaining))remaining='';
+    // Keep the free admission window visible in the card and the shared invitation.
+    if(summary==="Free" && event.priceDetails==="Free entry from 15:00 to 18:00. After 18:00, VIP COP 20.000 and Palco COP 30.000.")summary="Free 15:00–18:00";
     const extras=[remaining,String(event.priceDetails||'').trim()];
     const seen=new Set([summary.toLowerCase(),raw.toLowerCase()===summary.toLowerCase()?raw.toLowerCase():'']);
     const details=[];

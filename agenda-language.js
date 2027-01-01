@@ -729,6 +729,19 @@
   "Free with a reserved QR code before 21:00": "Gratis con QR reservado antes de las 21:00"
 });
   editorialUpdates["Online QR reservations close at 17:00 on the event day. Premium admission COP 30.750, including fees."]="Las reservas del QR cierran a las 17:00 del mismo día. Entrada prémium COP 30.750, incluidos los cargos.";
+  // El Mulato Cabaret, January 1–4, 2027.
+  Object.assign(editorialUpdates, {
+    "Noches de Swing at El Mulato Cabaret": "Noches de Swing en El Mulato Cabaret",
+    "Free 15:00–18:00": "Gratis de 15:00 a 18:00",
+    "Domingo Social at El Mulato Cabaret": "Domingo Social en El Mulato Cabaret",
+    "A live salsa show with Swing Latino dancers followed by a night of dancing at El Mulato Cabaret.": "Disfruta de un espectáculo de salsa en vivo con los bailarines de Swing Latino y quédate a bailar en El Mulato Cabaret.",
+    "Spend Sunday afternoon and evening social dancing at El Mulato Cabaret.": "Disfruta de una tarde y una noche de baile social este domingo en El Mulato Cabaret.",
+    "Start the week with a free-entry celebration of Cali’s dance and popular music traditions at El Mulato Cabaret.": "Empieza la semana en El Mulato Cabaret con una fiesta de entrada libre para celebrar el baile y la música popular de Cali.",
+    "Book via WhatsApp. The venue will confirm your reservation by reply.": "Reserva por WhatsApp. El Mulato Cabaret te confirmará la reserva por ese mismo medio.",
+    "For reservations, contact the venue via WhatsApp and wait for confirmation.": "Para reservar, escribe por WhatsApp a El Mulato Cabaret y espera su confirmación.",
+    "Free entry from 15:00 to 18:00. After 18:00, VIP COP 20.000 and Palco COP 30.000.": "Entrada libre de 15:00 a 18:00. Después de las 18:00, VIP COP 20.000 y palco COP 30.000.",
+    "VIP Premium COP 120.000. Palco COP 140.000.": "VIP Premium COP 120.000 y palco COP 140.000."
+  });
   const languageApi = {translate};
   if (typeof module === "object" && module.exports) module.exports = languageApi;
   else globalThis.TasteCaliLanguage = languageApi;
