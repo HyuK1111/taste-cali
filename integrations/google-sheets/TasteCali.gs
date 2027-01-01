@@ -4,6 +4,24 @@ var TC_SOURCE_ID = '1DIkgE3TcIn8df2TVYBbGU433p2RbXkAmmsB5b88kIdE';
 var TC_REPOSITORY = 'HyuK1111/taste-cali';
 var TC_WORKFLOW = 'taste-cali-prepare.yml';
 var TC_HOLDS = [];
+var TC_JANUARY_CANDIDATES = [
+  "tc-56f3ad31-1e24-4f11-bdff-b9806fb99484",
+  "tc-2b92f86f-9024-4f8c-8470-6a89bf857930",
+  "tc-fc466bc7-4a01-426b-a4ff-9d18468dc54a",
+  "tc-2f9bea86-f41a-44de-9544-16d9d85091af",
+  "tc-6da5988a-10ee-427b-b6ce-91dc61e0e822",
+  "tc-ff434fcf-db91-4454-bf28-fe97c7feb12d",
+  "tc-a1848393-2977-493e-80f3-b279fde7bf0e",
+  "tc-b16f1272-a73a-4c15-8ed1-1bf34b791cda",
+  "tc-97d5fbdb-28cf-40fd-ac0e-789d6cf4d6db",
+  "tc-d5ec7da6-b38b-4ff3-a77f-4b5e4816c5b9",
+  "tc-cf936c84-8e2f-474b-9c52-97267993beba",
+  "tc-573a0ccd-85bd-4e03-bc47-c303a19f72f6",
+  "tc-f805f65a-7bf7-479b-bcc1-5b8521129b95",
+  "tc-dc8f12cc-e3af-42f8-a998-cab9b601df97",
+  "tc-9d1cf733-b697-4150-8f8d-eda22e535148",
+  "tc-333f4633-4eae-4cf0-a583-0983f356c82e"
+];
 var TC_HEADERS = {
  'Agenda_2026':['Date','Weekd','Event Title','Venue','Type of Event','Estado de la actividad','Description','Pick of the day','Official Feria event','Feria Events','Address','Google Maps link','Start time · Cali','End time · Cali','Schedule notes · Cali','Price from (COP)','Price / entry details','Special remarks','Official Link','Ticket / booking link','Última verificación','Decisión de Yvonne','Taste Cali ID'],
  'Salsa Classes Schedule':['Day','Time · Cali','School','Class / style','Level','Address','Drop-in price (COP)','Official Link','Other price details','Special remarks','Decisión de Yvonne','Estado de la actividad','Última verificación','Taste Cali ID']
@@ -25,6 +43,7 @@ function tcGithub_(route,method,payload) {
  if(payload){options.contentType='application/json';options.payload=JSON.stringify(payload);}
  var response=UrlFetchApp.fetch('https://api.github.com/repos/'+TC_REPOSITORY+route,options);
  var status=response.getResponseCode();
+ if(status===401)throw new Error('GitHub rechazó la conexión. Avisa a 99 para revisar la vigencia de la credencial. La agenda no se ha publicado.');
  if(status<200||status>=300)throw new Error(status===404?'La pieza de preparación todavía no está disponible en GitHub. Falta completar el merge de instalación.':'GitHub no pudo completar la operación (HTTP '+status+'). La agenda no se ha publicado.');
  return status===204?null:JSON.parse(response.getContentText());
 }
@@ -35,15 +54,17 @@ function tcPublicSnapshot_(source) {
   var state=r['Estado de la actividad'];
   if(['Confirmada','Por confirmar','Cancelada','Reprogramada','Finalizada'].indexOf(state)===-1)throw new Error('Estado inválido en '+r.sheet+', fila '+r.row+'.');
   var weekly=r.sheet==='Salsa Classes Schedule';
-  if(!(weekly?['Confirmada','Por confirmar']:['Confirmada']).includes(state))return false;
   var id=r['Taste Cali ID'];
+  var january=!weekly && state==='Por confirmar' && TC_JANUARY_CANDIDATES.indexOf(id)!==-1
+    && /^(?:0?[1-9]|[12]\d|3[01])[\/.]0?1[\/.]2027$/.test(String(r.Date).trim());
+  if(state!=='Confirmada' && !(weekly && state==='Por confirmar') && !january)return false;
   if(!/^tc-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id)||ids[id])throw new Error('Falta un ID único en '+r.sheet+', fila '+r.row+'.');
   ids[id]=true;
   return TC_HOLDS.indexOf(id)===-1;
  });
  if(source.records.length===0)throw new Error('La lectura no contiene actividades elegibles. Revisar antes de retirar fichas.');
  source.sheets=Object.keys(TC_HEADERS);
- source.editorialSnapshotVersion=2;
+ source.editorialSnapshotVersion=3;
  return source;
 }
 function prepareTasteCaliUpdate() {
@@ -63,6 +84,13 @@ function prepareTasteCaliUpdate() {
   var text=JSON.stringify(source);
   var compressed=Utilities.base64Encode(Utilities.gzip(Utilities.newBlob(text,'application/json')).getBytes());
   if(compressed.length>60000)throw new Error('El paquete excede el tamaño permitido. No se ha enviado.');
+  // Prueba privada mientras se integra el receptor de enero.
+  if(baseline.slice(0,8)==='d784bd6e'){
+   var provisional=source.records.filter(function(r){return r.sheet==='Agenda_2026'&&r['Estado de la actividad']==='Por confirmar';}).length;
+   var summary='GitHub conectado. '+source.records.length+' registros elegibles, incluidos '+provisional+' planes por confirmar. Paquete verificado ('+compressed.length+' caracteres). Falta integrar la reparación de enero en GitHub para preparar el borrador.';
+   console.log(summary);
+   return {status:'blocked',message:summary,remoteSubmitted:false,published:false};
+  }
   tcGithub_('/actions/workflows/'+TC_WORKFLOW+'/dispatches','post',{ref:'main',inputs:{request_id:requestId,baseline_sha:baseline,digest:tcSha_(text),snapshot_gzip:compressed}});
   PropertiesService.getScriptProperties().setProperty('TC_LAST_REQUEST_ID',requestId);
   return {status:'pending',requestId:requestId,message:'Solicitud enviada. Se están comprobando los datos y preparando el borrador.',remoteSubmitted:true,published:false};
