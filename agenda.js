@@ -42,13 +42,16 @@
   const supportedYear = year => year===2026 || year===2027;
   const inSeason = date => validDate(date) && date>='2026-11-30' && date<='2027-12-31';
   const shortMonths = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function isCandidate(e) {
+    return e.status==='proposed' && e.provisionalNotice===true && !e.weekly && e.date?.startsWith('2027-01-');
+  }
   function isApproved(event,year) {
     if (event?.approvedForPublication!==true || typeof event.title!=="string" || !event.title.trim() || !STATUSES.has(event.status)) return false;
     if (!supportedYear(year)) return false;
     if (event.weekly===true) return typeof event.weekday==="string" && event.weekday.length>0 &&
       (!event.date || classDateAllowed(event,event.date));
     if (validDate(event.date)) return inSeason(event.date) &&
-      (event.date<'2027-01-01' || event.status==='confirmed');
+      (event.date<'2027-01-01' || event.status==='confirmed' || isCandidate(event));
     return event.status==="rescheduled" || event.status==="cancelled";
   }
   function eventEndsAt(event) {
@@ -113,7 +116,7 @@
     if(!supportedYear(year)||!validDate(today))return [];
     const first=year===2026?'2026-12-01':'2027-01-01';
     const last=events.reduce((end,e)=>{
-      if(!e.approvedForPublication||e.status!=='confirmed')return end;
+      if(!e.approvedForPublication||(e.status!=='confirmed'&&!isCandidate(e)))return end;
       const dates=e.weekly?(Array.isArray(e.classDates)?e.classDates:[]):[e.date,e.endDate];
       return dates.reduce((v,d)=>inSeason(d)&&d>v?d:v,end);
     },year===2026?'2026-12-31':'2027-01-31');
@@ -128,7 +131,7 @@
   function isSalsaClass(event) {
     // Dated school sessions are single listings, not weekly rules.
     return event.weekly===true || (event.kind==="class" && event.date>='2027-01-01' &&
-      !isFeriaProgramme(event) && /\bsalsa\b/i.test(event.title));
+      !isFeriaProgramme(event));
   }
   function classSchools(event) {
     const school=(event.school||(isSalsaClass(event)?event.venue:'')||'').trim();
@@ -1994,6 +1997,7 @@ function findDestination(event, records) {
     if(closedClassDate(event)||event.weekly&&validDate(event.date)&&!classDateAllowed(event,event.date))return {reason:"No class on this date"};
     if(event.status==="cancelled")return {reason:"This activity has been cancelled"};
     if(event.status==="completed")return {reason:"This activity has ended"};
+    if(event.kind==='class'&&!event.weekly&&event.date>='2027-01-01'&&!event.startTime)return {reason:'Time to be confirmed'};
     if(event.status==="proposed"&&!event.weekly)return {reason:"Schedule to be confirmed before adding to Calendar"};
     if(event.status==="rescheduled"&&event.newScheduleConfirmed!==true)return {reason:"New schedule to be confirmed"};
     const occurrence=calendarOccurrence(event,selection);
@@ -2238,7 +2242,7 @@ function findDestination(event, records) {
         :event.startTime
           ?event.startTime+" · "+localize("End time to be confirmed")
           :localize(event.endTime?"Start time to be confirmed":"Time to be confirmed");
-    meta.append(eventFact(shortTime,"clock"));
+    if(!isCandidate(event)||event.startTime)meta.append(eventFact(shortTime,"clock"));
     const eventTitle=localize(event.title);
     const split=eventTitle.lastIndexOf(" ");
     const title=tag("h4","event-title",eventTitle.slice(0,split+1));
@@ -2259,13 +2263,14 @@ function findDestination(event, records) {
     }
     title.append(tail);
     if(event.status!=="confirmed"&&!(event.weekly&&event.status==="proposed")) {
-      meta.append(tag("span","event-status",localize(STATUSES.get(event.status))));
+      meta.append(tag("span","event-status",localize(isCandidate(event)?"Not confirmed yet":STATUSES.get(event.status))));
     }
     const venue=localize(event.venue||"Venue to be confirmed");
     const pricing=pricePresentation(event);
     const price=localize(pricing.summary);
     const facts=tag("div","event-meta event-facts");
-    facts.append(eventFact(venue,"pin"),eventFact(price.replace(/^\$\s*/,""),"cost","event-price"));
+    facts.append(eventFact(venue,"pin"));
+    if(!(event.date>="2027-01-01" && /to be confirmed/i.test(event.price)))facts.append(eventFact(price.replace(/^\$\s*/,""),"cost","event-price"));
     copy.append(title,meta,facts);
     if(event.pickOfTheDay===true) {
       item.classList.add("top-pick-ticket");
@@ -2293,7 +2298,7 @@ function findDestination(event, records) {
     details.append(summary);
     const body=tag("div","detail-body");
     const address=(event.mapsAddress||event.address||"").trim();
-    const description=event.weekly?null:localize(event.summary);
+    const description=event.weekly?null:localize(isCandidate(event)?event.summary.replace(/^Not confirmed yet\.\s*/i,""):event.summary);
     const schedule=scheduleNote(event.timeLabel,event,localize);
     const additional=event.weekly?[localize(event.level||event.summary),schedule].filter(Boolean).join(" · "):schedule;
     const source=httpsUrl(event.eventSourceUrl)||httpsUrl(event.schoolSourceUrl),organiser=httpsUrl(event.organiserUrl);
@@ -2322,7 +2327,7 @@ function findDestination(event, records) {
       {service:"uber",label:"Order Uber",accessible:uber?localize("Order Uber to")+" "+venue:localize("Order Uber — destination to be confirmed"),url:uber},
     ];
     for(const {service,label,accessible,url} of controls) {
-      if(!url && (service!=="calendar" || pendingFeriaDate(event)))continue;
+      if(!url && (service!=="calendar" || pendingFeriaDate(event) || isCandidate(event) || (event.kind==="class"&&event.date>="2027-01-01"&&!event.startTime)))continue;
       const control=url?action("",url,"event-control"):tag("button","event-control");
       control.dataset.service=service;
       control.setAttribute("aria-label",localize(accessible));

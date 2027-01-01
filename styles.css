@@ -427,3 +427,5 @@ h1 {
 @media (max-width: 350px) {
   .agenda-filters #week-filter { font-size: 12px; }
 }
+
+.event[data-status="proposed"] .event-status { display:inline-block; padding:2px 7px; border:1px solid currentColor; border-radius:4px; font-weight:750; color:inherit; white-space:nowrap; }

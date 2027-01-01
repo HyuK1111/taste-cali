@@ -125,3 +125,21 @@ test('A single all-day plan that spans New Year stays in both January weekends t
  assert.equal(api.visibleEvents(agenda,at('2027-01-11T00:00:00')).length,0);
  assert.equal(api.visibleEvents(fixture([{...span,approvedForPublication:false}]),now).length,0);
 });
+
+test('January previews require both an approved ID and an approved editorial decision; confirmation removes the notice',async()=>{
+ const {projectSnapshot}=await import('../scripts/preparation/projector.mjs');
+ const source=single(), row=source.records[0];
+ const evaluate=patch=>projectSnapshot({...source,records:[{...row,...patch}]},fixture([]),[]).data.events;
+ const candidate={Date:'01/01/2027','Estado de la actividad':'Por confirmar','Taste Cali ID':'tc-56f3ad31-1e24-4f11-bdff-b9806fb99484'};
+ const [entry]=evaluate(candidate);
+ assert.equal(entry.status,'proposed');
+ assert.equal(entry.provisionalNotice,true);
+ assert.equal(api.calendarLink(entry),null);
+ assert.equal(evaluate({...candidate,'Decisión de Yvonne':'Pendiente'}).length,0);
+ assert.equal(evaluate({...candidate,'Taste Cali ID':row['Taste Cali ID']}).length,0);
+ assert.equal(evaluate({...candidate,Date:'01/02/2027'}).length,0);
+ const [confirmed]=evaluate({...candidate,'Estado de la actividad':'Confirmada'});
+ assert.equal(confirmed.status,'confirmed');
+ assert.equal(confirmed.provisionalNotice,undefined);
+ assert.ok(api.calendarLink(confirmed));
+});
